@@ -1,0 +1,215 @@
+import React, { useState, useRef, useEffect } from 'react';
+import { Mic, Square, Play, RefreshCw, CheckCircle2, AlertCircle } from 'lucide-react';
+
+export default function AudioRecorder({ targetText, onComplete, lessonId = null }) {
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordingTime, setRecordingTime] = useState(0);
+  const [audioUrl, setAudioUrl] = useState(null);
+  const [audioBase64, setAudioBase64] = useState(null);
+  const [liveTranscript, setLiveTranscript] = useState('');
+  const [evaluating, setEvaluating] = useState(false);
+
+  const mediaRecorderRef = useRef(null);
+  const audioChunksRef = useRef([]);
+  const timerRef = useRef(null);
+  const recognitionRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+      if (recognitionRef.current) {
+        try { recognitionRef.current.stop(); } catch(e){}
+      }
+    };
+  }, []);
+
+  const startRecording = async () => {
+    try {
+      audioChunksRef.current = [];
+      setAudioUrl(null);
+      setAudioBase64(null);
+      setLiveTranscript('');
+      setRecordingTime(0);
+
+      // Start Browser Web Speech API for real Speech Recognition
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRecognition) {
+        const recognition = new SpeechRecognition();
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.lang = 'en-US';
+
+        recognition.onresult = (event) => {
+          let currentTranscript = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            currentTranscript += event.results[i][0].transcript;
+          }
+          setLiveTranscript(currentTranscript);
+        };
+
+        recognition.onerror = (e) => {
+          console.warn("WebSpeech recognition notice:", e.error);
+        };
+
+        recognition.start();
+        recognitionRef.current = recognition;
+      }
+
+      // MediaRecorder for raw audio capture
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaRecorderRef.current = new MediaRecorder(stream);
+
+      mediaRecorderRef.current.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          audioChunksRef.current.push(event.data);
+        }
+      };
+
+      mediaRecorderRef.current.onstop = () => {
+        const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+        const url = URL.createObjectURL(audioBlob);
+        setAudioUrl(url);
+
+        const reader = new FileReader();
+        reader.readAsDataURL(audioBlob);
+        reader.onloadend = () => {
+          const base64data = reader.result.split(',')[1];
+          setAudioBase64(base64data);
+        };
+      };
+
+      mediaRecorderRef.current.start();
+      setIsRecording(true);
+
+      timerRef.current = setInterval(() => {
+        setRecordingTime((prev) => {
+          if (prev >= 29) {
+            stopRecording();
+            return 30;
+          }
+          return prev + 1;
+        });
+      }, 1000);
+
+    } catch (err) {
+      console.error("Microphone error:", err);
+      alert("Microphone permission required for real speech evaluation.");
+    }
+  };
+
+  const stopRecording = () => {
+    if (mediaRecorderRef.current && isRecording) {
+      mediaRecorderRef.current.stop();
+      mediaRecorderRef.current.stream.getTracks().forEach(track => track.stop());
+      setIsRecording(false);
+      if (timerRef.current) clearInterval(timerRef.current);
+      if (recognitionRef.current) {
+        try { recognitionRef.current.stop(); } catch(e){}
+      }
+    }
+  };
+
+  const handleSubmit = async () => {
+    if (!onComplete) return;
+    setEvaluating(true);
+    try {
+      await onComplete(targetText, audioBase64, liveTranscript);
+    } catch (err) {
+      console.error("Evaluation error:", err);
+    } finally {
+      setEvaluating(false);
+    }
+  };
+
+  return (
+    <div className="claude-card p-6 border-emerald-100 dark:border-emerald-950 bg-gradient-to-b from-white to-emerald-50/20 dark:from-[#1C1C1F] dark:to-emerald-950/10">
+      
+      {/* Target Phrase Box */}
+      <div className="mb-6 p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-900/40 text-center space-y-1">
+        <p className="text-xs uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-semibold">
+          Read Out Loud (Max 30s)
+        </p>
+        <p className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
+          "{targetText}"
+        </p>
+      </div>
+
+      {/* Real-time Transcription Feedback Box */}
+      {liveTranscript && (
+        <div className="mb-4 p-3 rounded-xl bg-gray-50 dark:bg-zinc-800 border text-xs text-center">
+          <span className="text-gray-500 font-semibold block">Live Recognized Speech:</span>
+          <span className="text-emerald-600 dark:text-emerald-400 font-bold text-sm">"{liveTranscript}"</span>
+        </div>
+      )}
+
+      {/* Voice Controls & Visualizer */}
+      <div className="flex flex-col items-center gap-4">
+        
+        {/* Timer Display */}
+        <div className="text-sm font-semibold text-gray-500 dark:text-gray-400">
+          00:{recordingTime < 10 ? `0${recordingTime}` : recordingTime} / 00:30
+        </div>
+
+        {/* Dynamic Waveform during Recording */}
+        {isRecording && (
+          <div className="flex items-center gap-1 h-8">
+            {[40, 70, 30, 90, 50, 80, 40, 100, 60, 30].map((h, i) => (
+              <div
+                key={i}
+                style={{ height: `${h}%` }}
+                className="w-1.5 bg-emerald-500 rounded-full animate-pulse"
+              />
+            ))}
+          </div>
+        )}
+
+        {/* Record / Stop Button */}
+        {!audioUrl ? (
+          <button
+            onClick={isRecording ? stopRecording : startRecording}
+            className={`w-16 h-16 rounded-full flex items-center justify-center text-white font-bold shadow-lg transition-transform active:scale-95 ${
+              isRecording 
+                ? 'bg-red-500 hover:bg-red-600 shadow-red-500/30 animate-pulse' 
+                : 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/30'
+            }`}
+          >
+            {isRecording ? <Square className="w-6 h-6" /> : <Mic className="w-7 h-7" />}
+          </button>
+        ) : (
+          <div className="flex items-center gap-4">
+            <audio src={audioUrl} controls className="h-10 rounded-lg max-w-xs" />
+            <button
+              onClick={() => { setAudioUrl(null); setAudioBase64(null); setLiveTranscript(''); setRecordingTime(0); }}
+              className="p-3 rounded-xl bg-gray-100 dark:bg-zinc-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 transition-colors"
+              title="Retake recording"
+            >
+              <RefreshCw className="w-5 h-5" />
+            </button>
+          </div>
+        )}
+
+        {/* Submit Audio Button */}
+        {audioUrl && (
+          <button
+            onClick={handleSubmit}
+            disabled={evaluating}
+            className="w-full sm:w-auto px-8 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center gap-2"
+          >
+            {evaluating ? (
+              <>
+                <RefreshCw className="w-4 h-4 animate-spin" />
+                Analyzing Pronunciation...
+              </>
+            ) : (
+              <>
+                <CheckCircle2 className="w-5 h-5" />
+                Evaluate Pronunciation Accuracy
+              </>
+            )}
+          </button>
+        )}
+
+      </div>
+    </div>
+  );
+}
