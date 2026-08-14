@@ -1,92 +1,348 @@
-# AI-Powered Literacy Assistant for Neo-Learners (Milestone 1)
+# AI-Powered Literacy Assistant for Neo-Learners
 
-This repository contains the foundational Milestone 1 release of the AI-Powered Literacy Assistant. It implements authentication, a learner profile, dashboard tracking, and a full literacy assessment system connected to a PostgreSQL database.
+## Milestone 1 + Milestone 2
 
-## Project Structure
-- `frontend/`: React + Vite frontend application styled with Tailwind CSS. Contains pages, routing, state management (Context), and API services.
-- `backend/`: Node.js + Express backend providing a REST API. Contains controllers for authentication and assessments, along with JWT middleware and database connections.
-- `database/`: SQL scripts for schema creation and seed data insertion.
+This repository contains the completed development work for **Milestone 1 and Milestone 2** of the **AI-Powered Literacy Assistant for Neo-Learners**.
 
-## Prerequisites
-- **Node.js**: v18 or later
-- **npm**: v9 or later
-- **PostgreSQL**: v14 or later
-
-## 1. Database Setup
-
-1. Open your PostgreSQL terminal (e.g. `psql -U postgres`) and create the database:
-   ```sql
-   CREATE DATABASE literacy_assistant;
-   \c literacy_assistant;
-   ```
-2. Run the provided SQL scripts from the root of this project:
-   ```bash
-   psql -U postgres -d literacy_assistant -f database/schema.sql
-   psql -U postgres -d literacy_assistant -f database/seed.sql
-   ```
-
-## 2. Backend Setup
-
-1. Open a terminal and navigate to the backend directory:
-   ```bash
-   cd backend
-   ```
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Create a `.env` file (you can copy `.env.example`):
-   ```bash
-   cp .env.example .env
-   ```
-   *Make sure `DATABASE_URL` matches your local PostgreSQL credentials.*
-4. Start the backend development server:
-   ```bash
-   npm run dev
-   ```
-   The backend will run at `http://localhost:5000`.
-
-## 3. Frontend Setup
-
-1. Open a new terminal and navigate to the frontend directory:
-   ```bash
-   cd frontend
-   ```
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Start the frontend development server:
-   ```bash
-   npm run dev
-   ```
-   The frontend will run at `http://localhost:5173`.
+The project is designed to provide a complete digital literacy learning platform for neo-learners. It combines authentication, learner assessment, personalized dashboards, learning paths, lessons, voice-based learning and practice, progress tracking, recommendations, and AI-powered speech analysis.
 
 ---
 
-## Testing the Flow
+# 📌 Project Overview
 
-### 1. Registration
-- Navigate to the frontend (e.g., `http://localhost:5173/register`).
-- Enter a name, email, password, age, and preferred language.
-- Upon successful registration, you will be redirected to the Login page. 
-- Passwords are securely hashed with `bcrypt` in the PostgreSQL database.
+The **AI-Powered Literacy Assistant for Neo-Learners** is a full-stack web application that helps learners improve their literacy skills through personalized assessments, learning content, voice-based practice, progress tracking, and recommendations.
 
-### 2. Login
-- On the Login page (`http://localhost:5173/login`), enter your newly created credentials.
-- After a successful login, a JWT is generated and stored locally, redirecting you to the Dashboard.
+The application provides:
 
-### 3. Dashboard
-- Upon logging in, you'll see a personalized welcome message pulled from the database.
-- The dashboard displays your total assessments taken, latest score, and proficiency level. (It will be empty on your first login).
+- User registration and authentication
+- Secure login using JWT
+- Learner onboarding
+- Literacy assessment
+- Automatic assessment evaluation
+- Result and proficiency calculation
+- Personalized learner dashboard
+- Learning path generation
+- Lesson-based learning
+- Voice learning
+- Voice practice
+- Speech analysis
+- Progress tracking
+- Personalized recommendations
+- Admin panel
+- Multi-language support
+- PostgreSQL database integration
+- REST API backend
 
-### 4. Taking an Assessment
-- Click "Take Assessment" on the dashboard.
-- You will be presented with a 10-question MCQ test seeded from the database.
-- Navigate through questions using "Next" and "Previous". 
-- Click "Submit Assessment" at the end. Your score, percentage, and proficiency level will be calculated by the backend and stored in PostgreSQL.
+---
 
-### 5. Viewing Results
-- After submission, you will be redirected to the Result page.
-- It displays your score, correct/incorrect answer counts, and calculated proficiency level (e.g., "Intermediate").
-- Click "Go to Dashboard" to verify that your dashboard progress card has been automatically updated with this new attempt!
+# 🚀 Milestone 1
+
+## Milestone 1 Objective
+
+Milestone 1 focuses on building the **core foundation of the literacy assistant**, including authentication, learner profiles, assessment, results, dashboard tracking, and PostgreSQL database integration.
+
+## Milestone 1 Features
+
+### 1. User Registration
+
+Learners can create an account by providing:
+
+- Name
+- Email
+- Password
+- Age
+- Preferred language
+
+Passwords are securely hashed before being stored in the database.
+
+### 2. User Login
+
+Registered users can log in using their email and password.
+
+After successful authentication:
+
+- JWT authentication is generated
+- User session is maintained
+- The learner is redirected to the dashboard
+
+### 3. Learner Profile
+
+The application maintains learner information including:
+
+- Name
+- Email
+- Age
+- Preferred language
+- Learning progress
+- Assessment history
+- Proficiency level
+
+### 4. Literacy Assessment
+
+Learners can take a literacy assessment containing multiple-choice questions.
+
+The assessment supports:
+
+- Multiple questions
+- Question navigation
+- Next button
+- Previous button
+- Answer selection
+- Assessment submission
+- Automatic score calculation
+
+### 5. Assessment Evaluation
+
+The backend automatically calculates:
+
+- Total questions
+- Correct answers
+- Incorrect answers
+- Score
+- Percentage
+- Proficiency level
+
+Example proficiency levels include:
+
+- Beginner
+- Elementary
+- Intermediate
+- Advanced
+
+### 6. Result Page
+
+After completing the assessment, the learner is redirected to the result page.
+
+The result page displays:
+
+- Total score
+- Correct answers
+- Incorrect answers
+- Percentage
+- Proficiency level
+
+### 7. Dashboard
+
+The learner dashboard provides a personalized overview of learning progress.
+
+The dashboard displays:
+
+- Welcome message
+- Total assessments
+- Latest assessment score
+- Percentage
+- Current proficiency level
+- Learning progress
+- Recommended learning activities
+
+### 8. PostgreSQL Database
+
+Milestone 1 uses PostgreSQL for persistent data storage.
+
+The database stores:
+
+- User information
+- Authentication data
+- Assessment questions
+- Assessment attempts
+- Assessment results
+- Learner progress
+- Learning information
+
+---
+
+# 🚀 Milestone 2
+
+## Milestone 2 Objective
+
+Milestone 2 extends the core literacy assistant into a more complete **AI-powered personalized learning platform**.
+
+It builds on Milestone 1 by introducing personalized learning paths, lessons, voice-based learning, voice practice, speech analysis, progress tracking, recommendations, multilingual support, and administrative functionality.
+
+## Milestone 2 Features
+
+### 1. Learner Onboarding
+
+The onboarding system collects learner preferences and information to personalize the learning experience.
+
+The onboarding process can include:
+
+- Learner information
+- Preferred language
+- Learning preferences
+- Literacy goals
+- Skill level
+- Learning interests
+
+### 2. Personalized Learning Path
+
+The system provides a learning path based on the learner's:
+
+- Assessment performance
+- Proficiency level
+- Learning progress
+- Preferred language
+- Learning goals
+
+The learning path contains structured learning activities.
+
+### 3. Lessons
+
+Learners can access lessons designed according to their literacy level.
+
+Lessons can contain:
+
+- Reading material
+- Vocabulary
+- Grammar activities
+- Practice exercises
+- Learning activities
+- Progress tracking
+
+### 4. Voice Learning
+
+The Voice Learning module allows learners to improve literacy through voice-based activities.
+
+Learners can:
+
+- Listen to learning content
+- Practice pronunciation
+- Read sentences aloud
+- Interact with voice-based learning activities
+- Receive speech-related feedback
+
+### 5. Voice Practice
+
+The Voice Practice module provides dedicated speaking and reading practice.
+
+The learner can:
+
+- Start a voice practice session
+- Record speech
+- Submit the recording for analysis
+- Receive feedback
+- Review performance
+
+### 6. Speech Analysis
+
+The system includes speech analysis functionality to evaluate learner voice input.
+
+Speech analysis can provide feedback related to:
+
+- Pronunciation
+- Speaking performance
+- Speech clarity
+- Reading performance
+- Detected errors
+- Improvement areas
+
+### 7. Progress Tracking
+
+The platform tracks learner progress across different learning activities.
+
+Progress information can include:
+
+- Completed lessons
+- Assessment scores
+- Voice practice attempts
+- Learning path completion
+- Skill improvement
+- Overall progress
+
+### 8. Recommendations
+
+The recommendation module provides personalized learning suggestions.
+
+Recommendations can be generated using:
+
+- Assessment results
+- Proficiency level
+- Learning progress
+- Completed lessons
+- Voice practice performance
+- Learner preferences
+
+Examples include:
+
+- Recommended lessons
+- Recommended practice activities
+- Vocabulary exercises
+- Reading activities
+- Voice practice activities
+
+### 9. Multi-Language Support
+
+The application supports multiple languages through the translation and language context system.
+
+The interface can adapt according to the learner's preferred language.
+
+The project includes language management through:
+
+- Language Context
+- Translation files
+- Dynamic UI text
+- Preferred language settings
+
+### 10. Admin Panel
+
+The project includes an administrative interface for managing and monitoring the learning platform.
+
+The admin functionality can provide access to:
+
+- Learner information
+- Learning activities
+- Assessment information
+- Progress information
+- Platform management
+
+---
+
+# 🏗️ System Architecture
+
+The project follows a **full-stack three-layer architecture**.
+
+```text
+                    ┌──────────────────────────────┐
+                    │          Learner             │
+                    │      Web Browser / UI        │
+                    └──────────────┬───────────────┘
+                                   │
+                                   ▼
+                    ┌──────────────────────────────┐
+                    │       React Frontend         │
+                    │                              │
+                    │  Pages                       │
+                    │  Components                  │
+                    │  Context                     │
+                    │  Routing                     │
+                    │  API Services                │
+                    │  Tailwind CSS                │
+                    └──────────────┬───────────────┘
+                                   │
+                              REST API
+                                   │
+                                   ▼
+                    ┌──────────────────────────────┐
+                    │      Backend API             │
+                    │                              │
+                    │  Node.js / Express           │
+                    │  Authentication              │
+                    │  JWT Middleware              │
+                    │  Controllers                  │
+                    │  Services                     │
+                    │  Speech Analysis              │
+                    └──────────────┬───────────────┘
+                                   │
+                              SQL / Queries
+                                   │
+                                   ▼
+                    ┌──────────────────────────────┐
+                    │       PostgreSQL             │
+                    │                              │
+                    │  Users                        │
+                    │  Assessments                 │
+                    │  Results                     │
+                    │  Progress                    │
+                    │  Lessons                     │
+                    │  Learning Paths               │
+                    └──────────────────────────────┘
