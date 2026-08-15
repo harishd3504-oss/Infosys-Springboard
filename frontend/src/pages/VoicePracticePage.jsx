@@ -115,14 +115,14 @@ export default function VoicePracticePage() {
         
         {/* Header */}
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/60 text-emerald-700 dark:text-emerald-400 text-xs font-semibold">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/60 text-emerald-700 dark:text-emerald-400 text-xs font-semibold">
             <Mic className="w-3.5 h-3.5" />
             <span>{t('targetLanguage')}: {targetLang} ({LANGUAGE_VOICE_MAP[targetLang] || 'en-US'})</span>
           </div>
           <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white">
-            {t('voicePracticeTitle')} ({targetLang})
+            {t('voicePracticeTitle')}
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+          <p className="text-sm text-slate-600 dark:text-slate-400 max-w-xl mx-auto">
             {t('voicePracticeSubtitle')}
           </p>
         </div>
@@ -130,7 +130,7 @@ export default function VoicePracticePage() {
         {/* Target Selector Pills */}
         <div className="space-y-2">
           <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider">
-            {t('selectPracticeSentence')} ({targetLang}):
+            {t('selectPracticeSentence')}:
           </label>
           <div className="space-y-2">
             {sampleTargets.map((target, idx) => (

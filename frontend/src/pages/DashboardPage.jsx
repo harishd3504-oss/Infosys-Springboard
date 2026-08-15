@@ -310,15 +310,23 @@ export default function DashboardPage() {
                 data.badges.map((b, i) => (
                   <div key={i} className="p-4 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/40 text-center space-y-1">
                     <span className="text-3xl">{b.icon}</span>
-                    <h4 className="font-bold text-sm text-slate-900 dark:text-white">{b.name}</h4>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">{b.description}</p>
+                    <h4 className="font-bold text-sm text-slate-900 dark:text-white">
+                      {t(`badge_${b.code}_name`) || t(b.name) || b.name}
+                    </h4>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      {t(`badge_${b.code}_desc`) || t(b.description) || b.description}
+                    </p>
                   </div>
                 ))
               ) : (
                 <div className="p-4 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/40 text-center space-y-1">
                   <span className="text-3xl">🌱</span>
-                  <h4 className="font-bold text-sm text-slate-900 dark:text-white">{t('badgeFirstSteps')}</h4>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">{t('badgeFirstStepsDesc')}</p>
+                  <h4 className="font-bold text-sm text-slate-900 dark:text-white">
+                    {t('badge_FIRST_LESSON_name') || t('First Steps')}
+                  </h4>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    {t('badge_FIRST_LESSON_desc') || t('badgeFirstStepsDesc')}
+                  </p>
                 </div>
               )}
             </div>

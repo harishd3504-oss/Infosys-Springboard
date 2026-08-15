@@ -84,24 +84,92 @@ def get_user_performance_report(
         {"skill": "Speaking & Pronunciation", "score": min(100.0, max(0.0, speaking_score))}
     ]
 
-    # Generate contextual qualitative tutor remarks based on actual numbers
-    if lessons_completed_count >= 5 or overall_score >= 85.0:
-        tutor_remarks = (
-            f"Outstanding dedication! {current_user.full_name} has demonstrated exceptional mastery across "
-            f"{current_user.learning_language} literacy modules with an overall proficiency rating of {overall_score}%. "
-            f"Vocabulary retention and phoneme accuracy are notably strong. Recommended for advanced conversational modules."
-        )
-    elif lessons_completed_count >= 1 or overall_score >= 60.0:
-        tutor_remarks = (
-            f"Great steady progress! {current_user.full_name} is actively developing functional literacy in "
-            f"{current_user.learning_language} with {lessons_completed_count} completed lessons and {quizzes_taken_count} quizzes. "
-            f"Continue practicing sentence formulation and daily speech exercises to advance to the next level."
-        )
+    lang = current_user.learning_language or "English"
+    name = current_user.full_name or "Learner"
+    level = current_user.current_level or "Beginner"
+
+    # Multilingual contextual qualitative tutor remarks based on actual numbers
+    if lang == "Hindi":
+        if lessons_completed_count >= 5 or overall_score >= 85.0:
+            tutor_remarks = f"उत्कृष्ट समर्पण! {name} ने {overall_score}% की समग्र दक्षता के साथ हिंदी साक्षरता मॉड्यूल में असाधारण महारत का प्रदर्शन किया है।"
+        elif lessons_completed_count >= 1 or overall_score >= 60.0:
+            tutor_remarks = f"सराहनीय प्रगति! {name} {lessons_completed_count} पूर्ण पाठों और {quizzes_taken_count} प्रश्नोत्तरी के साथ हिंदी साक्षरता में तेजी से आगे बढ़ रहे हैं।"
+        else:
+            tutor_remarks = f"साक्षरता कार्यक्रम में आपका स्वागत है! {name} को {level} स्तर पर रखा गया है। बुनियादी पठन और मौखिक कौशल विकसित करने के लिए शुरुआती पाठ शुरू करें।"
+    elif lang == "Tamil":
+        if lessons_completed_count >= 5 or overall_score >= 85.0:
+            tutor_remarks = f"சிறந்த அர்ப்பணிப்பு! {name} {overall_score}% ஒட்டுமொத்த தேர்ச்சியுடன் தமிழ் கற்றல் தொகுதிகளில் சிறப்பான முன்னேற்றத்தை வெளிப்படுத்தியுள்ளார்."
+        elif lessons_completed_count >= 1 or overall_score >= 60.0:
+            tutor_remarks = f"நிலையான முன்னேற்றம்! {name} {lessons_completed_count} பாடங்களையும் {quizzes_taken_count} வினாடி வினாக்களையும் முடித்து தமிழில் நடைமுறை அறிவை வளர்த்து வருகிறார்."
+        else:
+            tutor_remarks = f"கற்றல் திட்டத்திற்கு நல்வரவு! {name} {level} நிலையில் உள்ளார். அடிப்படை வாசிப்பு மற்றும் பேசும் திறன்களை வளர்க்க ஆரம்பப் பாடங்களைத் தொடங்குங்கள்."
+    elif lang == "Telugu":
+        if lessons_completed_count >= 5 or overall_score >= 85.0:
+            tutor_remarks = f"అద్భుతమైన అంకితభావం! {name} {overall_score}% స్కోరుతో తెలుగు అభ్యాసంలో అసాధారణమైన నైపుణ్యాన్ని ప్రదర్శించారు."
+        elif lessons_completed_count >= 1 or overall_score >= 60.0:
+            tutor_remarks = f"స్థిరమైన పురోగతి! {name} {lessons_completed_count} పాఠాలు మరియు {quizzes_taken_count} క్విజ్‌లను పూర్తి చేసి తెలుగులో ముందుకు సాగుతున్నారు."
+        else:
+            tutor_remarks = f"అభ్యాస కార్యక్రమానికి స్వాగతం! {name} {level} స్థాయిలో ఉన్నారు. పునాది పఠనం మరియు మాట్లాడే నైపుణ్యాలను నిర్మించడానికి ప్రారంభ పాఠాలను పూర్తి చేయండి."
+    elif lang == "Kannada":
+        if lessons_completed_count >= 5 or overall_score >= 85.0:
+            tutor_remarks = f"ಅತ್ಯುತ್ತಮ ಸಮರ್ಪಣೆ! {name} ಅವರು {overall_score}% ಒಟ್ಟಾರೆ ಪ್ರಾವೀಣ್ಯತೆಯೊಂದಿಗೆ ಕನ್ನಡ ಸಾಕ್ಷರತಾ ಮಾಡ್ಯೂಲ್‌ಗಳಲ್ಲಿ ಅಸಾಧಾರಣ ಪಾಂಡಿತ್ಯವನ್ನು ಪ್ರದರ್ಶಿಸಿದ್ದಾರೆ."
+        elif lessons_completed_count >= 1 or overall_score >= 60.0:
+            tutor_remarks = f"ಉತ್ತಮ ಪ್ರಗತಿ! {name} ಅವರು {lessons_completed_count} ಪಾಠಗಳನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ ಕನ್ನಡ ಕಲಿಕೆಯಲ್ಲಿ ಮುನ್ನಡೆಯುತ್ತಿದ್ದಾರೆ."
+        else:
+            tutor_remarks = f"ಸಾಕ್ಷರತಾ ಕಾರ್ಯಕ್ರಮಕ್ಕೆ ಸ್ವಾಗತ! {name} ಅವರು {level} ಹಂತದಲ್ಲಿದ್ದಾರೆ. ಆರಂಭಿಕ ಓದುವಿಕೆ ಮತ್ತು ಮಾತನಾಡುವ ಕೌಶಲ್ಯಗಳನ್ನು ಬೆಳೆಸಿಕೊಳ್ಳಲು ಪಾಠಗಳನ್ನು ಪ್ರಾರಂಭಿಸಿ."
+    elif lang == "Malayalam":
+        if lessons_completed_count >= 5 or overall_score >= 85.0:
+            tutor_remarks = f"മികച്ച സമർപ്പണം! {name} {overall_score}% പ്രാവീണ്യത്തോടെ മലയാളം പഠനത്തിൽ മികച്ച പുരോഗതി കൈവരിച്ചിട്ടുണ്ട്."
+        elif lessons_completed_count >= 1 or overall_score >= 60.0:
+            tutor_remarks = f"സ്ഥിരമായ പുരോഗതി! {name} {lessons_completed_count} പാഠങ്ങൾ പൂർത്തിയാക്കി മലയാളത്തിൽ പ്രാവീണ്യം നേടുന്നു."
+        else:
+            tutor_remarks = f"പഠന പരിപാടിയിലേക്ക് സ്വാഗതം! {name} {level} തലത്തിലാണ്. വായനയും സംസാരശേഷിയും വളർത്താൻ പ്രാരംഭ പാഠങ്ങൾ ആരംഭിക്കുക."
+    elif lang == "Marathi":
+        if lessons_completed_count >= 5 or overall_score >= 85.0:
+            tutor_remarks = f"उत्कृष्ट समर्पण! {name} यांनी {overall_score}% एकंदर प्रवीणतेसह मराठी साक्षरता मॉड्यूल्समध्ये असाधारण प्रभुत्व दाखवले आहे."
+        elif lessons_completed_count >= 1 or overall_score >= 60.0:
+            tutor_remarks = f"चांगली प्रगती! {name} {lessons_completed_count} पूर्ण धड्यांसह मराठी साक्षरतेमध्ये सातत्याने पुढे जात आहेत."
+        else:
+            tutor_remarks = f"साक्षरता कार्यक्रमात आपले स्वागत आहे! {name} {level} पातळीवर आहेत. मूलभूत वाचन आणि बोलण्याचे कौशल्य विकसित करण्यासाठी सुरुवातीचे धडे पूर्ण करा."
+    elif lang == "Gujarati":
+        if lessons_completed_count >= 5 or overall_score >= 85.0:
+            tutor_remarks = f"ઉત્કૃષ્ટ સમર્પણ! {name} એ {overall_score}% સમગ્ર પ્રાવીણ્ય સાથે ગુજરાતી સાક્ષરતા મોડ્યુલ્સમાં અસાધારણ નિપુણતા દર્શાવી છે."
+        elif lessons_completed_count >= 1 or overall_score >= 60.0:
+            tutor_remarks = f"સતત પ્રગતિ! {name} {lessons_completed_count} પૂર્ણ પાઠ સાથે ગુજરાતી ભાષા શીખવામાં આગળ વધી રહ્યા છે."
+        else:
+            tutor_remarks = f"સાક્ષરતા કાર્યક્રમમાં આપનું સ્વાગત છે! {name} {level} સ્તર પર છે. વાંચન અને બોલવાની કુશળતા વિકસાવવા માટે પ્રારંભિક પાઠ શરૂ કરો."
+    elif lang == "Bengali":
+        if lessons_completed_count >= 5 or overall_score >= 85.0:
+            tutor_remarks = f"চমৎকার নিষ্ঠা! {name} {overall_score}% সামগ্রিক দক্ষতার সাথে বাংলা সাক্ষরতা মডিউলে অসাধারণ পারদর্শিতা প্রদর্শন করেছেন।"
+        elif lessons_completed_count >= 1 or overall_score >= 60.0:
+            tutor_remarks = f"ধারাবাহিক অগ্রগতি! {name} {lessons_completed_count}টি সম্পন্ন পাঠের সাথে বাংলায় সাক্ষরতা বৃদ্ধি করছেন।"
+        else:
+            tutor_remarks = f"সাক্ষরতা কর্মসূচিতে স্বাগতম! {name} {level} স্তরে রয়েছেন। পড়া ও বলার দক্ষতা গড়ে তুলতে প্রাথমিক পাঠগুলি সম্পূর্ণ করুন।"
+    elif lang == "Punjabi":
+        if lessons_completed_count >= 5 or overall_score >= 85.0:
+            tutor_remarks = f"ਸ਼ਾਨਦਾਰ ਸਮਰਪਣ! {name} ਨੇ {overall_score}% ਦੀ ਸਮੁੱਚੀ ਮੁਹਾਰਤ ਨਾਲ ਪੰਜਾਬੀ ਸਾਖਰਤਾ ਮਾਡਿਊਲਾਂ ਵਿੱਚ ਬੇਮਿਸਾਲ ਮੁਹਾਰਤ ਦਾ ਪ੍ਰਦਰਸ਼ਨ ਕੀਤਾ ਹੈ।"
+        elif lessons_completed_count >= 1 or overall_score >= 60.0:
+            tutor_remarks = f"ਲਗਾਤਾਰ ਤਰੱਕੀ! {name} {lessons_completed_count} ਪੂਰੇ ਪਾਠਾਂ ਦੇ ਨਾਲ ਪੰਜਾਬੀ ਸਿੱਖਣ ਵਿੱਚ ਅੱਗੇ ਵੱਧ ਰਹੇ ਹਨ।"
+        else:
+            tutor_remarks = f"ਸਾਖਰਤਾ ਪ੍ਰੋਗਰਾਮ ਵਿੱਚ ਜੀ ਆਇਆਂ ਨੂੰ! {name} {level} ਪੱਧਰ 'ਤੇ ਹਨ। ਬੁਨਿਆਦੀ ਪੜ੍ਹਨ ਅਤੇ ਬੋਲਣ ਦੇ ਹੁਨਰ ਵਿਕਸਿਤ ਕਰਨ ਲਈ ਸ਼ੁਰੂਆਤੀ ਪਾਠ ਸ਼ੁਰੂ ਕਰੋ।"
     else:
-        tutor_remarks = (
-            f"Welcome to the literacy program! {current_user.full_name} is placed at the {current_user.current_level} level in "
-            f"{current_user.learning_language}. Complete your initial lessons and daily voice exercises to build foundational reading and speaking skills."
-        )
+        if lessons_completed_count >= 5 or overall_score >= 85.0:
+            tutor_remarks = (
+                f"Outstanding dedication! {name} has demonstrated exceptional mastery across "
+                f"{lang} literacy modules with an overall proficiency rating of {overall_score}%. "
+                f"Vocabulary retention and phoneme accuracy are notably strong. Recommended for advanced conversational modules."
+            )
+        elif lessons_completed_count >= 1 or overall_score >= 60.0:
+            tutor_remarks = (
+                f"Great steady progress! {name} is actively developing functional literacy in "
+                f"{lang} with {lessons_completed_count} completed lessons and {quizzes_taken_count} quizzes. "
+                f"Continue practicing sentence formulation and daily speech exercises to advance to the next level."
+            )
+        else:
+            tutor_remarks = (
+                f"Welcome to the literacy program! {name} is placed at the {level} level in "
+                f"{lang}. Complete your initial lessons and daily voice exercises to build foundational reading and speaking skills."
+            )
 
     now = datetime.utcnow()
     # Update progress report timestamp in DB if present

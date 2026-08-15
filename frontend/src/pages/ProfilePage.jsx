@@ -295,7 +295,7 @@ export default function ProfilePage() {
               {t('platformAchievements') || 'Earned Achievements & Badges'}
             </h3>
             <span className="text-xs text-amber-600 dark:text-amber-400 font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60">
-              {progressData?.achievements?.filter(a => a.is_unlocked).length || 0} / {progressData?.achievements?.length || 0} Unlocked
+              {progressData?.achievements?.filter(a => a.is_unlocked).length || 0} / {progressData?.achievements?.length || 0} {t('unlocked') || 'Unlocked'}
             </span>
           </div>
 
@@ -310,9 +310,11 @@ export default function ProfilePage() {
                 }`}
               >
                 <span className="text-3xl mb-1">{b.icon}</span>
-                <p className="text-xs font-bold text-slate-800 dark:text-slate-200 line-clamp-1">{b.name}</p>
+                <p className="text-xs font-bold text-slate-800 dark:text-slate-200 line-clamp-1">
+                  {t(`badge_${b.code}_name`) || t(b.name) || b.name}
+                </p>
                 <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 mt-1">
-                  {b.is_unlocked ? `+${b.xp_reward} XP` : 'Locked'}
+                  {b.is_unlocked ? `+${b.xp_reward} XP` : (t('locked') || 'Locked')}
                 </span>
               </div>
             ))}

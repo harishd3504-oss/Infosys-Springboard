@@ -47,9 +47,9 @@ export default function LearningPathPage() {
             <span>{t('assignedLevel')}: {assignedLevelLabel}</span>
           </div>
           <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white">
-            {t('personalizedPathTitle')} ({pathData?.target_language || language || 'English'})
+            {t('personalizedPathTitle')}
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+          <p className="text-sm text-slate-600 dark:text-slate-400 max-w-xl mx-auto">
             {t('personalizedPathSubtitle')}
           </p>
         </div>

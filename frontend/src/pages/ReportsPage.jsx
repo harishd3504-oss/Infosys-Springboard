@@ -207,11 +207,11 @@ export default function ReportsPage() {
               <p className="text-xs text-slate-500 uppercase tracking-wider font-bold mb-1">
                 {t('learnerName') || 'Learner Name'}
               </p>
-              <p className="text-xl font-bold text-slate-900">{data?.learner_name || user?.full_name || user?.fullName || 'Learner'}</p>
+              <p className="text-xl font-bold text-slate-900">{data?.learner_name || user?.full_name || user?.fullName || t('learnerProfile') || 'Learner'}</p>
               <p className="text-sm text-slate-600">{data?.email || user?.email}</p>
               <div className="flex items-center gap-4 mt-2 text-xs font-semibold">
                 <span className="text-emerald-700">
-                  Target Language: {data?.learning_language || user?.learning_language || 'English'}
+                  {t('targetLanguage')}: {data?.learning_language || user?.learning_language || 'English'}
                 </span>
               </div>
             </div>
@@ -223,7 +223,7 @@ export default function ReportsPage() {
                 </p>
                 <p className="text-2xl font-black text-emerald-700">{assignedLevelLabel}</p>
                 <p className="text-xs text-emerald-600 mt-1 font-semibold">
-                  Overall Accuracy: {data?.overall_score || 0}%
+                  {t('accuracy') || 'Overall Accuracy'}: {data?.overall_score || 0}%
                 </p>
               </div>
               <Award className="w-12 h-12 text-emerald-500 opacity-20" />

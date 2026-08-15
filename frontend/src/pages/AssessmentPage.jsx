@@ -1440,7 +1440,7 @@ export default function AssessmentPage() {
                     onClick={() => speakPrompt(content.speakingTarget)}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300 shadow-sm"
                   >
-                    <Volume2 className="w-3.5 h-3.5 text-emerald-600" /> Listen to Target
+                    <Volume2 className="w-3.5 h-3.5 text-emerald-600" /> {t('listenTarget') || 'Listen to Target'}
                   </button>
                 </div>
 
@@ -1453,7 +1453,7 @@ export default function AssessmentPage() {
                   {evaluatingVoice && (
                     <div className="flex items-center gap-2 text-xs text-slate-500">
                       <RefreshCw className="w-4 h-4 animate-spin text-emerald-600" />
-                      <span>Evaluating pronunciation accuracy...</span>
+                      <span>{t('analyzingSpeech') || 'Evaluating pronunciation accuracy...'}</span>
                     </div>
                   )}
                   {voiceFeedback && (
@@ -1467,7 +1467,7 @@ export default function AssessmentPage() {
                   {!isSpeakingComplete && (
                     <p className="text-xs text-amber-600 dark:text-amber-400 font-semibold flex items-center justify-center gap-1.5">
                       <AlertCircle className="w-4 h-4" />
-                      Please record your voice using the microphone above before submitting.
+                      {t('readOutLoudMax') || 'Please record your voice using the microphone above before submitting.'}
                     </p>
                   )}
                   <button
@@ -1478,12 +1478,12 @@ export default function AssessmentPage() {
                     {submitting ? (
                       <>
                         <RefreshCw className="w-5 h-5 animate-spin" />
-                        Evaluating Assessment...
+                        {t('evaluatingAssessment') || 'Evaluating Assessment...'}
                       </>
                     ) : (
                       <>
                         <CheckCircle2 className="w-5 h-5" />
-                        Submit Assessment &amp; Generate Learning Path
+                        {t('submitAssessment') || 'Submit Assessment & Generate Learning Path'}
                       </>
                     )}
                   </button>
@@ -1502,41 +1502,41 @@ export default function AssessmentPage() {
                 <Award className="w-8 h-8" />
               </div>
               <h2 className="text-3xl font-extrabold text-slate-900 dark:text-white">
-                Assessment Completed!
+                {t('assessmentCompletedTitle') || 'Assessment Completed!'}
               </h2>
               <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
-                Here is your standardized proficiency breakdown in {targetLang}.
+                {t('assessmentCompletedDesc') || 'Here is your standardized proficiency breakdown in'} {targetLang}.
               </p>
             </div>
 
             {/* Score & Level Tier Card */}
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="p-6 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/40 flex flex-col items-center justify-center text-center">
-                <span className="text-xs uppercase tracking-wider font-bold text-emerald-600 dark:text-emerald-400">Total Score</span>
+                <span className="text-xs uppercase tracking-wider font-bold text-emerald-600 dark:text-emerald-400">{t('totalScore') || 'Total Score'}</span>
                 <span className="text-5xl font-black text-slate-900 dark:text-white mt-1">{result.overallScore}%</span>
-                <span className="text-xs text-emerald-700 dark:text-emerald-300 font-semibold mt-1">+50 XP Earned</span>
+                <span className="text-xs text-emerald-700 dark:text-emerald-300 font-semibold mt-1">+{result.xpEarned || 50} XP</span>
               </div>
 
               <div className="p-6 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900/40 flex flex-col items-center justify-center text-center">
-                <span className="text-xs uppercase tracking-wider font-bold text-indigo-600 dark:text-indigo-400">Assigned Level</span>
-                <span className="text-3xl font-extrabold text-slate-900 dark:text-white mt-1">{result.assigned_level}</span>
-                <span className="text-xs text-indigo-700 dark:text-indigo-300 font-semibold mt-1">Personalized Path Activated</span>
+                <span className="text-xs uppercase tracking-wider font-bold text-indigo-600 dark:text-indigo-400">{t('assignedLevel') || 'Assigned Level'}</span>
+                <span className="text-3xl font-extrabold text-slate-900 dark:text-white mt-1">{t(`level${result.assigned_level}`) || result.assigned_level}</span>
+                <span className="text-xs text-indigo-700 dark:text-indigo-300 font-semibold mt-1">{t('personalizedPathTitle') || 'Personalized Path Activated'}</span>
               </div>
             </div>
 
             {/* Section Scores Grid */}
             <div className="space-y-3">
-              <h3 className="font-bold text-sm text-slate-900 dark:text-white">Skill Breakdown:</h3>
+              <h3 className="font-bold text-sm text-slate-900 dark:text-white">{t('sectionalAccuracy') || 'Skill Breakdown:'}</h3>
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                 {[
-                  { name: 'Reading', score: result.scores?.reading ?? 80, icon: BookOpen },
-                  { name: 'Writing', score: result.scores?.writing ?? 75, icon: Edit3 },
-                  { name: 'Vocabulary', score: result.scores?.vocabulary ?? 80, icon: Type },
-                  { name: 'Listening', score: result.scores?.listening ?? 80, icon: Volume2 },
-                  { name: 'Speaking', score: result.scores?.speaking ?? 85, icon: Mic },
-                ].map((s) => (
-                  <div key={s.name} className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-center space-y-1">
-                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">{s.name}</span>
+                  { name: t('readingComp') || 'Reading', score: result.scores?.reading ?? 80, icon: BookOpen },
+                  { name: t('writingStructure') || 'Writing', score: result.scores?.writing ?? 75, icon: Edit3 },
+                  { name: t('vocabContext') || 'Vocabulary', score: result.scores?.vocabulary ?? 80, icon: Type },
+                  { name: t('listeningPronunciation') || 'Listening', score: result.scores?.listening ?? 80, icon: Volume2 },
+                  { name: t('skillSpeaking') || 'Speaking', score: result.scores?.speaking ?? 85, icon: Mic },
+                ].map((s, sIdx) => (
+                  <div key={sIdx} className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-center space-y-1">
+                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 truncate block">{s.name}</span>
                     <p className="text-lg font-bold text-slate-900 dark:text-white">{s.score}%</p>
                   </div>
                 ))}
@@ -1549,14 +1549,14 @@ export default function AssessmentPage() {
                 onClick={() => navigate('/learning-path')}
                 className="flex-1 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center gap-2"
               >
-                View Personalized Learning Plan
+                {t('viewPersonalizedPath') || 'View Personalized Learning Plan'}
                 <ArrowRight className="w-4 h-4" />
               </button>
               <button
                 onClick={() => navigate('/dashboard')}
                 className="px-6 py-3.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold text-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition-all"
               >
-                Go to Dashboard
+                {t('goToDashboard') || 'Go to Dashboard'}
               </button>
             </div>
           </div>
