@@ -18,7 +18,7 @@ const SUPPORTED_LANGUAGES = [
   { id: 'Punjabi', name: 'Punjabi', script: 'ਪੰਜਾਬੀ', flag: '🇮🇳' },
 ];
 
-const TopBar = () => {
+const TopBar = ({ isEmbedded = false }) => {
   const { isDark, toggleTheme } = useTheme();
   const { user, updateLanguage } = useAuth();
   const { language, changeLanguage, t } = useLanguage();
@@ -98,7 +98,7 @@ const TopBar = () => {
   const currentLangObj = SUPPORTED_LANGUAGES.find(l => l.id === language) || SUPPORTED_LANGUAGES[0];
 
   return (
-    <div className="fixed top-0 right-0 z-40 p-3.5 flex items-center gap-2.5">
+    <div className={isEmbedded ? "flex items-center gap-2.5" : "fixed top-0 right-0 z-40 p-3.5 flex items-center gap-2.5"}>
       
       {/* Language Switcher Dropdown — ONLY for authenticated users */}
       {user && (

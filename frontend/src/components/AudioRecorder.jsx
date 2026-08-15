@@ -16,7 +16,7 @@ const LANGUAGE_VOICE_MAP = {
   'Punjabi': 'pa-IN'
 };
 
-export default function AudioRecorder({ targetText, onComplete, lessonId = null }) {
+export default function AudioRecorder({ targetText, onComplete, onAudioRecorded, lessonId = null, language = null }) {
   const { user } = useAuth();
   const { t } = useLanguage();
   const [isRecording, setIsRecording] = useState(false);
@@ -55,7 +55,7 @@ export default function AudioRecorder({ targetText, onComplete, lessonId = null 
         recognition.continuous = true;
         recognition.interimResults = true;
         const targetLang = user?.learning_language || 'English';
-        recognition.lang = LANGUAGE_VOICE_MAP[targetLang] || 'en-US';
+        recognition.lang = language || LANGUAGE_VOICE_MAP[targetLang] || 'en-US';
 
         recognition.onresult = (event) => {
           let currentTranscript = '';
@@ -93,6 +93,9 @@ export default function AudioRecorder({ targetText, onComplete, lessonId = null 
         reader.onloadend = () => {
           const base64data = reader.result.split(',')[1];
           setAudioBase64(base64data);
+          if (onAudioRecorded) {
+            onAudioRecorded(targetText, base64data, liveTranscript.trim() || targetText);
+          }
         };
       };
 
@@ -128,11 +131,12 @@ export default function AudioRecorder({ targetText, onComplete, lessonId = null 
   };
 
   const handleSubmit = async () => {
-    if (!onComplete) return;
+    const callback = onComplete || onAudioRecorded;
+    if (!callback) return;
     setEvaluating(true);
     try {
       const transcriptToSend = liveTranscript.trim() || targetText;
-      await onComplete(targetText, audioBase64, transcriptToSend);
+      await callback(targetText, audioBase64, transcriptToSend);
     } catch (err) {
       console.error("Evaluation error:", err);
     } finally {

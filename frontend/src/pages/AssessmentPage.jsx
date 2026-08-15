@@ -836,7 +836,7 @@ const ASSESSMENT_LEVEL_CONTENT = {
 
 export default function AssessmentPage() {
   const { user, markOnboarded, updateLevel } = useAuth();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const navigate = useNavigate();
 
   // 3 Selectable Levels state
@@ -854,11 +854,18 @@ export default function AssessmentPage() {
   const [speakingTranscript, setSpeakingTranscript] = useState('');
   const [pronunciationScore, setPronunciationScore] = useState(85.0);
 
-  const targetLang = user?.learning_language || 'English';
+  const targetLang = language || user?.learning_language || 'English';
 
   // Get active question set based on selected level and target language
-  const levelData = ASSESSMENT_LEVEL_CONTENT[selectedLevel || 'Beginner'] || ASSESSMENT_LEVEL_CONTENT['Beginner'];
-  const content = levelData[targetLang] || levelData['English'];
+  const levelData = (selectedLevel && ASSESSMENT_LEVEL_CONTENT[selectedLevel]) || ASSESSMENT_LEVEL_CONTENT['Beginner'] || {};
+  const content = levelData[targetLang] || levelData['English'] || ASSESSMENT_LEVEL_CONTENT['Beginner']['English'] || {
+    readingPassage: '',
+    readingQuestions: [],
+    writingPrompts: [],
+    vocabQuestions: [],
+    listeningPrompts: [],
+    speakingTarget: ''
+  };
 
   const sections = [
     { id: 'reading', label: '1. Reading', icon: BookOpen },
@@ -1146,13 +1153,13 @@ export default function AssessmentPage() {
                 </div>
 
                 <div className="space-y-6">
-                  {content.readingQuestions.map((item, qIdx) => (
+                  {(content.readingQuestions || []).map((item, qIdx) => (
                     <div key={item.id} className="space-y-3">
                       <label className="block text-sm font-semibold text-slate-900 dark:text-white">
                         {qIdx + 1}. {item.q}
                       </label>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        {item.opts.map((opt) => {
+                        {(item.opts || []).map((opt) => {
                           const isSelected = readingAns[item.id] === opt;
                           return (
                             <button
@@ -1195,7 +1202,7 @@ export default function AssessmentPage() {
                 </div>
 
                 <div className="space-y-5">
-                  {content.writingPrompts.map((prompt, idx) => (
+                  {(content.writingPrompts || []).map((prompt, idx) => (
                     <div key={idx} className="space-y-2">
                       <label className="block text-sm font-semibold text-slate-900 dark:text-white">
                         {idx + 1}. {prompt}
@@ -1232,13 +1239,13 @@ export default function AssessmentPage() {
                 </div>
 
                 <div className="space-y-6">
-                  {content.vocabQuestions.map((item, vIdx) => (
+                  {(content.vocabQuestions || []).map((item, vIdx) => (
                     <div key={item.id} className="space-y-3">
                       <label className="block text-sm font-semibold text-slate-900 dark:text-white">
                         {vIdx + 1}. {item.q}
                       </label>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        {item.opts.map((opt) => {
+                        {(item.opts || []).map((opt) => {
                           const isSelected = vocabAns[item.id] === opt;
                           return (
                             <button
@@ -1281,7 +1288,7 @@ export default function AssessmentPage() {
                 </div>
 
                 <div className="space-y-6">
-                  {content.listeningPrompts.map((item, lIdx) => (
+                  {(content.listeningPrompts || []).map((item, lIdx) => (
                     <div key={item.id} className="space-y-3 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30">
                       <div className="flex items-center justify-between">
                         <span className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -1297,7 +1304,7 @@ export default function AssessmentPage() {
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
-                        {item.opts.map((opt) => {
+                        {(item.opts || []).map((opt) => {
                           const isSelected = listeningAns[item.id] === opt;
                           return (
                             <button

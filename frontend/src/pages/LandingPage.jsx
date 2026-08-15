@@ -47,21 +47,38 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#121214] relative">
-      <TopBar />
-
       {/* Public Header */}
-      <header className="sticky top-0 z-30 px-6 py-4 bg-white/80 dark:bg-[#121214]/80 backdrop-blur-md border-b border-gray-200/60 dark:border-zinc-800 flex items-center justify-between">
+      <header className="sticky top-0 z-30 px-4 sm:px-6 py-4 bg-white/80 dark:bg-[#121214]/80 backdrop-blur-md border-b border-gray-200/60 dark:border-zinc-800 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center shadow-lg">
             <Sparkles className="w-4 h-4 text-white" />
           </div>
           <span className="font-extrabold text-gray-900 dark:text-white text-lg tracking-tight">{t('appName')}</span>
         </div>
-        <div className="flex items-center gap-3 pr-28 sm:pr-36">
-          <Link to="/login" className="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white text-sm font-semibold transition-colors">
+        <div className="flex items-center gap-2 sm:gap-3">
+          {/* Light/Dark Mode Selector — embedded in navbar flow */}
+          <button
+            onClick={toggleTheme}
+            title={isDark ? t('switchLight') : t('switchDark')}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-zinc-700 transition-all text-xs font-semibold shadow-sm hover:scale-105 active:scale-95"
+          >
+            {isDark ? (
+              <>
+                <Sun className="w-3.5 h-3.5 text-yellow-400" />
+                <span className="hidden sm:inline text-xs">{t('sidebarLightMode')}</span>
+              </>
+            ) : (
+              <>
+                <Moon className="w-3.5 h-3.5 text-indigo-500" />
+                <span className="hidden sm:inline text-xs">{t('sidebarDarkMode')}</span>
+              </>
+            )}
+          </button>
+
+          <Link to="/login" className="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white text-xs sm:text-sm font-semibold transition-colors px-2 py-1">
             {t('loginBtn')}
           </Link>
-          <Link to="/register" className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold transition-all shadow-md shadow-emerald-600/20">
+          <Link to="/register" className="px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold transition-all shadow-md shadow-emerald-600/20 whitespace-nowrap">
             {t('getStartedBtn')}
           </Link>
         </div>
