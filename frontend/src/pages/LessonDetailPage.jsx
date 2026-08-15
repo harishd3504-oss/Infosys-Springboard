@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { lessonService, voiceService } from '../services/api';
+import { speakText } from '../utils/tts';
 import AppLayout from '../layouts/AppLayout';
 import AudioRecorder from '../components/AudioRecorder';
 import SkeletonLoader from '../components/SkeletonLoader';
@@ -12,6 +15,7 @@ export default function LessonDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { t } = useLanguage();
 
   const [lesson, setLesson] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -48,19 +52,7 @@ export default function LessonDetailPage() {
   }
 
   const playSound = (text) => {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const cleanText = text.replace(/🔊/g, '').replace(/Listen to the sound/g, '').trim();
-      const utterance = new SpeechSynthesisUtterance(cleanText || "A");
-      const langMap = {
-        'English': 'en-US', 'Hindi': 'hi-IN', 'Tamil': 'ta-IN', 'Telugu': 'te-IN',
-        'Kannada': 'kn-IN', 'Malayalam': 'ml-IN', 'Marathi': 'mr-IN', 'Gujarati': 'gu-IN',
-        'Bengali': 'bn-IN', 'Punjabi': 'pa-IN'
-      };
-      utterance.lang = langMap[user?.learning_language || 'English'] || 'en-US';
-      utterance.rate = 0.9;
-      window.speechSynthesis.speak(utterance);
-    }
+    speakText(text, user?.learning_language || 'English');
   };
 
   const currentQuestion = lesson.quizzes?.[currentQuestionIdx];

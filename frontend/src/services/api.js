@@ -20,6 +20,7 @@ export const authService = {
   register: (userData) => api.post('/auth/register', userData),
   getProfile: () => api.get('/auth/profile'),
   updateLanguage: (language) => api.post('/auth/update-language', { language }),
+  updateLevel: (level) => api.post('/auth/update-level', { level }),
   markOnboarded: (level) => api.post('/auth/mark-onboarded', { level }),
 };
 

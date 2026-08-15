@@ -65,6 +65,8 @@ class UserUpdateLanguage(BaseModel):
 # --- Assessment Schemas ---
 class AssessmentSubmit(BaseModel):
     target_language: str = "English"
+    level: Optional[str] = "Beginner"
+    selected_level: Optional[str] = "Beginner"
     reading_answers: Dict[str, Any] = {}
     writing_response: Union[str, Dict[str, Any]] = ""
     vocabulary_answers: Dict[str, Any] = {}

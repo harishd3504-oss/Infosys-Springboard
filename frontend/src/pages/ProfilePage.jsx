@@ -5,11 +5,31 @@ import AppLayout from '../layouts/AppLayout';
 import { User, Flame, Sparkles, Globe, BookOpen, Trophy, ShieldCheck, Camera, Loader2 } from 'lucide-react';
 
 export default function ProfilePage() {
-  const { user, uploadPhoto } = useAuth();
+  const { user, uploadPhoto, updateLanguage } = useAuth();
   const { t } = useLanguage();
   const [editing, setEditing] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [selectedLearningLang, setSelectedLearningLang] = useState(user?.learning_language || 'English');
   const fileInputRef = useRef(null);
+
+  const allLanguages = [
+    "English", "Hindi", "Tamil", "Telugu", "Kannada", "Malayalam", "Marathi", "Gujarati", "Bengali", "Punjabi"
+  ];
+
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      if (selectedLearningLang !== user?.learning_language) {
+        await updateLanguage(selectedLearningLang);
+      }
+      setEditing(false);
+    } catch (err) {
+      console.error("Failed to update profile", err);
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const stats = [
     { label: t('totalXP'), value: `${user?.xp || 0} XP`, icon: Sparkles, color: 'emerald' },
@@ -120,31 +140,51 @@ export default function ProfilePage() {
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4">
-            {[
-              { label: t('fullName'), value: user?.full_name || user?.fullName || '-' },
-              { label: t('emailAddress'), value: user?.email || '-' },
-              { label: t('nativeLanguage'), value: user?.native_language || user?.preferred_language || 'Hindi' },
-              { label: t('learningLanguage'), value: user?.learning_language || 'English' },
-              { label: t('proficiency'), value: user?.current_level || 'Beginner' },
-              { label: t('memberSince'), value: user?.created_at ? new Date(user.created_at).toLocaleDateString() : '-' },
-            ].map(({ label, value }) => (
-              <div key={label} className="space-y-1">
-                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{label}</p>
-                {editing && label !== t('emailAddress') && label !== t('memberSince') ? (
-                  <input
-                    defaultValue={value}
-                    className="w-full p-2 rounded-lg text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white"
-                  />
-                ) : (
-                  <p className="text-sm font-semibold text-slate-900 dark:text-white">{value}</p>
-                )}
-              </div>
-            ))}
+            <div className="space-y-1">
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{t('fullName')}</p>
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">{user?.full_name || user?.fullName || '-'}</p>
+            </div>
+
+            <div className="space-y-1">
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{t('emailAddress')}</p>
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">{user?.email || '-'}</p>
+            </div>
+
+            <div className="space-y-1">
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{t('learningLanguage')}</p>
+              {editing ? (
+                <select
+                  value={selectedLearningLang}
+                  onChange={(e) => setSelectedLearningLang(e.target.value)}
+                  className="w-full p-2 rounded-lg text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500"
+                >
+                  {allLanguages.map((l) => (
+                    <option key={l} value={l}>{l}</option>
+                  ))}
+                </select>
+              ) : (
+                <p className="text-sm font-semibold text-slate-900 dark:text-white">{user?.learning_language || 'English'}</p>
+              )}
+            </div>
+
+            <div className="space-y-1">
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{t('proficiency')}</p>
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">{user?.current_level || 'Beginner'}</p>
+            </div>
+
+            <div className="space-y-1">
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{t('memberSince')}</p>
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">{user?.created_at ? new Date(user.created_at).toLocaleDateString() : '-'}</p>
+            </div>
           </div>
 
           {editing && (
-            <button className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-all shadow-sm">
-              {t('save')}
+            <button
+              onClick={handleSave}
+              disabled={saving}
+              className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-all shadow-sm flex items-center justify-center gap-2"
+            >
+              {saving ? 'Saving...' : t('save')}
             </button>
           )}
         </div>

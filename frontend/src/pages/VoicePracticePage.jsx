@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { voiceService } from '../services/api';
+import { speakText } from '../utils/tts';
 import AppLayout from '../layouts/AppLayout';
 import AudioRecorder from '../components/AudioRecorder';
 import { Mic, Volume2 } from 'lucide-react';
@@ -42,6 +43,42 @@ const MULTI_LANG_PRACTICE_TARGETS = {
     "చదవడం మరియు రాయడం అందరికీ కొత్త అవకాశాలను ఇస్తాయి.",
     "ఆత్మవిశ్వాసం పెంచుకోవడానికి ప్రతిరోజూ స్పష్టంగా మాట్లాడండి.",
     "సూర్యుడు తూర్పున ఉదయించి పడమరన అస్తమిస్తాడు."
+  ],
+  Kannada: [
+    "ನಮಸ್ಕಾರ! ಸಹಾಯಕ AI ಸಾಕ್ಷರತೆ ವೇದಿಕೆಗೆ ಸ್ವಾಗತ.",
+    "ಓದುವುದು ಮತ್ತು ಬರೆಯುವುದು ಎಲ್ಲರಿಗೂ ಹೊಸ ಅವಕಾಶಗಳನ್ನು ನೀಡುತ್ತದೆ.",
+    "ಆತ್ಮವಿಶ್ವಾಸ ಹೆಚ್ಚಿಸಲು ಪ್ರತಿದಿನ ಸ್ಪಷ್ಟವಾಗಿ ಮಾತನಾಡಿ.",
+    "ಸೂರ್ಯ ಪೂರ್ವದಲ್ಲಿ ಹುಟ್ಟಿ ಪಶ್ಚಿಮದಲ್ಲಿ ಮುಳುಗುತ್ತಾನೆ."
+  ],
+  Malayalam: [
+    "നമസ്കാരം! സഹായക് AI സാക്ഷരതാ പ്ലാറ്റ്‌ഫോമിലേക്ക് സ്വാഗതം.",
+    "വായനയും എഴുത്തും എല്ലാവർക്കും പുതിയ അവസരങ്ങൾ നൽകുന്നു.",
+    "ആത്മവിശ്വാസം വർദ്ധിപ്പിക്കാൻ ദിവസവും വ്യക്തമായി സംസാരിക്കുക.",
+    "സൂര്യൻ കിഴക്ക് ഉദിച്ച് പടിഞ്ഞാറ് അസ്തമിക്കുന്നു."
+  ],
+  Marathi: [
+    "नमस्ते! सहायक एआय साक्षरता मंचावर आपले स्वागत आहे.",
+    "वाचन आणि लेखन प्रत्येकासाठी नवीन संधी उपलब्ध करून देते.",
+    "आत्मविश्वास वाढवण्यासाठी दररोज स्पष्टपणे बोला.",
+    "सूर्य पूर्वेला उगवतो आणि पश्चिमेला मावळतो."
+  ],
+  Gujarati: [
+    "નમસ્તે! સહાયક AI સાક્ષરતા મંચ પર તમારું સ્વાગત છે.",
+    "વાંચન અને લેખન દરેક માટે નવી તકો ખોલે છે.",
+    "આત્મવિશ્વાસ વધારવા માટે દરરોજ સ્પષ્ટ બોલવાની પ્રેક્ટિસ કરો.",
+    "સૂર્ય પૂર્વમાં ઊગે છે અને પશ્ચિમમાં આથમે છે."
+  ],
+  Bengali: [
+    "নমস্কার! সহায়ক এআই সাক্ষরতা প্ল্যাটফর্মে আপনাকে স্বাগতম।",
+    "পড়া এবং লেখা সবার জন্য নতুন সুযোগ তৈরি করে।",
+    "আত্মবিশ্বাস বাড়াতে প্রতিদিন স্পষ্টভাবে কথা বলার অভ্যাস করুন।",
+    "সূর্য পূর্ব দিকে ওঠে এবং পশ্চিম দিকে অস্ত যায়।"
+  ],
+  Punjabi: [
+    "ਸਤਿ ਸ਼੍ਰੀ ਅਕਾਲ! ਸਹਾਇਕ ਏਆਈ ਸਾਖਰਤਾ ਪਲੇਟਫਾਰਮ ਤੇ ਤੁਹਾਡਾ ਸਵਾਗਤ ਹੈ।",
+    "ਪੜ੍ਹਨਾ ਅਤੇ ਲਿਖਣਾ ਹਰ ਕਿਸੇ ਲਈ ਨਵੇਂ ਮੌਕੇ ਖੋਲ੍ਹਦਾ ਹੈ।",
+    "ਆਤਮ ਵਿਸ਼ਵਾਸ ਵਧਾਉਣ ਲਈ ਹਰ ਰੋਜ਼ ਸਪੱਸ਼ਟ ਬੋਲਣ ਦਾ ਅਭਿਆਸ ਕਰੋ।",
+    "ਸੂਰਜ ਪੂਰਬ ਵਿੱਚ ਚੜ੍ਹਦਾ ਹੈ ਅਤੇ ਪੱਛਮ ਵਿੱਚ ਡੁੱਬਦਾ ਹੈ।"
   ]
 };
 
@@ -58,12 +95,7 @@ export default function VoicePracticePage() {
   }, [targetLang]);
 
   const speakSample = (text) => {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = LANGUAGE_VOICE_MAP[targetLang] || 'en-US';
-      window.speechSynthesis.speak(utterance);
-    }
+    speakText(text, targetLang);
   };
 
   const handleVoiceCompleted = async (targetText, base64Audio, liveTranscript) => {

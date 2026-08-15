@@ -103,7 +103,30 @@ def update_learning_language(
 ):
     current_user.learning_language = data.learning_language
     db.commit()
+    db.refresh(current_user)
     return {"message": "Learning language updated successfully", "learning_language": current_user.learning_language}
+
+@router.post("/update-level")
+def update_user_level(
+    payload: Dict[str, Any] = Body(default={}),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    level = payload.get("level") or payload.get("current_level") or "Beginner"
+    current_user.current_level = level
+    db.commit()
+    db.refresh(current_user)
+    return {
+        "message": "Level updated successfully",
+        "current_level": current_user.current_level,
+        "user": {
+            "id": current_user.id,
+            "full_name": current_user.full_name,
+            "email": current_user.email,
+            "current_level": current_user.current_level,
+            "learning_language": current_user.learning_language
+        }
+    }
 
 @router.post("/mark-onboarded")
 def mark_onboarded(
@@ -115,4 +138,10 @@ def mark_onboarded(
     if "level" in payload:
         current_user.current_level = payload["level"]
     db.commit()
-    return {"message": "User onboarded successfully", "is_onboarded": True, "level": current_user.current_level}
+    db.refresh(current_user)
+    return {
+        "message": "User onboarded successfully",
+        "is_onboarded": True,
+        "level": current_user.current_level,
+        "current_level": current_user.current_level
+    }

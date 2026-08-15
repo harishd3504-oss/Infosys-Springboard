@@ -18,8 +18,9 @@ export const AuthProvider = ({ children }) => {
         try {
           const res = await api.get('/auth/profile');
           setUser(res.data);
-          if (res.data.preferred_language || res.data.native_language) {
-            changeLanguage(res.data.preferred_language || res.data.native_language);
+          const lang = res.data.learning_language || res.data.preferred_language || res.data.native_language;
+          if (lang) {
+            changeLanguage(lang);
           }
         } catch (error) {
           console.error('Failed to fetch profile', error);
@@ -37,8 +38,9 @@ export const AuthProvider = ({ children }) => {
     const token = res.data.token || res.data.access_token;
     localStorage.setItem('token', token);
     setUser(res.data.user);
-    if (res.data.user?.preferredLanguage || res.data.user?.native_language) {
-      changeLanguage(res.data.user.preferredLanguage || res.data.user.native_language);
+    const lang = res.data.user?.learning_language || res.data.user?.preferredLanguage || res.data.user?.native_language;
+    if (lang) {
+      changeLanguage(lang);
     }
     return res.data;
   };
@@ -48,7 +50,7 @@ export const AuthProvider = ({ children }) => {
       full_name: userData.fullName || userData.full_name || 'Learner',
       email: userData.email,
       password: userData.password,
-      native_language: userData.preferredLanguage || userData.nativeLanguage || userData.native_language || 'Hindi'
+      native_language: userData.native_language || userData.nativeLanguage || 'Hindi'
     };
     const res = await api.post('/auth/register', payload);
     const token = res.data.token || res.data.access_token;
@@ -67,15 +69,25 @@ export const AuthProvider = ({ children }) => {
   const updateLanguage = async (language) => {
     await api.post('/auth/update-language', { language });
     setUser(prev => prev ? { ...prev, learning_language: language } : prev);
+    changeLanguage(language);
+  };
+
+  const updateLevel = async (level) => {
+    try {
+      await api.post('/auth/update-level', { level });
+    } catch (e) {
+      console.warn("Could not sync level to backend", e);
+    }
+    setUser(prev => prev ? { ...prev, current_level: level } : prev);
   };
 
   const markOnboarded = async (level) => {
     await api.post('/auth/mark-onboarded', { level });
-    setUser(prev => prev ? { ...prev, is_onboarded: true, current_level: level } : prev);
+    setUser(prev => prev ? { ...prev, is_onboarded: true, current_level: level || prev.current_level } : prev);
   };
 
   return (
-    <AuthContext.Provider value={{ user, setUser, loading, login, register, logout, updateLanguage, markOnboarded }}>
+    <AuthContext.Provider value={{ user, setUser, loading, login, register, logout, updateLanguage, updateLevel, markOnboarded }}>
       {children}
     </AuthContext.Provider>
   );

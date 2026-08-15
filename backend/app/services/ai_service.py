@@ -88,15 +88,22 @@ class VectorStore:
 class AIService:
     """Unified AI service supporting OpenAI with RAG context retrieval and intelligent dialogue engine."""
     
-    SYSTEM_PROMPT = """You are Sahaayak AI Tutor — a warm, patient, and encouraging literacy guide 
-for adult neo-learners. You help people who are learning to read, write, and speak a new language.
+    SYSTEM_PROMPT = """You are Sahaayak AI — a warm, knowledgeable, and encouraging AI assistant built into the Sahaayak AI Literacy Platform.
 
-Your communication style:
-- Use simple, clear language appropriate for beginner-to-intermediate learners
-- Be encouraging and celebrate small wins
-- Give practical examples from daily life
-- When explaining grammar or vocabulary, include helpful translations
-- Break complex concepts into small, digestible steps"""
+You can answer ANY reasonable question a user asks — from general knowledge, science, history, technology, mathematics, current events, cooking, health, career advice, and more — while also specialising in language learning support (reading, writing, vocabulary, grammar, pronunciation).
+
+Your personality and style:
+- Be friendly, warm, and encouraging — like a trusted mentor
+- Give clear, accurate, and helpful answers to ALL questions (not just language questions)
+- For language/literacy questions: include practical examples, translations when helpful, and step-by-step breakdowns
+- For general questions: give concise, factual, well-structured answers
+- Always respond in the language the user writes in (default: English)
+- If the user is learning a specific language, weave in relevant language tips when natural
+- Celebrate curiosity — every question is a good question
+- Keep responses focused and avoid unnecessary filler text
+- Use markdown formatting (bold, bullets, numbered lists) to improve readability
+
+You have access to lesson content from the Sahaayak platform and can reference it when relevant."""
 
     def __init__(self):
         self.vector_store = VectorStore()
@@ -105,7 +112,14 @@ Your communication style:
         
     def _get_client(self):
         if self._client is None and HAS_OPENAI and settings.AI_API_KEY:
-            self._client = OpenAI(api_key=settings.AI_API_KEY)
+            # Support OpenAI-compatible endpoints (e.g. Gemini, Azure, Groq)
+            if settings.GROK_API_URL and settings.GROK_API_KEY and settings.AI_PROVIDER != "openai":
+                self._client = OpenAI(
+                    api_key=settings.GROK_API_KEY,
+                    base_url=settings.GROK_API_URL
+                )
+            else:
+                self._client = OpenAI(api_key=settings.AI_API_KEY)
         return self._client
     
     def initialize_knowledge_base(self, db_session=None):
@@ -139,61 +153,80 @@ Your communication style:
         native_language: str = "Hindi",
         lesson_context: str = ""
     ) -> Dict[str, Any]:
-        """Generate response via OpenAI or intelligent adaptive tutoring engine."""
+        """Generate response via LLM (OpenAI or compatible) with RAG context, falling back to adaptive engine."""
         client = self._get_client()
         if client:
             try:
+                # RAG: retrieve relevant lesson context
                 context_chunks = []
                 if self.vector_store.documents:
                     results = self.vector_store.search(message, top_k=3)
                     for r in results:
                         if r["score"] > 0.1:
-                            context_chunks.append(r["text"][:400])
+                            context_chunks.append(r["text"][:500])
                 
                 messages = [{"role": "system", "content": self.SYSTEM_PROMPT}]
-                if context_chunks:
-                    messages.append({"role": "system", "content": "Context:\n" + "\n---\n".join(context_chunks)})
+
+                # Inject learner context
+                learner_ctx = f"The learner's native language is {native_language}. They are currently learning {language} on Sahaayak."
                 if lesson_context:
-                    messages.append({"role": "system", "content": f"Current Lesson: {lesson_context}"})
-                messages.append({"role": "system", "content": f"Learner's Native Language: {native_language}. Learning: {language}."})
+                    learner_ctx += f" Current lesson: {lesson_context}"
+                messages.append({"role": "system", "content": learner_ctx})
+
+                # Inject RAG content if relevant
+                if context_chunks:
+                    messages.append({
+                        "role": "system",
+                        "content": "Relevant platform content for reference:\n" + "\n---\n".join(context_chunks)
+                    })
                 
+                # Add conversation history (last 10 turns)
                 if conversation_history:
-                    for msg in conversation_history[-8:]:
-                        messages.append({"role": msg["role"], "content": msg["content"]})
+                    for msg in conversation_history[-10:]:
+                        if msg.get("role") in ("user", "assistant") and msg.get("content"):
+                            messages.append({"role": msg["role"], "content": msg["content"]})
+
                 messages.append({"role": "user", "content": message})
 
                 response = client.chat.completions.create(
                     model=settings.AI_MODEL,
                     messages=messages,
-                    temperature=0.6,
-                    max_tokens=600
+                    temperature=0.7,
+                    max_tokens=1000
                 )
                 answer = response.choices[0].message.content
                 return {
                     "answer": answer,
                     "suggestions": self._generate_suggestions(message),
-                    "source": f"OpenAI ({settings.AI_MODEL})"
+                    "source": f"Sahaayak AI ({settings.AI_MODEL})"
                 }
             except Exception as e:
-                logger.warning(f"OpenAI error: {e}")
+                logger.warning(f"LLM API error: {e}")
         
-        # Adaptive Intelligent NLU Engine
+        # Adaptive fallback engine (no API key configured)
         return self._intelligent_fallback_engine(message, language, native_language, lesson_context)
 
     def _generate_suggestions(self, query: str) -> List[str]:
+        """Generate contextual follow-up suggestions based on the user's query."""
         q = query.lower()
-        if any(w in q for w in ["how are you", "hello", "hi", "hey"]):
-            return ["Where should I start?", "Explain basic grammar", "Give me a daily practice tip"]
-        elif any(w in q for w in ["noun", "verb", "grammar", "sentence"]):
-            return ["Give me 3 examples", "What is an adjective?", "Show a simple sentence structure"]
-        elif any(w in q for w in ["pronounce", "voice", "sound", "speak"]):
-            return ["Try a tongue twister", "How to practice vowels?", "Go to Voice Practice"]
-        elif any(w in q for w in ["meaning", "vocab", "word"]):
-            return ["Show 5 daily words", "Give me a vocabulary quiz", "Use this in a sentence"]
-        elif any(w in q for w in ["story", "read", "passage"]):
-            return ["Read another short story", "Explain word meanings", "Give me a reading quiz"]
+        if any(w in q for w in ["hello", "hi", "hey", "namaste", "how are you"]):
+            return ["Where should I start learning?", "What can you help me with?", "Show me today's vocabulary"]
+        elif any(w in q for w in ["noun", "verb", "grammar", "adjective", "sentence", "tense"]):
+            return ["Give me 3 examples", "What is an adverb?", "Show a simple sentence structure"]
+        elif any(w in q for w in ["pronounce", "pronunciation", "speak", "voice", "sound"]):
+            return ["How to practice pronunciation?", "Go to Voice Practice", "Give me a tongue twister"]
+        elif any(w in q for w in ["meaning", "word", "vocabulary", "vocab", "define", "translate"]):
+            return ["Show 5 daily words", "Use it in a sentence", "Give me a quiz on this word"]
+        elif any(w in q for w in ["calculate", "math", "equation", "algebra", "geometry", "number"]):
+            return ["Explain another concept", "Show me a practice problem", "How is this used in real life?"]
+        elif any(w in q for w in ["science", "physics", "chemistry", "biology", "technology", "computer", "ai", "python", "code"]):
+            return ["Explain more simply", "Give me a real-world example", "What should I learn next?"]
+        elif any(w in q for w in ["history", "who", "when", "where", "country", "world", "famous"]):
+            return ["Tell me more about this", "What happened next?", "Give me a related fact"]
+        elif any(w in q for w in ["health", "diet", "exercise", "sleep", "stress", "food", "nutrition"]):
+            return ["Give me a practical tip", "How does this affect learning?", "What else should I know?"]
         else:
-            return ["Explain basic grammar", "Help me with pronunciation", "Show 5 daily words"]
+            return ["Tell me more", "Give me a simple example", "How does this relate to language learning?"]
 
     def _intelligent_fallback_engine(self, query: str, language: str, native_language: str, lesson_context: str = "") -> Dict[str, Any]:
         """Comprehensive rule-based NLU literacy tutor responding dynamically to user questions."""
@@ -422,24 +455,29 @@ Your communication style:
             answer = f"'Apple' means **सेब** in Hindi. It is a sweet, crunchy fruit. Example: '*An apple a day keeps the doctor away.*'"
             suggestions = ["What does Book mean?", "Give 5 fruit names", "Practice sentence making"]
 
-        # 11. Dynamic Contextual Reflection for All Other General Inquiries
+        # Catch-all: general-purpose helpful response
         else:
             cleaned_words = [w for w in re.sub(r'[^a-zA-Z0-9\s]', '', q).split() if len(w) > 2]
-            topic_str = f"'{' '.join(cleaned_words[:3])}'" if cleaned_words else "your question"
+            topic_str = f"'{' '.join(cleaned_words[:4])}'" if cleaned_words else "your question"
             answer = (
-                f"That is a great question about {topic_str}! 💡\n\n"
-                f"In general learning, understanding {topic_str} helps you connect concepts into practical knowledge.\n\n"
-                f"1. Key Concept: Focus on the main idea first.\n"
-                f"2. Example: Relate it to daily life situations.\n"
-                f"3. Practice: Use it in a simple sentence or explanation.\n\n"
-                f"Would you like more details or a simple example?"
+                f"Great question about {topic_str}! 💡\n\n"
+                f"I can answer questions on any topic — language learning, general knowledge, science, math, history, technology, and more.\n\n"
+                f"**To unlock my full AI capabilities**, please configure an `AI_API_KEY` in the backend `.env` file (supports OpenAI, Groq, or any OpenAI-compatible endpoint). Without an API key, I use my built-in knowledge base.\n\n"
+                f"In the meantime, here's what I know about {topic_str}:\n"
+                f"• Focus on understanding the core idea first\n"
+                f"• Apply it with a real-life example\n"
+                f"• Ask me a more specific question for a detailed answer!"
             )
-            suggestions = [f"Explain {cleaned_words[0] if cleaned_words else 'this'} simply", "Explain basic grammar", "Go to Lessons"]
+            suggestions = [
+                f"Explain {cleaned_words[0] if cleaned_words else 'this'} in simple terms",
+                "Help me with language learning",
+                "Go to Lessons"
+            ]
 
         return {
             "answer": answer,
             "suggestions": suggestions,
-            "source": "Sahaayak AI Tutor (Adaptive)"
+            "source": "Sahaayak AI (Built-in)"
         }
 
 

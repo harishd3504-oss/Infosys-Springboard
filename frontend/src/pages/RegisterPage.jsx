@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import PublicLayout from '../layouts/PublicLayout';
-import { Sparkles, User, Mail, Lock, Globe, AlertCircle, RefreshCw, Eye, EyeOff, CheckCircle2, XCircle } from 'lucide-react';
+import { Sparkles, User, Mail, Lock, AlertCircle, RefreshCw, Eye, EyeOff, CheckCircle2, XCircle } from 'lucide-react';
 
 export default function RegisterPage() {
   const { register, login } = useAuth();
@@ -13,8 +13,7 @@ export default function RegisterPage() {
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
-    password: '',
-    nativeLanguage: 'Hindi'
+    password: ''
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -40,16 +39,12 @@ export default function RegisterPage() {
     return { checks, level, color, width, passed };
   }, [formData.password, t]);
 
-  const nativeLanguages = [
-    "Hindi", "Tamil", "Telugu", "Kannada", "Malayalam", "English"
-  ];
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
     if (!formData.fullName || !formData.email || !formData.password) {
-      setError(t('noResults')); // Fallback error check or general text
+      setError(t('noResults') || 'Please fill in all required fields.');
       return;
     }
     if (formData.password.length < 6) {
@@ -66,9 +61,7 @@ export default function RegisterPage() {
       await register({
         fullName: formData.fullName,
         email: formData.email,
-        password: formData.password,
-        preferredLanguage: formData.nativeLanguage,
-        age: 25 // default age since not in UI
+        password: formData.password
       });
       // Auto-login after registration
       await login(formData.email, formData.password);
@@ -202,25 +195,6 @@ export default function RegisterPage() {
                   </div>
                 </div>
               )}
-            </div>
-
-            {/* Preferred Native Language */}
-            <div>
-              <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1.5">
-                {t('preferredLanguage')}
-              </label>
-              <div className="relative">
-                <Globe className="w-5 h-5 absolute left-3 top-3 text-gray-400" />
-                <select
-                  value={formData.nativeLanguage}
-                  onChange={(e) => setFormData({ ...formData, nativeLanguage: e.target.value })}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 text-sm focus:ring-2 focus:ring-emerald-500 text-gray-900 dark:text-white"
-                >
-                  {nativeLanguages.map((lang) => (
-                    <option key={lang} value={lang}>{lang}</option>
-                  ))}
-                </select>
-              </div>
             </div>
 
             <button
