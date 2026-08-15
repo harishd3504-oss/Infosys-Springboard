@@ -133,14 +133,16 @@ class LessonOut(BaseModel):
     category: str
     order_index: int
     xp_reward: int
+    is_completed: bool = False
+    status: str = "not_started"
 
     class Config:
         from_attributes = True
 
 class LessonDetailOut(LessonOut):
     reading_material: Optional[str]
-    examples: List[Any]
-    vocabulary_cards: List[Any]
+    examples: List[Any] = []
+    vocabulary_cards: List[Any] = []
     quizzes: List[Any] = []
 
 # --- Quiz Schemas ---
@@ -209,12 +211,15 @@ class DashboardDataOut(BaseModel):
     user: UserOut
     current_level: str
     learning_language: str
-    continue_lesson: Optional[Dict[str, Any]]
-    recommended_lesson: Optional[Dict[str, Any]]
+    continue_lesson: Optional[Dict[str, Any]] = None
+    recommended_lesson: Optional[Dict[str, Any]] = None
     xp: int
     streak_days: int
-    recent_activity: List[Dict[str, Any]]
-    badges: List[Dict[str, Any]]
+    recent_activity: List[Dict[str, Any]] = []
+    badges: List[Dict[str, Any]] = []
+    all_completed: bool = False
+    completed_lessons_count: int = 0
+    total_lessons_count: int = 0
 
 # --- AI Service Schemas ---
 class TutorQuery(BaseModel):

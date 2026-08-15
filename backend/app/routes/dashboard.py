@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 from datetime import datetime
 from app.database import get_db
 from app.models.models import (
@@ -14,6 +14,7 @@ router = APIRouter(prefix="/dashboard", tags=["Dashboard"])
 
 @router.get("", response_model=DashboardDataOut)
 def get_dashboard_data(
+    language: Optional[str] = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
@@ -21,10 +22,10 @@ def get_dashboard_data(
     user_lessons = db.query(UserLesson).filter(
         UserLesson.user_id == current_user.id
     ).all()
-    completed_lesson_ids = [ul.lesson_id for ul in user_lessons if ul.status == "completed"]
+    completed_lesson_ids = set(ul.lesson_id for ul in user_lessons if ul.status == "completed")
 
     # 2. Fetch lessons in user's learning language
-    target_lang = current_user.learning_language or "English"
+    target_lang = language or current_user.learning_language or "English"
     all_lessons = db.query(Lesson).filter(
         Lesson.target_language == target_lang
     ).order_by(Lesson.order_index).all()
@@ -40,7 +41,8 @@ def get_dashboard_data(
                     "title": l.title,
                     "category": l.category,
                     "level": l.level,
-                    "description": l.description
+                    "description": l.description,
+                    "is_completed": False
                 }
             elif not recommended_lesson:
                 recommended_lesson = {
@@ -48,18 +50,14 @@ def get_dashboard_data(
                     "title": l.title,
                     "category": l.category,
                     "level": l.level,
-                    "description": l.description
+                    "description": l.description,
+                    "is_completed": False
                 }
                 break
 
-    if not continue_lesson and all_lessons:
-        continue_lesson = {
-            "id": all_lessons[0].id,
-            "title": all_lessons[0].title,
-            "category": all_lessons[0].category,
-            "level": all_lessons[0].level,
-            "description": all_lessons[0].description
-        }
+    total_lessons_count = len(all_lessons)
+    completed_in_lang = len([l for l in all_lessons if l.id in completed_lesson_ids])
+    all_completed = (total_lessons_count > 0 and completed_in_lang >= total_lessons_count)
 
     # 3. Badges / Achievements
     user_achievements = db.query(UserAchievement).filter(
@@ -149,11 +147,14 @@ def get_dashboard_data(
     return {
         "user": current_user,
         "current_level": current_user.current_level or "Beginner",
-        "learning_language": current_user.learning_language or "English",
+        "learning_language": target_lang,
         "continue_lesson": continue_lesson,
         "recommended_lesson": recommended_lesson,
         "xp": current_user.xp,
         "streak_days": current_user.streak_days,
         "recent_activity": formatted_activity,
-        "badges": badges
+        "badges": badges,
+        "all_completed": all_completed,
+        "completed_lessons_count": completed_in_lang,
+        "total_lessons_count": total_lessons_count
     }

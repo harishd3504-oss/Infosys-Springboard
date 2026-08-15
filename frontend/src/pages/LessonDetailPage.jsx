@@ -108,6 +108,7 @@ export default function LessonDetailPage() {
   const handleFinishLesson = async () => {
     try {
       await lessonService.completeLesson(lesson.id);
+      setLesson(prev => prev ? { ...prev, is_completed: true, status: 'completed' } : prev);
       setCurrentStep(6);
     } catch (err) {
       console.error(err);
@@ -122,9 +123,17 @@ export default function LessonDetailPage() {
         {/* Lesson Header Banner */}
         <div className="p-6 rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">
-              {lesson.category} • {t('level')} {lesson.level}
-            </span>
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">
+                {lesson.category} • {t('level')} {lesson.level}
+              </span>
+              {lesson.is_completed && (
+                <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-green-100 dark:bg-green-950 text-green-700 dark:text-green-400 flex items-center gap-1">
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  {t('completed')}
+                </span>
+              )}
+            </div>
             <h1 className="text-2xl font-bold text-slate-900 dark:text-white mt-1.5">{lesson.title}</h1>
           </div>
           <div className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 font-bold text-xs border border-amber-200 dark:border-amber-800/40">

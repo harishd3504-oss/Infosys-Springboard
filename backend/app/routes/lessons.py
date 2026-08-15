@@ -66,36 +66,62 @@ def check_and_unlock_achievements(db: Session, user: User):
 def get_lessons(
     category: Optional[str] = None,
     level: Optional[str] = None,
+    language: Optional[str] = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    user_lang = current_user.learning_language or "English"
+    user_lang = language or current_user.learning_language or "English"
     query = db.query(Lesson).filter(Lesson.target_language == user_lang)
-    if category:
+    if category and category.lower() != "all":
         query = query.filter(Lesson.category.ilike(f"%{category}%"))
-    if level:
+    if level and level.lower() != "all":
         query = query.filter(Lesson.level.ilike(f"%{level}%"))
     
     lessons = query.order_by(Lesson.order_index).all()
 
-    # Fallback to English if no lessons found for user's language
+    # Fallback to English only if no lessons exist at all for that language
     if not lessons and user_lang != "English":
-        fallback = db.query(Lesson)
-        if category:
+        fallback = db.query(Lesson).filter(Lesson.target_language == "English")
+        if category and category.lower() != "all":
             fallback = fallback.filter(Lesson.category.ilike(f"%{category}%"))
-        if level:
+        if level and level.lower() != "all":
             fallback = fallback.filter(Lesson.level.ilike(f"%{level}%"))
         lessons = fallback.order_by(Lesson.order_index).all()
 
-    return lessons
+    # Fetch user completion statuses
+    user_lessons = db.query(UserLesson).filter(
+        UserLesson.user_id == current_user.id
+    ).all()
+    status_map = {ul.lesson_id: ul.status for ul in user_lessons}
+
+    result = []
+    for l in lessons:
+        stat = status_map.get(l.id, "not_started")
+        result.append(LessonOut(
+            id=l.id,
+            title=l.title,
+            description=l.description,
+            target_language=l.target_language,
+            native_language=l.native_language,
+            level=l.level,
+            category=l.category,
+            order_index=l.order_index,
+            xp_reward=l.xp_reward,
+            is_completed=(stat == "completed"),
+            status=stat
+        ))
+
+    return result
 
 
 @router.get("/recommendations")
 def get_lesson_recommendations(
+    language: Optional[str] = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
     """Get personalized lesson recommendations."""
+    target_lang = language or current_user.learning_language or "English"
     completed_ids = set(
         ul.lesson_id for ul in db.query(UserLesson).filter(
             UserLesson.user_id == current_user.id,
@@ -104,7 +130,7 @@ def get_lesson_recommendations(
     )
 
     all_lessons = db.query(Lesson).filter(
-        Lesson.target_language == (current_user.learning_language or "English")
+        Lesson.target_language == target_lang
     ).order_by(Lesson.order_index).all()
 
     recommended = [l for l in all_lessons if l.id not in completed_ids]
@@ -119,7 +145,8 @@ def get_lesson_recommendations(
                 "description": l.description,
                 "category": l.category,
                 "level": l.level,
-                "xp_reward": l.xp_reward
+                "xp_reward": l.xp_reward,
+                "is_completed": (l.id in completed_ids)
             }
             for l in recommended[:3]
         ],
@@ -137,6 +164,14 @@ def get_lesson_detail(
     lesson = db.query(Lesson).filter(Lesson.id == lesson_id).first()
     if not lesson:
         raise HTTPException(status_code=404, detail="Lesson not found")
+
+    user_lesson = db.query(UserLesson).filter(
+        UserLesson.user_id == current_user.id,
+        UserLesson.lesson_id == lesson.id
+    ).first()
+
+    stat = user_lesson.status if user_lesson else "not_started"
+    is_comp = (stat == "completed")
 
     quizzes = db.query(Quiz).filter(Quiz.lesson_id == lesson.id).all()
     
@@ -164,6 +199,8 @@ def get_lesson_detail(
         "examples": lesson.examples or [],
         "vocabulary_cards": lesson.vocabulary_cards or [],
         "xp_reward": lesson.xp_reward,
+        "is_completed": is_comp,
+        "status": stat,
         "quizzes": quiz_data
     }
 

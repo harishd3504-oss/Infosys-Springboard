@@ -26,7 +26,7 @@ export const authService = {
 
 // Progress / Dashboard service
 export const progressService = {
-  getDashboard: () => api.get('/dashboard'),
+  getDashboard: (language) => api.get('/dashboard', { params: language ? { language } : {} }),
   getProgress: () => api.get('/progress'),
 };
 
@@ -40,12 +40,19 @@ export const assessmentService = {
 
 // Lesson service
 export const lessonService = {
-  getLessons: (category) => api.get('/lessons', { params: category ? { category } : {} }),
+  getLessons: (category, language) =>
+    api.get('/lessons', {
+      params: {
+        ...(category && category !== 'All' ? { category } : {}),
+        ...(language ? { language } : {}),
+      },
+    }),
   getLessonById: (id) => api.get(`/lessons/${id}`),
-  getRecommendations: () => api.get('/lessons/recommendations'),
+  getRecommendations: (language) =>
+    api.get('/lessons/recommendations', { params: language ? { language } : {} }),
   submitAttempt: (lessonId, answers, timeTaken = 0) =>
     api.post(`/lessons/${lessonId}/attempt`, { answers, time_taken_seconds: timeTaken }),
-  completeLesson: (id, score) => api.post(`/lessons/${id}/complete`, { score }),
+  completeLesson: (id, score = 100.0) => api.post(`/lessons/${id}/complete`, { score }),
 };
 
 // Learning path service

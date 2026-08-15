@@ -1,13 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { lessonService } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import AppLayout from '../layouts/AppLayout';
 import SkeletonLoader from '../components/SkeletonLoader';
 import { useLanguage } from '../context/LanguageContext';
-import { Play, Award, Sparkles, BookMarked } from 'lucide-react';
+import { Play, Award, Sparkles, BookMarked, CheckCircle2, BookOpen } from 'lucide-react';
 
 export default function LessonsPage() {
-  const { t } = useLanguage();
+  const { user } = useAuth();
+  const { t, language } = useLanguage();
   const [lessons, setLessons] = useState([]);
   const [allLessons, setAllLessons] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -34,14 +36,15 @@ export default function LessonsPage() {
 
   useEffect(() => {
     setLoading(true);
-    lessonService.getLessons(null)
+    const activeLang = language || user?.learning_language || 'English';
+    lessonService.getLessons(null, activeLang)
       .then(res => {
         setAllLessons(res.data);
         setLessons(res.data);
       })
       .catch(err => console.error(err))
       .finally(() => setLoading(false));
-  }, []);
+  }, [language, user?.learning_language]);
 
   useEffect(() => {
     if (selectedCategory === 'All') {
@@ -130,9 +133,17 @@ export default function LessonsPage() {
                           <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">
                             {categoryLabels[les.category] || les.category}
                           </span>
-                          <span className="text-xs text-amber-600 dark:text-amber-400 font-semibold flex items-center gap-1">
-                            <Award className="w-3.5 h-3.5" /> +{les.xp_reward} XP
-                          </span>
+                          <div className="flex items-center gap-2">
+                            {les.is_completed && (
+                              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-green-100 dark:bg-green-950 text-green-700 dark:text-green-400 flex items-center gap-1">
+                                <CheckCircle2 className="w-3 h-3" />
+                                {t('completed') || 'Completed'}
+                              </span>
+                            )}
+                            <span className="text-xs text-amber-600 dark:text-amber-400 font-semibold flex items-center gap-1">
+                              <Award className="w-3.5 h-3.5" /> +{les.xp_reward} XP
+                            </span>
+                          </div>
                         </div>
 
                         <h3 className="text-lg font-bold text-slate-900 dark:text-white leading-snug">
@@ -146,10 +157,23 @@ export default function LessonsPage() {
 
                       <Link
                         to={`/lessons/${les.id}`}
-                        className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center gap-2 active:scale-95"
+                        className={`w-full py-2.5 rounded-xl text-white font-semibold text-xs shadow-md transition-all flex items-center justify-center gap-2 active:scale-95 ${
+                          les.is_completed
+                            ? 'bg-slate-700 hover:bg-slate-800'
+                            : 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/20'
+                        }`}
                       >
-                        <Play className="w-3.5 h-3.5 fill-white" />
-                        {t('startInteractiveLesson')}
+                        {les.is_completed ? (
+                          <>
+                            <BookOpen className="w-3.5 h-3.5" />
+                            {t('reviewLessonBtn') || 'Review Lesson'}
+                          </>
+                        ) : (
+                          <>
+                            <Play className="w-3.5 h-3.5 fill-white" />
+                            {t('startInteractiveLesson')}
+                          </>
+                        )}
                       </Link>
                     </div>
                   ))}

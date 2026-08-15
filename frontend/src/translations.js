@@ -2,6 +2,14 @@
 // English, Tamil, Hindi, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi
 const translations = {
   "English": {
+    "courseCompleted": "Course Completed",
+    "allLessonsCompletedTitle": "All Lessons Completed!",
+    "allLessonsCompletedDesc": "You have successfully finished all lessons in this course. You can review any lesson anytime or practice your speaking skills.",
+    "reviewLessonsBtn": "Review Lessons",
+    "practiceVoiceBtn": "Practice Speaking",
+    "reviewLessonBtn": "Review Lesson",
+    "completed": "Completed",
+
     "appName": "Sahaayak",
     "platformTagline": "AI Literacy Platform",
     "copyright": "© 2026 Sahaayak AI Literacy Platform · Empowering Neo-Learners with AI Personalization & Speech Technology",
@@ -338,6 +346,14 @@ const translations = {
     "publishedSuccess": "New lesson published successfully!"
   },
   "Tamil": {
+    "courseCompleted": "பாடம் நிறைவடைந்தது",
+    "allLessonsCompletedTitle": "அனைத்துப் பாடங்களும் நிறைவடைந்தன!",
+    "allLessonsCompletedDesc": "இந்த பாடத்திட்டத்தின் அனைத்துப் பாடங்களையும் நீங்கள் வெற்றிகரமாக முடித்துள்ளீர்கள். எப்போது வேண்டுமானாலும் பாடங்களை மீண்டும் படிக்கலாம் அல்லது பேசும் பயிற்சி செய்யலாம்.",
+    "reviewLessonsBtn": "பாடங்களை மீண்டும் பார்க்க",
+    "practiceVoiceBtn": "பேச்சுப் பயிற்சி செய்க",
+    "reviewLessonBtn": "பாடத்தை மீண்டும் பார்க்க",
+    "completed": "நிறைவுற்றது",
+
     "appName": "சஹாயக்",
     "platformTagline": "AI எழுத்தறிவு தளம்",
     "copyright": "© 2026 சஹாயக் AI எழுத்தறிவு தளம் · AI மற்றும் குரல் தொழில்நுட்பம் மூலம் புதிய கற்போரை மேம்படுத்துகிறது",
@@ -674,6 +690,14 @@ const translations = {
     "publishedSuccess": "புதிய பாடம் வெற்றிகரமாக வெளியிடப்பட்டது!"
   },
   "Hindi": {
+    "courseCompleted": "पाठ्यक्रम पूर्ण",
+    "allLessonsCompletedTitle": "सभी पाठ सफलतापूर्वक पूर्ण!",
+    "allLessonsCompletedDesc": "आपने इस पाठ्यक्रम के सभी पाठ पूरे कर लिए हैं। आप कभी भी किसी भी पाठ की समीक्षा कर सकते हैं या बोलने का अभ्यास कर सकते हैं।",
+    "reviewLessonsBtn": "पाठों की समीक्षा करें",
+    "practiceVoiceBtn": "बोलने का अभ्यास करें",
+    "reviewLessonBtn": "पाठ की समीक्षा करें",
+    "completed": "पूर्ण",
+
     "appName": "सहायक",
     "platformTagline": "एआई साक्षरता मंच",
     "copyright": "© 2026 सहायक एआई साक्षरता मंच · एआई और वाक् तकनीक द्वारा नए शिक्षार्थियों का सशक्तिकरण",
@@ -1010,6 +1034,14 @@ const translations = {
     "publishedSuccess": "नया पाठ सफलतापूर्वक प्रकाशित हुआ!"
   },
   "Telugu": {
+    "courseCompleted": "కోర్సు పూర్తయింది",
+    "allLessonsCompletedTitle": "అన్ని పాఠాలు పూర్తయ్యాయి!",
+    "allLessonsCompletedDesc": "మీరు ఈ కోర్సులోని అన్ని పాఠాలను విజయవంతంగా పూర్తి చేశారు. మీరు ఎప్పుడైనా పాఠాలను సమీక్షించవచ్చు లేదా సంభాషణ సాధన చేయవచ్చు.",
+    "reviewLessonsBtn": "పాఠాలను సమీక్షించండి",
+    "practiceVoiceBtn": "సంభాషణ సాధన చేయండి",
+    "reviewLessonBtn": "పాఠం సమీక్షించండి",
+    "completed": "పూర్తయింది",
+
     "appName": "సహాయక్",
     "platformTagline": "AI అక్షరాస్యత వేదిక",
     "copyright": "© 2026 సహాయక్ AI అక్షరాస్యత వేదిక · AI & వాయిస్ టెక్నాలజీతో కొత్త అభ్యాసకులను శక్తివంతం చేయడం",
@@ -1346,6 +1378,14 @@ const translations = {
     "publishedSuccess": "కొత్త పాఠం విజయవంతంగా ప్రచురించబడింది!"
   },
   "Kannada": {
+    "courseCompleted": "ಕೋರ್ಸ್ ಪೂರ್ಣಗೊಂಡಿದೆ",
+    "allLessonsCompletedTitle": "ಎಲ್ಲಾ ಪಾಠಗಳು ಪೂರ್ಣಗೊಂಡಿವೆ!",
+    "allLessonsCompletedDesc": "ನೀವು ಈ ಕೋರ್ಸ್‌ನ ಎಲ್ಲಾ ಪಾಠಗಳನ್ನು ಯಶಸ್ವಿಯಾಗಿ ಮುಗಿಸಿದ್ದೀರಿ. ನೀವು ಯಾವುದೇ ಸಮಯದಲ್ಲಿ ಪಾಠಗಳನ್ನು ಪರಿಶೀಲಿಸಬಹುದು ಅಥವಾ ಮಾತನಾಡುವ ಅಭ್ಯಾಸ ಮಾಡಬಹುದು.",
+    "reviewLessonsBtn": "ಪಾಠಗಳನ್ನು ಪರಿಶೀಲಿಸಿ",
+    "practiceVoiceBtn": "ಮಾತನಾಡುವ ಅಭ್ಯಾಸ ಮಾಡಿ",
+    "reviewLessonBtn": "ಪಾಠ ಪರಿಶೀಲಿಸಿ",
+    "completed": "ಪೂರ್ಣಗೊಂಡಿದೆ",
+
     "appName": "ಸಹಾಯಕ್",
     "platformTagline": "AI ಸಾಕ್ಷರತಾ ವೇದಿಕೆ",
     "copyright": "© 2026 ಸಹಾಯಕ AI ಸಾಕ್ಷರತಾ ವೇದಿಕೆ · AI & ಧ್ವನಿ ತಂತ್ರಜ್ಞಾನದೊಂದಿಗೆ ಹೊಸ ಕಲಿಯುವವರ ಸಬಲೀಕರಣ",
@@ -1682,6 +1722,14 @@ const translations = {
     "publishedSuccess": "ಹೊಸ ಪಾಠವನ್ನು ಯಶಸ್ವಿಯಾಗಿ ಪ್ರಕಟಿಸಲಾಗಿದೆ!"
   },
   "Malayalam": {
+    "courseCompleted": "കോഴ്സ് പൂർത്തിയായി",
+    "allLessonsCompletedTitle": "എല്ലാ പാഠങ്ങളും പൂർത്തിയായി!",
+    "allLessonsCompletedDesc": "ഈ കോഴ്സിലെ എല്ലാ പാഠങ്ങളും നിങ്ങൾ വിജയകരമായി പൂർത്തിയാക്കി. നിങ്ങൾക്ക് എപ്പോൾ വേണമെങ്കിലും പാഠങ്ങൾ പുനരവലോകനം ചെയ്യാം അല്ലെങ്കിൽ സംസാരിക്കാൻ പരിശീലിക്കാം.",
+    "reviewLessonsBtn": "പാഠങ്ങൾ പുനരവലോകനം ചെയ്യുക",
+    "practiceVoiceBtn": "സംസാര പരിശീലനം ചെയ്യുക",
+    "reviewLessonBtn": "പാഠം പുനരവലോകനം ചെയ്യുക",
+    "completed": "പൂർത്തിയായി",
+
     "appName": "സഹായക്",
     "platformTagline": "AI സാക്ഷരതാ പ്ലാറ്റ്‌ഫോം",
     "copyright": "© 2026 സഹായക് AI സാക്ഷരതാ പ്ലാറ്റ്‌ഫോം · AI & വോയ്‌സ് സാങ്കേതികവിദ്യയിലൂടെ പുതിയ പഠിതാക്കളെ ശാക്തീകരിക്കുന്നു",
@@ -2018,6 +2066,14 @@ const translations = {
     "publishedSuccess": "പുതിയ പാഠം വിജയകരമായി പ്രസിദ്ധീകരിച്ചു!"
   },
   "Marathi": {
+    "courseCompleted": "अभ्यासक्रम पूर्ण",
+    "allLessonsCompletedTitle": "सर्व पाठ यशस्वीरीत्या पूर्ण!",
+    "allLessonsCompletedDesc": "तुम्ही या अभ्यासक्रमातील सर्व पाठ यशस्वीपणे पूर्ण केले आहेत. तुम्ही कधीही पाठांची उजळणी करू शकता किंवा बोलण्याचा सराव करू शकता.",
+    "reviewLessonsBtn": "पाठांची उजळणी करा",
+    "practiceVoiceBtn": "बोलण्याचा सराव करा",
+    "reviewLessonBtn": "पाठाची उजळणी करा",
+    "completed": "पूर्ण",
+
     "appName": "सहायक",
     "platformTagline": "एआय साक्षरता मंच",
     "copyright": "© 2026 सहायक एआय साक्षरता मंच · एआय आणि व्हॉईस तंत्रज्ञानाद्वारे नवीन शिकणाऱ्यांचे सक्षमीकरण",
@@ -2354,6 +2410,14 @@ const translations = {
     "publishedSuccess": "नवीन धडा यशस्वीरित्या प्रकाशित झाला!"
   },
   "Gujarati": {
+    "courseCompleted": "કોર્સ પૂર્ણ થયો",
+    "allLessonsCompletedTitle": "બધા પાઠ સફળતાપૂર્વક પૂર્ણ!",
+    "allLessonsCompletedDesc": "તમે આ કોર્સના તમામ પાઠ સફળતાપૂર્વક પૂર્ણ કર્યા છે. તમે ગમે ત્યારે પાઠનું પુનરાવર્તન કરી શકો છો અથવા બોલવાની પ્રેક્ટિસ કરી શકો છો.",
+    "reviewLessonsBtn": "પાઠોનું પુનરાવર્તન કરો",
+    "practiceVoiceBtn": "બોલવાની પ્રેક્ટિસ કરો",
+    "reviewLessonBtn": "પાઠનું પુનરાવર્તન કરો",
+    "completed": "પૂર્ણ",
+
     "appName": "સહાયક",
     "platformTagline": "AI સાક્ષરતા મંચ",
     "copyright": "© 2026 સહાયક AI સાક્ષરતા મંચ · AI અને વોઇસ ટેકનોલોજી દ્વારા નવા શીખનારાઓનું સશક્તિકરણ",
@@ -2690,6 +2754,14 @@ const translations = {
     "publishedSuccess": "નવો પાઠ સફળતાપૂર્વક પ્રકાશિત થયો!"
   },
   "Bengali": {
+    "courseCompleted": "কোর্স সমাপ্ত",
+    "allLessonsCompletedTitle": "সকল পাঠ সফলভাবে সম্পন্ন!",
+    "allLessonsCompletedDesc": "আপনি এই কোর্সের সমস্ত পাঠ সফলভাবে শেষ করেছেন। আপনি যেকোনো সময় পাঠের পুনরাবৃত্তি করতে পারেন বা কথা বলার অনুশীলন করতে পারেন।",
+    "reviewLessonsBtn": "পাঠ পুনরাবৃত্তি করুন",
+    "practiceVoiceBtn": "কথা বলার অনুশীলন করুন",
+    "reviewLessonBtn": "পাঠ পর্যালোচনা করুন",
+    "completed": "সম্পন্ন",
+
     "appName": "সহায়ক",
     "platformTagline": "এআই সাক্ষরতা প্ল্যাটফর্ম",
     "copyright": "© 2026 সহায়ক এআই সাক্ষরতা প্ল্যাটফর্ম · এআই ও ভয়েસ প্রযুক্তির মাধ্যমে নতুন শিক্ষার্থীদের ক্ষমতায়ন",
@@ -3026,6 +3098,14 @@ const translations = {
     "publishedSuccess": "নতুন পাঠ সফলভাবে প্রকাশিত হয়েছে!"
   },
   "Punjabi": {
+    "courseCompleted": "ਕੋਰਸ ਪੂਰਾ ਹੋਇਆ",
+    "allLessonsCompletedTitle": "ਸਾਰੇ ਪਾਠ ਸਫਲਤਾਪੂਰਵਕ ਮੁਕੰਮਲ!",
+    "allLessonsCompletedDesc": "ਤੁਸੀਂ ਇਸ ਕੋਰਸ ਦੇ ਸਾਰੇ ਪਾਠ ਸਫਲਤਾਪੂਰਵਕ ਮੁਕੰਮਲ ਕਰ ਲਏ ਹਨ। ਤੁਸੀਂ ਕਿਸੇ ਵੀ ਸਮੇਂ ਪਾਠਾਂ ਦੀ ਦੁਹਰਾਈ ਕਰ ਸਕਦੇ ਹੋ ਜਾਂ ਬੋਲਣ ਦਾ ਅਭਿਆਸ ਕਰ ਸਕਦੇ ਹੋ।",
+    "reviewLessonsBtn": "ਪਾਠਾਂ ਦੀ ਦੁਹਰਾਈ ਕਰੋ",
+    "practiceVoiceBtn": "ਬੋਲਣ ਦਾ ਅਭਿਆਸ ਕਰੋ",
+    "reviewLessonBtn": "ਪਾਠ ਦੀ ਦੁਹਰਾਈ ਕਰੋ",
+    "completed": "ਮੁਕੰਮਲ",
+
     "appName": "ਸਹਾਇਕ",
     "platformTagline": "ਏਆਈ ਸਾਖਰਤਾ ਪਲੇਟਫਾਰਮ",
     "copyright": "© 2026 ਸਹਾਇਕ ਏਆਈ ਸਾਖਰਤਾ ਪਲੇਟਫਾਰਮ · ਏਆਈ ਅਤੇ ਆਵਾਜ਼ ਤਕਨਾਲੋਜੀ ਰਾਹੀਂ ਨਵੇਂ ਸਿੱਖਣ ਵਾਲਿਆਂ ਦਾ ਸਸ਼ਕਤੀਕਰਨ",

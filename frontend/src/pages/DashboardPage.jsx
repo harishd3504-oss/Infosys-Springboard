@@ -12,16 +12,18 @@ import {
 
 export default function DashboardPage() {
   const { user } = useAuth();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    progressService.getDashboard()
+    setLoading(true);
+    const activeLang = language || user?.learning_language || 'English';
+    progressService.getDashboard(activeLang)
       .then(res => setData(res.data))
       .catch(err => console.error(err))
       .finally(() => setLoading(false));
-  }, []);
+  }, [language, user?.learning_language]);
 
   if (loading) {
     return (
@@ -35,6 +37,7 @@ export default function DashboardPage() {
 
   const continueLesson = data?.continue_lesson;
   const recommendedLesson = data?.recommended_lesson;
+  const isAllCompleted = data?.all_completed || (!continueLesson && data?.completed_lessons_count > 0);
 
   const currentLevelLabel = (data?.current_level || user?.current_level) === 'Intermediate'
     ? t('levelIntermediate')
@@ -57,7 +60,7 @@ export default function DashboardPage() {
               {t('welcomeBack')}, {user?.full_name || t('learnerProfile')}!
             </h1>
             <p className="text-emerald-100 text-sm leading-relaxed">
-              {t('youAreLearning')} <strong>{data?.learning_language || user?.learning_language || 'English'}</strong>. {t('keepMomentum')}
+              {t('youAreLearning')} <strong>{data?.learning_language || language || user?.learning_language || 'English'}</strong>. {t('keepMomentum')}
             </p>
           </div>
         </div>
@@ -97,16 +100,43 @@ export default function DashboardPage() {
         {/* Continue Learning & Recommended Lesson */}
         <div className="grid md:grid-cols-2 gap-6">
           
-          {/* Continue Learning Card */}
+          {/* Continue Learning / Course Completed Card */}
           <div className="p-6 rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
-                {t('continueLesson')}
+                {isAllCompleted ? t('completed') : t('continueLesson')}
               </span>
               <Clock className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
             </div>
 
-            {continueLesson ? (
+            {isAllCompleted ? (
+              <div className="space-y-3">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 text-xs font-bold">
+                  ✓ {t('courseCompleted') || 'Course Completed'}
+                </div>
+                <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+                  {t('allLessonsCompletedTitle') || 'All Lessons Completed!'}
+                </h3>
+                <p className="text-sm text-slate-600 dark:text-slate-400 line-clamp-2">
+                  {t('allLessonsCompletedDesc') || 'You have successfully finished all lessons in this course. You can review any lesson anytime or practice speaking.'}
+                </p>
+                <div className="flex items-center gap-2 pt-2">
+                  <Link
+                    to="/lessons"
+                    className="px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm shadow-md transition-all flex items-center gap-2 active:scale-95"
+                  >
+                    <BookOpen className="w-4 h-4" />
+                    {t('reviewLessonsBtn') || 'Review Lessons'}
+                  </Link>
+                  <Link
+                    to="/voice-practice"
+                    className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md transition-all flex items-center gap-2 active:scale-95"
+                  >
+                    {t('practiceVoiceBtn') || 'Practice Speaking'}
+                  </Link>
+                </div>
+              </div>
+            ) : continueLesson ? (
               <div className="space-y-3">
                 <h3 className="text-xl font-bold text-slate-900 dark:text-white">
                   {continueLesson.title}
@@ -157,7 +187,23 @@ export default function DashboardPage() {
                 </div>
               </div>
             ) : (
-              <p className="text-sm text-slate-500">{t('exploreLearningPath')}</p>
+              <div className="space-y-3">
+                <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+                  {t('exploreLearningPath')}
+                </h3>
+                <p className="text-sm text-slate-600 dark:text-slate-400">
+                  {t('personalizedPathSubtitle')}
+                </p>
+                <div className="pt-2">
+                  <Link
+                    to="/learning-path"
+                    className="px-6 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow-md transition-all flex items-center gap-2 inline-flex active:scale-95"
+                  >
+                    {t('exploreLearningPath')}
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              </div>
             )}
           </div>
 
