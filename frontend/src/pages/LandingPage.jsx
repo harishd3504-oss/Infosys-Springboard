@@ -1,13 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
-import TopBar from '../components/TopBar';
+import { useTheme } from '../context/ThemeContext';
 import { 
-  Sparkles, Globe, Mic, Brain, Award, BookOpen, CheckCircle2, ArrowRight, ShieldCheck, Heart 
+  Sparkles, Globe, Mic, Brain, Award, BookOpen, CheckCircle2, ArrowRight, ShieldCheck, Heart, Sun, Moon 
 } from 'lucide-react';
 
 export default function LandingPage() {
   const { t } = useLanguage();
+  const { isDark, toggleTheme } = useTheme();
 
   const supportedLanguages = [
     { name: "English", script: "English", icon: "🇬🇧" },
