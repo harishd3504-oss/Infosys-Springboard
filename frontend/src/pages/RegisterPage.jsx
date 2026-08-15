@@ -69,7 +69,14 @@ export default function RegisterPage() {
       // Mandatory first login onboarding redirect
       navigate('/onboarding');
     } catch (err) {
-      const msg = err.response?.data?.error || err.response?.data?.detail || t('somethingWentWrong');
+      let msg = err.response?.data?.error || err.response?.data?.detail;
+      if (!msg) {
+        if (err.message === 'Network Error' || !err.response) {
+          msg = t('serverConnectionError') || 'Cannot connect to backend server. Please make sure the server is running.';
+        } else {
+          msg = t('somethingWentWrong') || 'Registration failed. Please try again.';
+        }
+      }
       setError(msg);
     } finally {
       setLoading(false);
