@@ -96,6 +96,16 @@ def get_user_performance_report(
             f"{current_user.learning_language}. Complete your initial lessons and daily voice exercises to build foundational reading and speaking skills."
         )
 
+    now = datetime.utcnow()
+    # Update progress report timestamp in DB if present
+    progress = db.query(ProgressReport).filter(ProgressReport.user_id == current_user.id).first()
+    if progress:
+        progress.updated_at = now
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+
     return {
         "user_id": current_user.id,
         "learner_name": current_user.full_name,
@@ -113,5 +123,7 @@ def get_user_performance_report(
         "overall_score": overall_score,
         "skill_breakdown": skill_breakdown,
         "tutor_remarks": tutor_remarks,
-        "date_generated": datetime.utcnow().strftime("%B %d, %Y")
+        "generated_at": now.isoformat(),
+        "date_time_generated": now.strftime("%B %d, %Y at %I:%M:%S %p UTC"),
+        "date_generated": now.strftime("%B %d, %Y at %I:%M:%S %p UTC")
     }
