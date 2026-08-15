@@ -25,12 +25,13 @@ def register(user_data: UserRegister, db: Session = Depends(get_db)):
         full_name=user_data.full_name,
         email=user_data.email,
         hashed_password=hashed_pwd,
-        native_language=user_data.native_language,
+        native_language=user_data.native_language or "Hindi",
+        learning_language=user_data.learning_language or "English",
         role="Learner",
         current_level="Beginner",
         is_onboarded=False,
         xp=0,
-        streak_days=1
+        streak_days=0
     )
     db.add(new_user)
     db.commit()

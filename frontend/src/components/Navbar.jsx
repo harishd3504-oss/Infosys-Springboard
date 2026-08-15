@@ -77,7 +77,7 @@ export default function Navbar() {
                 {/* Streak Counter */}
                 <div className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-amber-50 dark:bg-amber-950/40 border border-amber-200/60 dark:border-amber-900/40 text-amber-700 dark:text-amber-400 text-xs font-semibold">
                   <Flame className="w-4 h-4 fill-amber-500 text-amber-500 animate-pulse" />
-                  <span>{user.streak_days || 1} d</span>
+                  <span>{user.streak_days ?? 0} d</span>
                 </div>
                 
                 {/* XP Badge */}

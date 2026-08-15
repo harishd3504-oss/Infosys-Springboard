@@ -98,15 +98,15 @@ def get_progress_tracking(
             qualifies = True
         elif ach.code == "MASTER_10" and lessons_completed >= 10:
             qualifies = True
-        elif ach.code == "ASSESSMENT_DONE" and (assessment_count >= 1 or current_user.is_onboarded):
+        elif ach.code == "ASSESSMENT_DONE" and assessment_count >= 1:
             qualifies = True
-        elif ach.code == "VOICE_HERO" and (voice_count >= 1 or (lessons_completed >= 2)):
+        elif ach.code == "VOICE_HERO" and voice_count >= 1 and avg_speaking_score >= 80.0:
             qualifies = True
         elif ach.code == "STREAK_3" and current_user.streak_days >= 3:
             qualifies = True
         elif ach.code == "STREAK_7" and current_user.streak_days >= 7:
             qualifies = True
-        elif ach.code == "QUIZ_ACE" and (quizzes_taken >= 3 or lessons_completed >= 3):
+        elif ach.code == "QUIZ_ACE" and quizzes_taken >= 3:
             qualifies = True
         elif ach.code == "PERFECT_SCORE" and has_perfect_score:
             qualifies = True
@@ -131,11 +131,24 @@ def get_progress_tracking(
 
     # Skill Proficiency breakdown
     latest_assess = assessments[-1] if assessments else None
-    r_score = latest_assess.reading_score if latest_assess else (85.0 if lessons_completed > 0 else 0.0)
-    w_score = latest_assess.writing_score if latest_assess else (75.0 if lessons_completed > 0 else 0.0)
-    v_score = max(avg_quiz_score, latest_assess.vocabulary_score if latest_assess else 0.0)
-    l_score = latest_assess.listening_score if latest_assess else (80.0 if lessons_completed > 0 else 0.0)
-    s_score = max(avg_speaking_score, latest_assess.speaking_score if latest_assess else 0.0)
+    if latest_assess:
+        r_score = latest_assess.reading_score or 0.0
+        w_score = latest_assess.writing_score or 0.0
+        v_score = max(avg_quiz_score, latest_assess.vocabulary_score or 0.0)
+        l_score = latest_assess.listening_score or 0.0
+        s_score = max(avg_speaking_score, latest_assess.speaking_score or 0.0)
+    elif lessons_completed > 0:
+        r_score = 80.0
+        w_score = 75.0
+        v_score = avg_quiz_score if quizzes_taken > 0 else 80.0
+        l_score = 80.0
+        s_score = avg_speaking_score if voice_count > 0 else 80.0
+    else:
+        r_score = 0.0
+        w_score = 0.0
+        v_score = avg_quiz_score if quizzes_taken > 0 else 0.0
+        l_score = 0.0
+        s_score = avg_speaking_score if voice_count > 0 else 0.0
 
     skill_breakdown = [
         {"skill": "Reading", "score": round(r_score, 1)},
@@ -143,7 +156,7 @@ def get_progress_tracking(
         {"skill": "Vocabulary", "score": round(v_score, 1)},
         {"skill": "Listening", "score": round(l_score, 1)},
         {"skill": "Speaking", "score": round(s_score, 1)},
-        {"skill": "Pronunciation", "score": round(avg_speaking_score, 1)}
+        {"skill": "Pronunciation", "score": round(avg_speaking_score if voice_count > 0 else 0.0, 1)}
     ]
 
     # Dynamic Weekly Activity

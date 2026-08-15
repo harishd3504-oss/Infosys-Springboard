@@ -3,26 +3,39 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { progressService } from '../services/api';
 import AppLayout from '../layouts/AppLayout';
-import { User, Flame, Sparkles, Globe, BookOpen, Trophy, ShieldCheck, Camera, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
+import { 
+  User, Mail, Globe, Award, Flame, BookOpen, Sparkles, CheckCircle2, 
+  AlertCircle, Camera, Loader2, Trophy, ShieldCheck 
+} from 'lucide-react';
 
-const MAX_AVATAR_SIZE = 5 * 1024 * 1024; // 5MB
-const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml'];
+const ALLOWED_IMAGE_TYPES = [
+  'image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml'
+];
+const MAX_AVATAR_SIZE = 5 * 1024 * 1024; // 5 MB
 
 export default function ProfilePage() {
-  const { user, uploadPhoto, updateLanguage } = useAuth();
+  const { user, updateLanguage, updateLevel, uploadPhoto } = useAuth();
   const { t, changeLanguage } = useLanguage();
   const [editing, setEditing] = useState(false);
-  const [uploading, setUploading] = useState(false);
-  const [uploadError, setUploadError] = useState('');
-  const [uploadSuccess, setUploadSuccess] = useState('');
-  const [saving, setSaving] = useState(false);
   const [selectedLearningLang, setSelectedLearningLang] = useState(user?.learning_language || 'English');
+  const [selectedLevel, setSelectedLevel] = useState(user?.current_level || 'Beginner');
+  const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [uploadSuccess, setUploadSuccess] = useState('');
+  const [uploadError, setUploadError] = useState('');
   const [progressData, setProgressData] = useState(null);
   const fileInputRef = useRef(null);
 
   const allLanguages = [
     "English", "Hindi", "Tamil", "Telugu", "Kannada", "Malayalam", "Marathi", "Gujarati", "Bengali", "Punjabi"
   ];
+
+  const allLevels = ["Beginner", "Intermediate", "Advanced"];
+
+  useEffect(() => {
+    if (user?.learning_language) setSelectedLearningLang(user.learning_language);
+    if (user?.current_level) setSelectedLevel(user.current_level);
+  }, [user]);
 
   useEffect(() => {
     progressService.getProgress()
@@ -36,6 +49,9 @@ export default function ProfilePage() {
       if (selectedLearningLang !== user?.learning_language) {
         await updateLanguage(selectedLearningLang);
         changeLanguage(selectedLearningLang);
+      }
+      if (selectedLevel !== user?.current_level) {
+        await updateLevel(selectedLevel);
       }
       setEditing(false);
     } catch (err) {
@@ -92,10 +108,10 @@ export default function ProfilePage() {
     : null;
 
   const stats = [
-    { label: t('totalXP') || 'Total XP', value: `${user?.xp || progressData?.xp || 0} XP`, icon: Sparkles, color: 'emerald' },
-    { label: t('streak') || 'Streak', value: `${user?.streak_days || progressData?.streak_days || 1} ${t('days') || 'Days'}`, icon: Flame, color: 'amber' },
+    { label: t('totalXP') || 'Total XP', value: `${user?.xp ?? progressData?.xp ?? 0} XP`, icon: Sparkles, color: 'emerald' },
+    { label: t('streak') || 'Streak', value: `${user?.streak_days ?? progressData?.streak_days ?? 0} ${t('days') || 'Days'}`, icon: Flame, color: 'amber' },
     { label: t('level') || 'Level', value: currentLevelLabel, icon: BookOpen, color: 'teal' },
-    { label: t('learningLanguage') || 'Learning Language', value: user?.learning_language || 'English', icon: Globe, color: 'indigo' },
+    { label: t('learningLanguage') || 'Target Language', value: user?.learning_language || 'English', icon: Globe, color: 'indigo' },
   ];
 
   const colorMap = {
@@ -221,7 +237,7 @@ export default function ProfilePage() {
             </div>
 
             <div className="space-y-1">
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{t('learningLanguage') || 'Learning Language'}</p>
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{t('learningLanguage') || 'Target Language'}</p>
               {editing ? (
                 <select
                   value={selectedLearningLang}
@@ -239,7 +255,19 @@ export default function ProfilePage() {
 
             <div className="space-y-1">
               <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{t('proficiency') || 'Assigned Level'}</p>
-              <p className="text-sm font-semibold text-slate-900 dark:text-white">{currentLevelLabel}</p>
+              {editing ? (
+                <select
+                  value={selectedLevel}
+                  onChange={(e) => setSelectedLevel(e.target.value)}
+                  className="w-full p-2 rounded-lg text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500"
+                >
+                  {allLevels.map((lvl) => (
+                    <option key={lvl} value={lvl}>{lvl}</option>
+                  ))}
+                </select>
+              ) : (
+                <p className="text-sm font-semibold text-slate-900 dark:text-white">{currentLevelLabel}</p>
+              )}
             </div>
 
             <div className="space-y-1">
@@ -267,18 +295,12 @@ export default function ProfilePage() {
               {t('platformAchievements') || 'Earned Achievements & Badges'}
             </h3>
             <span className="text-xs text-amber-600 dark:text-amber-400 font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60">
-              {progressData?.achievements?.filter(a => a.is_unlocked).length || 0} / {progressData?.achievements?.length || 10} Unlocked
+              {progressData?.achievements?.filter(a => a.is_unlocked).length || 0} / {progressData?.achievements?.length || 0} Unlocked
             </span>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-2">
-            {(progressData?.achievements || [
-              { code: 'FIRST_LESSON', icon: '🌱', name: 'First Step', is_unlocked: true, xp_reward: 50 },
-              { code: 'ASSESSMENT_DONE', icon: '⭐', name: 'Diagnostic Star', is_unlocked: true, xp_reward: 75 },
-              { code: 'VOICE_HERO', icon: '🎙️', name: 'Voice Champion', is_unlocked: false, xp_reward: 60 },
-              { code: 'STREAK_3', icon: '🔥', name: 'Streak Builder', is_unlocked: false, xp_reward: 80 },
-              { code: 'SCHOLAR_5', icon: '📚', name: 'Dedicated Scholar', is_unlocked: false, xp_reward: 100 },
-            ]).map((b) => (
+            {(progressData?.achievements || []).map((b) => (
               <div 
                 key={b.code || b.name} 
                 className={`flex flex-col items-center text-center p-3.5 rounded-xl border transition-all ${
@@ -300,4 +322,3 @@ export default function ProfilePage() {
     </AppLayout>
   );
 }
-

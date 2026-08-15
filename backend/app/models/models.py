@@ -16,7 +16,7 @@ class User(Base):
     current_level = Column(String, default="Beginner") # Beginner, Intermediate, Advanced
     is_onboarded = Column(Boolean, default=False)
     xp = Column(Integer, default=0)
-    streak_days = Column(Integer, default=1)
+    streak_days = Column(Integer, default=0)
     profile_picture = Column(Text, nullable=True)
     profile_photo = Column(Text, nullable=True)
     last_active = Column(DateTime, default=datetime.utcnow)

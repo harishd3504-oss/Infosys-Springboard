@@ -455,29 +455,72 @@ You have access to lesson content from the Sahaayak platform and can reference i
             answer = f"'Apple' means **सेब** in Hindi. It is a sweet, crunchy fruit. Example: '*An apple a day keeps the doctor away.*'"
             suggestions = ["What does Book mean?", "Give 5 fruit names", "Practice sentence making"]
 
-        # Catch-all: general-purpose helpful response
+        # Catch-all: general-purpose helpful literacy learning response
         else:
             cleaned_words = [w for w in re.sub(r'[^a-zA-Z0-9\s]', '', q).split() if len(w) > 2]
             topic_str = f"'{' '.join(cleaned_words[:4])}'" if cleaned_words else "your question"
-            answer = (
-                f"Great question about {topic_str}! 💡\n\n"
-                f"I can answer questions on any topic — language learning, general knowledge, science, math, history, technology, and more.\n\n"
-                f"**To unlock my full AI capabilities**, please configure an `AI_API_KEY` in the backend `.env` file (supports OpenAI, Groq, or any OpenAI-compatible endpoint). Without an API key, I use my built-in knowledge base.\n\n"
-                f"In the meantime, here's what I know about {topic_str}:\n"
-                f"• Focus on understanding the core idea first\n"
-                f"• Apply it with a real-life example\n"
-                f"• Ask me a more specific question for a detailed answer!"
-            )
-            suggestions = [
-                f"Explain {cleaned_words[0] if cleaned_words else 'this'} in simple terms",
-                "Help me with language learning",
-                "Go to Lessons"
-            ]
+            
+            if language == "Tamil":
+                answer = (
+                    f"{topic_str} பற்றிய அருமையான கேள்வி! 💡\n\n"
+                    f"தமிழ் மொழியில் வாசிப்பு, இலக்கணம், மற்றும் புதிய சொற்களைக் கற்க நான் உங்களுக்கு உதவத் தயாராக இருக்கிறேன்.\n\n"
+                    f"• அடிப்படை கருத்துகளைப் புரிந்து கொண்டு தினமும் பயிற்சி செய்யுங்கள்.\n"
+                    f"• புதிய சொற்களை வாக்கியங்களில் பயன்படுத்தி உரக்கப் பேசிப் பாருங்கள்.\n"
+                    f"• குறிப்பிட்ட ஏதேனும் சந்தேகம் இருந்தால் என்னிடம் கேட்கலாம்!"
+                )
+                suggestions = ["புதிய சொற்கள் கற்கலாம்", "இலக்கண விதிகள் விளக்குங்கள்", "பாடங்களைத் தொடங்குங்கள்"]
+            elif language == "Hindi":
+                answer = (
+                    f"{topic_str} के बारे में बहुत अच्छा प्रश्न! 💡\n\n"
+                    f"मैं हिंदी और भाषा सीखने से जुड़े किसी भी विषय में आपकी सहायता करने के लिए तैयार हूँ।\n\n"
+                    f"• सबसे पहले मूल अवधारणा को समझें और नियमित अभ्यास करें।\n"
+                    f"• नए शब्दों को वाक्यों में प्रयोग करके ज़ोर से बोलें।\n"
+                    f"• किसी भी विशेष शब्द या व्याकरण के नियम के लिए मुझसे पूछें!"
+                )
+                suggestions = ["दैनिक शब्द सीखें", "व्याकरण के नियम समझाएं", "पाठ शुरू करें"]
+            elif language == "Telugu":
+                answer = (
+                    f"{topic_str} గురించి చాలా మంచి ప్రశ్న! 💡\n\n"
+                    f"భాషా అభ్యాసం, పదజాలం మరియు వ్యాకరణంలో మీకు సహాయం చేయడానికి నేను సిద్ధంగా ఉన్నాను.\n\n"
+                    f"• మొదట ప్రధాన భావనను అర్థం చేసుకుని రోజూ సాధన చేయండి.\n"
+                    f"• కొత్త పదాలను వాక్యాలలో ఉపయోగిస్తూ బిగ్గరగా మాట్లాడండి.\n"
+                    f"• మీకు ఏదైనా నిర్దిష్ట ప్రశ్న ఉంటే నన్ను అడగండి!"
+                )
+                suggestions = ["రోజువారీ పదాలు", "వ్యాకరణ నియమాలు", "పాఠాలు తెరవండి"]
+            elif language == "Kannada":
+                answer = (
+                    f"{topic_str} ಕುರಿತು ಉತ್ತಮ ಪ್ರಶ್ನೆ! 💡\n\n"
+                    f"ಭಾಷಾ ಕಲಿಕೆ, ವ್ಯಾಕರಣ ಮತ್ತು ಶಬ್ದಕೋಶದಲ್ಲಿ ನಿಮಗೆ ಮಾರ್ಗದರ್ಶನ ನೀಡಲು ನಾನು ಸದಾ ಸಿದ್ಧ.\n\n"
+                    f"• ಪ್ರತಿದಿನ ಓದುವ ಮತ್ತು ಮಾತನಾಡುವ ಅಭ್ಯಾಸ ಮಾಡಿ.\n"
+                    f"• ಹೊಸ ಪದಗಳನ್ನು ವಾಕ್ಯಗಳಲ್ಲಿ ಬಳಸಿ ಅಭ್ಯಾಸ ಮಾಡಿ."
+                )
+                suggestions = ["ದೈನಂದಿನ ಪದಗಳು", "ವ್ಯಾಕರಣ ನಿಯಮಗಳು", "ಪಾಠಗಳನ್ನು ಪ್ರಾರಂಭಿಸಿ"]
+            elif language == "Malayalam":
+                answer = (
+                    f"{topic_str} നെക്കുറിച്ചുള്ള മികച്ച ചോദ്യം! 💡\n\n"
+                    f"ഭാഷാ പഠനത്തിലും വായനയിലും നിങ്ങളെ സഹായിക്കാൻ ഞാൻ സദാ സന്നദ്ധനാണ്.\n\n"
+                    f"• ദിവസേനയുള്ള വായനയും സംസാരവും പരിശീലിക്കുക.\n"
+                    f"• കൂടുതൽ വിശദമായി അറിയാൻ ചോദിക്കൂ!"
+                )
+                suggestions = ["പുതിയ വാക്കുകൾ", "വ്യാകരണ പാഠങ്ങൾ", "പാഠങ്ങൾ ആരംഭിക്കുക"]
+            else:
+                answer = (
+                    f"Great question about {topic_str}! 💡\n\n"
+                    f"I am here to guide you through reading, writing, vocabulary, grammar, and pronunciation in {language}.\n\n"
+                    f"• **Key Tip**: Break concepts into small, manageable daily steps.\n"
+                    f"• **Practice**: Read out loud and practice constructing sentences.\n"
+                    f"• **Ask me anything**: Inquire about word meanings, sentence structures, or voice exercises!"
+                )
+                suggestions = [
+                    f"Give an example of {cleaned_words[0] if cleaned_words else 'this'}",
+                    f"How to practice {language} daily?",
+                    "Open Lessons Catalog"
+                ]
 
         return {
             "answer": answer,
             "suggestions": suggestions,
-            "source": "Sahaayak AI (Built-in)"
+            "source": f"Sahaayak AI ({language} Literacy Assistant)"
         }
 
 

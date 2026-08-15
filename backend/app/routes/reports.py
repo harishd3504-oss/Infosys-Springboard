@@ -53,21 +53,28 @@ def get_user_performance_report(
 
     # Calculate realistic dynamic skill breakdown scores
     if latest_assessment:
-        reading_score = round(latest_assessment.reading_score or 85.0, 1)
-        writing_score = round(latest_assessment.writing_score or 78.0, 1)
-        vocab_score = round(max(avg_quiz_score, latest_assessment.vocabulary_score or 88.0), 1)
-        listening_score = round(latest_assessment.listening_score or 82.0, 1)
-        speaking_score = round(max(avg_speaking_score, latest_assessment.speaking_score or latest_assessment.pronunciation_score or 85.0), 1)
+        reading_score = round(latest_assessment.reading_score or 0.0, 1)
+        writing_score = round(latest_assessment.writing_score or 0.0, 1)
+        vocab_score = round(max(avg_quiz_score, latest_assessment.vocabulary_score or 0.0), 1)
+        listening_score = round(latest_assessment.listening_score or 0.0, 1)
+        speaking_score = round(max(avg_speaking_score, latest_assessment.speaking_score or latest_assessment.pronunciation_score or 0.0), 1)
         overall_score = round(latest_assessment.total_score or ((reading_score + writing_score + vocab_score + listening_score + speaking_score) / 5.0), 1)
-    else:
-        # Based on lesson activity
-        base = 80.0 if lessons_completed_count > 0 else 0.0
+    elif lessons_completed_count > 0:
+        base = 80.0
         reading_score = round(base + (5.0 if lessons_completed_count >= 2 else 0.0), 1)
         writing_score = round(max(0.0, base - 5.0), 1)
         vocab_score = round(avg_quiz_score if quizzes_taken_count > 0 else base, 1)
         listening_score = round(base + 2.0, 1)
         speaking_score = round(avg_speaking_score if voice_count > 0 else base, 1)
-        overall_score = round((reading_score + writing_score + vocab_score + listening_score + speaking_score) / 5.0, 1) if lessons_completed_count > 0 else 0.0
+        overall_score = round((reading_score + writing_score + vocab_score + listening_score + speaking_score) / 5.0, 1)
+    else:
+        # Strictly zero state for newly registered users with no completions
+        reading_score = 0.0
+        writing_score = 0.0
+        vocab_score = round(avg_quiz_score if quizzes_taken_count > 0 else 0.0, 1)
+        listening_score = 0.0
+        speaking_score = round(avg_speaking_score if voice_count > 0 else 0.0, 1)
+        overall_score = round((reading_score + writing_score + vocab_score + listening_score + speaking_score) / 5.0, 1) if (quizzes_taken_count > 0 or voice_count > 0) else 0.0
 
     skill_breakdown = [
         {"skill": "Reading Comprehension", "score": min(100.0, max(0.0, reading_score))},

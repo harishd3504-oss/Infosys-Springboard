@@ -9,8 +9,10 @@ class UserRegister(BaseModel):
     email: EmailStr
     password: str = Field(..., min_length=6)
     native_language: Optional[str] = "Hindi"
+    learning_language: Optional[str] = "English"
     preferredLanguage: Optional[str] = None
     nativeLanguage: Optional[str] = None
+    targetLanguage: Optional[str] = None
 
     @model_validator(mode="before")
     @classmethod
@@ -18,8 +20,13 @@ class UserRegister(BaseModel):
         if isinstance(data, dict):
             if "fullName" in data and not data.get("full_name"):
                 data["full_name"] = data["fullName"]
-            if "preferredLanguage" in data and not data.get("native_language"):
-                data["native_language"] = data["preferredLanguage"]
+            if "targetLanguage" in data and not data.get("learning_language"):
+                data["learning_language"] = data["targetLanguage"]
+            if "preferredLanguage" in data:
+                if not data.get("learning_language"):
+                    data["learning_language"] = data["preferredLanguage"]
+                if not data.get("native_language"):
+                    data["native_language"] = data["preferredLanguage"]
             if "nativeLanguage" in data and not data.get("native_language"):
                 data["native_language"] = data["nativeLanguage"]
         return data

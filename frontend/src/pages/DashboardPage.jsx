@@ -156,14 +156,14 @@ export default function DashboardPage() {
           <StatCard
             icon={Flame}
             label={t('streak')}
-            value={`${data?.streak_days || 1} ${t('days')}`}
+            value={`${data?.streak_days ?? user?.streak_days ?? 0} ${t('days')}`}
             subtext={t('consistentLearner')}
             color="amber"
           />
           <StatCard
             icon={Award}
             label={t('totalXP')}
-            value={`${data?.xp || 0} XP`}
+            value={`${data?.xp ?? user?.xp ?? 0} XP`}
             subtext={t('keepPracticing')}
             color="emerald"
           />
@@ -171,13 +171,13 @@ export default function DashboardPage() {
             icon={BookOpen}
             label={t('level')}
             value={currentLevelLabel}
-            subtext={t('autoPlacedAssessment')}
+            subtext={`${currentLevelLabel} ${t('curriculum') || 'Curriculum'}`}
             color="teal"
           />
           <StatCard
             icon={Trophy}
             label={t('badgesUnlocked')}
-            value={`${data?.badges?.length || 1} ${t('achievements')}`}
+            value={`${data?.badges?.length ?? 0} ${t('achievements')}`}
             subtext={t('milestonesAchieved')}
             color="amber"
           />

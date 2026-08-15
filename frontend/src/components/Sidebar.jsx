@@ -88,7 +88,7 @@ export default function Sidebar() {
             <p className="text-slate-900 dark:text-white font-semibold text-xs truncate">{user.full_name || user.fullName || t('learnerProfile')}</p>
             <div className="flex items-center gap-2 mt-0.5">
               <span className="flex items-center gap-0.5 text-amber-600 dark:text-amber-400 text-[10px] font-semibold">
-                <Flame className="w-2.5 h-2.5" />{user.streak_days || 1}{t('days').substring(0, 1)}
+                <Flame className="w-2.5 h-2.5" />{user.streak_days ?? 0}{t('days').substring(0, 1)}
               </span>
               <span className="flex items-center gap-0.5 text-emerald-600 dark:text-emerald-400 text-[10px] font-semibold">
                 <Sparkles className="w-2.5 h-2.5" />{user.xp || 0} XP

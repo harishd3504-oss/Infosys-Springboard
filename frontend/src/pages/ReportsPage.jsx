@@ -213,10 +213,6 @@ export default function ReportsPage() {
                 <span className="text-emerald-700">
                   Target Language: {data?.learning_language || user?.learning_language || 'English'}
                 </span>
-                <span className="text-slate-400">•</span>
-                <span className="text-slate-600">
-                  Native Language: {data?.native_language || user?.native_language || 'Hindi'}
-                </span>
               </div>
             </div>
 
@@ -257,7 +253,7 @@ export default function ReportsPage() {
             <div className="p-4 rounded-xl border border-slate-200 text-center bg-slate-50/50">
               <Clock className="w-6 h-6 text-purple-600 mx-auto mb-2" />
               <p className="text-3xl font-black text-slate-900">
-                {data?.streak_days || user?.streak_days || 1} <span className="text-sm font-normal text-slate-500">{t('days') || 'Days'}</span>
+                {data?.streak_days ?? user?.streak_days ?? 0} <span className="text-sm font-normal text-slate-500">{t('days') || 'Days'}</span>
               </p>
               <p className="text-xs text-slate-500 uppercase font-bold mt-1">{t('activeStreak') || 'Active Streak'}</p>
             </div>

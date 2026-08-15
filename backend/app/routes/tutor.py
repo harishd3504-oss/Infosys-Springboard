@@ -40,12 +40,15 @@ def ask_ai_tutor(
     # Initialize AI knowledge base if needed
     ai_service.initialize_knowledge_base(db)
 
+    target_lang = payload.get("language") or current_user.learning_language or "English"
+    native_lang = payload.get("native_language") or current_user.native_language or "Hindi"
+
     # Get answer
     res = ai_service.chat(
         message=message_text,
         conversation_history=[],
-        language=current_user.learning_language or "English",
-        native_language=current_user.native_language or "Hindi",
+        language=target_lang,
+        native_language=native_lang,
         lesson_context=lesson_context
     )
     return res
