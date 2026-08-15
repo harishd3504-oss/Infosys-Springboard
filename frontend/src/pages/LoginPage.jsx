@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import AppLayout from '../layouts/AppLayout';
+import { useLanguage } from '../context/LanguageContext';
+import PublicLayout from '../layouts/PublicLayout';
 import { Sparkles, Mail, Lock, AlertCircle, RefreshCw } from 'lucide-react';
 
 export default function LoginPage() {
   const { login } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({ email: '', password: '' });
@@ -17,20 +19,21 @@ export default function LoginPage() {
     setError('');
 
     if (!formData.email || !formData.password) {
-      setError('Please enter your email and password.');
+      setError(t('noResults'));
       return;
     }
 
     setLoading(true);
     try {
-      const user = await login(formData.email, formData.password);
-      if (!user.is_onboarded) {
+      const data = await login(formData.email, formData.password);
+      const loggedUser = data?.user || data;
+      if (!loggedUser?.is_onboarded) {
         navigate('/onboarding');
       } else {
         navigate('/dashboard');
       }
     } catch (err) {
-      const msg = err.response?.data?.detail || 'Login failed. Please check your credentials.';
+      const msg = err.response?.data?.error || err.response?.data?.detail || 'Login failed. Please check your credentials.';
       setError(msg);
     } finally {
       setLoading(false);
@@ -38,16 +41,16 @@ export default function LoginPage() {
   };
 
   return (
-    <AppLayout>
-      <div className="max-w-md mx-auto py-12">
+    <PublicLayout>
+      <div className="w-full max-w-md">
         <div className="claude-card p-8 space-y-6">
           
           <div className="text-center space-y-2">
             <div className="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center mx-auto shadow-md shadow-emerald-600/20">
               <Sparkles className="w-6 h-6" />
             </div>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Welcome Back to Sahaayak</h2>
-            <p className="text-sm text-gray-600 dark:text-gray-400">Log in to continue your literacy journey</p>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">{t('signInToAccount')}</h2>
+            <p className="text-sm text-gray-600 dark:text-gray-400">{t('continueJourney')}</p>
           </div>
 
           {error && (
@@ -62,7 +65,7 @@ export default function LoginPage() {
             {/* Email */}
             <div>
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1.5">
-                Email Address
+                {t('emailAddress')}
               </label>
               <div className="relative">
                 <Mail className="w-5 h-5 absolute left-3 top-3 text-gray-400" />
@@ -80,7 +83,7 @@ export default function LoginPage() {
             {/* Password */}
             <div>
               <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1.5">
-                Password
+                {t('password')}
               </label>
               <div className="relative">
                 <Lock className="w-5 h-5 absolute left-3 top-3 text-gray-400" />
@@ -103,10 +106,10 @@ export default function LoginPage() {
               {loading ? (
                 <>
                   <RefreshCw className="w-4 h-4 animate-spin" />
-                  Authenticating...
+                  {t('signingIn')}
                 </>
               ) : (
-                'Sign In'
+                t('signIn')
               )}
             </button>
           </form>
@@ -118,14 +121,14 @@ export default function LoginPage() {
           </div>
 
           <p className="text-center text-sm text-gray-600 dark:text-gray-400 pt-2">
-            Don't have an account yet?{' '}
+            {t('noAccountYet')}{' '}
             <Link to="/register" className="font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
-              Create one now
+              {t('signUp')}
             </Link>
           </p>
 
         </div>
       </div>
-    </AppLayout>
+    </PublicLayout>
   );
 }

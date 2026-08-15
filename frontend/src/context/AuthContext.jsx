@@ -18,9 +18,8 @@ export const AuthProvider = ({ children }) => {
         try {
           const res = await api.get('/auth/profile');
           setUser(res.data);
-          // Set language from user's profile
-          if (res.data.preferred_language) {
-            changeLanguage(res.data.preferred_language);
+          if (res.data.preferred_language || res.data.native_language) {
+            changeLanguage(res.data.preferred_language || res.data.native_language);
           }
         } catch (error) {
           console.error('Failed to fetch profile', error);
@@ -35,16 +34,29 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (email, password) => {
     const res = await api.post('/auth/login', { email, password });
-    localStorage.setItem('token', res.data.token);
+    const token = res.data.token || res.data.access_token;
+    localStorage.setItem('token', token);
     setUser(res.data.user);
-    // Set language from login response
-    if (res.data.user?.preferredLanguage) {
-      changeLanguage(res.data.user.preferredLanguage);
+    if (res.data.user?.preferredLanguage || res.data.user?.native_language) {
+      changeLanguage(res.data.user.preferredLanguage || res.data.user.native_language);
     }
+    return res.data;
   };
 
   const register = async (userData) => {
-    await api.post('/auth/register', userData);
+    const payload = {
+      full_name: userData.fullName || userData.full_name || 'Learner',
+      email: userData.email,
+      password: userData.password,
+      native_language: userData.preferredLanguage || userData.nativeLanguage || userData.native_language || 'Hindi'
+    };
+    const res = await api.post('/auth/register', payload);
+    const token = res.data.token || res.data.access_token;
+    if (token) {
+      localStorage.setItem('token', token);
+      setUser(res.data.user);
+    }
+    return res.data;
   };
 
   const logout = () => {
@@ -52,8 +64,18 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
+  const updateLanguage = async (language) => {
+    await api.post('/auth/update-language', { language });
+    setUser(prev => prev ? { ...prev, learning_language: language } : prev);
+  };
+
+  const markOnboarded = async (level) => {
+    await api.post('/auth/mark-onboarded', { level });
+    setUser(prev => prev ? { ...prev, is_onboarded: true, current_level: level } : prev);
+  };
+
   return (
-    <AuthContext.Provider value={{ user, login, register, logout, loading }}>
+    <AuthContext.Provider value={{ user, setUser, loading, login, register, logout, updateLanguage, markOnboarded }}>
       {children}
     </AuthContext.Provider>
   );

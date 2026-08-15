@@ -7,6 +7,7 @@ from app.middleware.auth_middleware import get_current_user
 router = APIRouter(prefix="/progress", tags=["Progress Tracking"])
 
 @router.get("")
+@router.get("/reports")
 def get_progress_tracking(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)

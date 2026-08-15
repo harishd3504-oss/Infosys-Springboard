@@ -169,3 +169,46 @@ export const getResults = async (req, res) => {
     res.status(500).json({ error: 'Something went wrong. Please try again.' });
   }
 };
+
+export const evaluateOnboarding = async (req, res) => {
+  try {
+    const { target_language, reading_answers, writing_response, vocabulary_answers, listening_answers, pronunciation_score_input } = req.body;
+    
+    // Mock answer keys
+    const readingKeys = { q1: "To read and walk", q2: "6:00 AM", q3: "Warm water", q4: "News passage", q5: "Community workshop" };
+    const vocabKeys = { v1: "Book", v2: "Breakfast", v3: "Joyful", v4: "Cold", v5: "School" };
+    const listeningKeys = { l1: "Welcome to Sahaayak", l2: "Excited", l3: "Learning", l4: "Students", l5: "Start reading" };
+    
+    let rScore = 0; let vScore = 0; let lScore = 0; let wScore = 0;
+    
+    Object.keys(readingKeys).forEach(k => { if (reading_answers?.[k] === readingKeys[k]) rScore += 20; });
+    Object.keys(vocabKeys).forEach(k => { if (vocabulary_answers?.[k] === vocabKeys[k]) vScore += 20; });
+    Object.keys(listeningKeys).forEach(k => { if (listening_answers?.[k] === listeningKeys[k]) lScore += 20; });
+    
+    // writing score based on length of responses (mock evaluation)
+    Object.keys(writing_response || {}).forEach(k => { if (writing_response[k]?.length > 5) wScore += 20; });
+
+    const pScore = parseFloat(pronunciation_score_input) || 0;
+    const overallScore = (rScore + vScore + lScore + wScore + pScore) / 5;
+
+    let assignedLevel = 'Beginner';
+    if (overallScore >= 80) assignedLevel = 'Advanced';
+    else if (overallScore >= 50) assignedLevel = 'Intermediate';
+
+    res.json({
+      scores: {
+        reading: rScore,
+        writing: wScore,
+        vocabulary: vScore,
+        listening: lScore,
+        speaking: pScore
+      },
+      overallScore: overallScore.toFixed(2),
+      assigned_level: assignedLevel,
+      message: 'Assessment completed successfully!'
+    });
+  } catch (err) {
+    console.error('Evaluate onboarding error:', err);
+    res.status(500).json({ error: 'Evaluation failed.' });
+  }
+};

@@ -27,6 +27,10 @@ class User(Base):
     voice_recordings = relationship("VoiceRecording", back_populates="user", cascade="all, delete-orphan")
     progress_reports = relationship("ProgressReport", back_populates="user", cascade="all, delete-orphan")
     achievements = relationship("UserAchievement", back_populates="user", cascade="all, delete-orphan")
+    notifications = relationship("Notification", back_populates="user", cascade="all, delete-orphan")
+    lesson_attempts = relationship("LessonAttempt", back_populates="user", cascade="all, delete-orphan")
+    ai_conversations = relationship("AIConversation", back_populates="user", cascade="all, delete-orphan")
+    learning_plans = relationship("LearningPlan", back_populates="user", cascade="all, delete-orphan")
 
 class Admin(Base):
     __tablename__ = "admins"
@@ -51,10 +55,12 @@ class Lesson(Base):
     examples = Column(JSON, default=list) # [{text, translation, audio_url}]
     vocabulary_cards = Column(JSON, default=list) # [{word, translation, meaning, example}]
     xp_reward = Column(Integer, default=20)
+    estimated_minutes = Column(Integer, default=10)
     created_at = Column(DateTime, default=datetime.utcnow)
 
     quizzes = relationship("Quiz", back_populates="lesson", cascade="all, delete-orphan")
     user_lessons = relationship("UserLesson", back_populates="lesson", cascade="all, delete-orphan")
+    lesson_attempts = relationship("LessonAttempt", back_populates="lesson", cascade="all, delete-orphan")
 
 class UserLesson(Base):
     __tablename__ = "user_lessons"
@@ -112,6 +118,7 @@ class Quiz(Base):
     correct_answer = Column(String, nullable=False)
     explanation = Column(Text, nullable=True)
     difficulty = Column(String, default="Easy") # Easy, Medium, Hard
+    points = Column(Integer, default=10)
 
     lesson = relationship("Lesson", back_populates="quizzes")
     attempts = relationship("QuizAttempt", back_populates="quiz", cascade="all, delete-orphan")
@@ -174,6 +181,8 @@ class Achievement(Base):
     name = Column(String, nullable=False)
     description = Column(String, nullable=False)
     icon = Column(String, default="🌟")
+    criteria_type = Column(String, default="manual") # manual, xp_threshold, lessons_count, streak_count, score_threshold
+    criteria_value = Column(Integer, default=0)
     xp_reward = Column(Integer, default=50)
 
     user_achievements = relationship("UserAchievement", back_populates="achievement", cascade="all, delete-orphan")
@@ -188,3 +197,126 @@ class UserAchievement(Base):
 
     user = relationship("User", back_populates="achievements")
     achievement = relationship("Achievement", back_populates="user_achievements")
+
+# --- NEW TABLES ---
+
+class LessonAttempt(Base):
+    """Tracks each attempt a user makes at a lesson quiz/activity."""
+    __tablename__ = "lesson_attempts"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    lesson_id = Column(Integer, ForeignKey("lessons.id"), nullable=False)
+    score = Column(Float, default=0.0)
+    max_score = Column(Float, default=0.0)
+    percentage = Column(Float, default=0.0)
+    correct_count = Column(Integer, default=0)
+    wrong_count = Column(Integer, default=0)
+    time_taken_seconds = Column(Integer, default=0)
+    xp_earned = Column(Integer, default=0)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    user = relationship("User", back_populates="lesson_attempts")
+    lesson = relationship("Lesson", back_populates="lesson_attempts")
+    answers = relationship("LessonAnswer", back_populates="attempt", cascade="all, delete-orphan")
+
+class LessonAnswer(Base):
+    """Individual answer record within a lesson attempt."""
+    __tablename__ = "lesson_answers"
+
+    id = Column(Integer, primary_key=True, index=True)
+    attempt_id = Column(Integer, ForeignKey("lesson_attempts.id"), nullable=False)
+    quiz_id = Column(Integer, ForeignKey("quizzes.id"), nullable=True)
+    question_text = Column(Text, nullable=True)
+    user_answer = Column(String, nullable=False)
+    correct_answer = Column(String, nullable=False)
+    is_correct = Column(Boolean, default=False)
+    points_earned = Column(Integer, default=0)
+
+    attempt = relationship("LessonAttempt", back_populates="answers")
+
+class Notification(Base):
+    """Database-driven notification for users."""
+    __tablename__ = "notifications"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    type = Column(String, default="info") # lesson_completed, achievement, streak, xp_milestone, info
+    title = Column(String, nullable=False)
+    message = Column(Text, nullable=False)
+    icon = Column(String, default="📢")
+    is_read = Column(Boolean, default=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    user = relationship("User", back_populates="notifications")
+
+class OfficialLearning(Base):
+    """Curated learning resources and articles."""
+    __tablename__ = "official_learning"
+
+    id = Column(Integer, primary_key=True, index=True)
+    title = Column(String, nullable=False)
+    description = Column(Text, nullable=True)
+    content = Column(Text, nullable=True)
+    category = Column(String, default="Reading") # Reading, Writing, Grammar, Vocabulary, Speaking
+    difficulty = Column(String, default="Beginner")
+    duration_minutes = Column(Integer, default=5)
+    language = Column(String, default="English")
+    icon = Column(String, default="📖")
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+class LearningPlan(Base):
+    """User-specific learning plan with target goals."""
+    __tablename__ = "learning_plans"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    title = Column(String, default="My Learning Plan")
+    target_date = Column(DateTime, nullable=True)
+    daily_goal_minutes = Column(Integer, default=15)
+    status = Column(String, default="active") # active, completed, paused
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    user = relationship("User", back_populates="learning_plans")
+    items = relationship("LearningPlanItem", back_populates="plan", cascade="all, delete-orphan")
+
+class LearningPlanItem(Base):
+    """Individual item within a learning plan."""
+    __tablename__ = "learning_plan_items"
+
+    id = Column(Integer, primary_key=True, index=True)
+    plan_id = Column(Integer, ForeignKey("learning_plans.id"), nullable=False)
+    lesson_id = Column(Integer, ForeignKey("lessons.id"), nullable=True)
+    title = Column(String, nullable=False)
+    category = Column(String, default="General")
+    status = Column(String, default="pending") # pending, in_progress, completed
+    order_index = Column(Integer, default=1)
+
+    plan = relationship("LearningPlan", back_populates="items")
+
+class AIConversation(Base):
+    """Persisted AI Tutor conversation threads."""
+    __tablename__ = "ai_conversations"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    title = Column(String, default="New Conversation")
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    user = relationship("User", back_populates="ai_conversations")
+    messages = relationship("AIMessage", back_populates="conversation", cascade="all, delete-orphan")
+
+class AIMessage(Base):
+    """Individual message in an AI conversation thread."""
+    __tablename__ = "ai_messages"
+
+    id = Column(Integer, primary_key=True, index=True)
+    conversation_id = Column(Integer, ForeignKey("ai_conversations.id"), nullable=False)
+    role = Column(String, nullable=False) # user, assistant
+    content = Column(Text, nullable=False)
+    source = Column(String, nullable=True) # "RAG", "OpenAI", "Fallback"
+    suggestions = Column(JSON, default=list)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    conversation = relationship("AIConversation", back_populates="messages")

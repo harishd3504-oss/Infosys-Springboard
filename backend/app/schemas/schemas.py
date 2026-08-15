@@ -1,13 +1,28 @@
-from pydantic import BaseModel, EmailStr, Field
-from typing import Optional, List, Dict, Any
+from pydantic import BaseModel, EmailStr, Field, model_validator
+from typing import Optional, List, Dict, Any, Union
 from datetime import datetime
 
 # --- Auth Schemas ---
 class UserRegister(BaseModel):
-    full_name: str = Field(..., min_length=2, max_length=100)
+    full_name: Optional[str] = None
+    fullName: Optional[str] = None
     email: EmailStr
     password: str = Field(..., min_length=6)
-    native_language: str = "Hindi"
+    native_language: Optional[str] = "Hindi"
+    preferredLanguage: Optional[str] = None
+    nativeLanguage: Optional[str] = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def normalize_fields(cls, data: Any) -> Any:
+        if isinstance(data, dict):
+            if "fullName" in data and not data.get("full_name"):
+                data["full_name"] = data["fullName"]
+            if "preferredLanguage" in data and not data.get("native_language"):
+                data["native_language"] = data["preferredLanguage"]
+            if "nativeLanguage" in data and not data.get("native_language"):
+                data["native_language"] = data["nativeLanguage"]
+        return data
 
 class UserLogin(BaseModel):
     email: EmailStr
@@ -15,6 +30,7 @@ class UserLogin(BaseModel):
 
 class Token(BaseModel):
     access_token: str
+    token: Optional[str] = None
     token_type: str = "bearer"
     user: Dict[str, Any]
 
@@ -35,15 +51,24 @@ class UserOut(BaseModel):
         from_attributes = True
 
 class UserUpdateLanguage(BaseModel):
-    learning_language: str
+    learning_language: Optional[str] = None
+    language: Optional[str] = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def normalize_lang(cls, data: Any) -> Any:
+        if isinstance(data, dict):
+            if "language" in data and not data.get("learning_language"):
+                data["learning_language"] = data["language"]
+        return data
 
 # --- Assessment Schemas ---
 class AssessmentSubmit(BaseModel):
-    target_language: str
-    reading_answers: Dict[str, str] = {}
-    writing_response: str = ""
-    vocabulary_answers: Dict[str, str] = {}
-    listening_answers: Dict[str, str] = {}
+    target_language: str = "English"
+    reading_answers: Dict[str, Any] = {}
+    writing_response: Union[str, Dict[str, Any]] = ""
+    vocabulary_answers: Dict[str, Any] = {}
+    listening_answers: Dict[str, Any] = {}
     speaking_transcript: Optional[str] = None
     pronunciation_score_input: Optional[float] = None
 
@@ -146,8 +171,8 @@ class QuizAttemptOut(BaseModel):
 class VoiceSubmit(BaseModel):
     lesson_id: Optional[int] = None
     target_text: str
-    audio_base64: Optional[str] = None # Base64 encoded audio string
-    transcription: Optional[str] = None # Recognized live speech text
+    audio_base64: Optional[str] = None
+    transcription: Optional[str] = None
 
 class VoiceRecordingOut(BaseModel):
     id: int
@@ -191,8 +216,10 @@ class DashboardDataOut(BaseModel):
 
 # --- AI Service Schemas ---
 class TutorQuery(BaseModel):
-    query: str
+    query: Optional[str] = None
+    message: Optional[str] = None
     context_lesson_id: Optional[int] = None
+    lesson_id: Optional[int] = None
     language: str = "English"
     native_language: str = "Hindi"
 
@@ -205,3 +232,104 @@ class RecommendationOut(BaseModel):
     recommended_lessons: List[Dict[str, Any]]
     focus_areas: List[str]
     adaptive_notes: str
+
+# --- Lesson Attempt Schemas ---
+class LessonAttemptAnswer(BaseModel):
+    quiz_id: Optional[int] = None
+    question_text: Optional[str] = None
+    user_answer: str
+    correct_answer: str
+
+class LessonAttemptSubmit(BaseModel):
+    answers: List[LessonAttemptAnswer]
+    time_taken_seconds: int = 0
+
+class LessonAttemptOut(BaseModel):
+    id: int
+    lesson_id: int
+    score: float
+    max_score: float
+    percentage: float
+    correct_count: int
+    wrong_count: int
+    xp_earned: int
+    results: List[Dict[str, Any]] = []
+
+# --- Notification Schemas ---
+class NotificationOut(BaseModel):
+    id: int
+    type: str
+    title: str
+    message: str
+    icon: str
+    is_read: bool
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+# --- AI Chat Schemas ---
+class AIChatRequest(BaseModel):
+    message: str
+    conversation_id: Optional[int] = None
+    lesson_id: Optional[int] = None
+
+class AIChatResponse(BaseModel):
+    answer: str
+    conversation_id: int
+    suggestions: List[str] = []
+    source: str = "AI Tutor"
+
+class AIConversationOut(BaseModel):
+    id: int
+    title: str
+    created_at: datetime
+    updated_at: datetime
+    message_count: int = 0
+
+class AIMessageOut(BaseModel):
+    id: int
+    role: str
+    content: str
+    source: Optional[str]
+    suggestions: List[str] = []
+    created_at: datetime
+
+# --- Learning Plan Schemas ---
+class LearningPlanItemCreate(BaseModel):
+    title: str
+    category: str = "General"
+    lesson_id: Optional[int] = None
+
+class LearningPlanItemUpdate(BaseModel):
+    status: str
+
+class LearningPlanOut(BaseModel):
+    id: int
+    title: str
+    daily_goal_minutes: int
+    status: str
+    items: List[Dict[str, Any]] = []
+
+# --- Official Learning Schemas ---
+class OfficialLearningOut(BaseModel):
+    id: int
+    title: str
+    description: Optional[str]
+    content: Optional[str]
+    category: str
+    difficulty: str
+    duration_minutes: int
+    language: str
+    icon: str
+
+    class Config:
+        from_attributes = True
+
+# --- Mark Onboarded Schema ---
+class MarkOnboarded(BaseModel):
+    level: str = "Beginner"
+
+class TutorWidgetQuery(BaseModel):
+    message: str
+    lesson_id: Optional[int] = None

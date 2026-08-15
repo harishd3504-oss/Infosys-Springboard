@@ -1,33 +1,41 @@
 import os
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
+from typing import Optional
 
 class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", case_sensitive=False)
+
     PROJECT_NAME: str = "Sahaayak AI Literacy Platform"
     API_V1_STR: str = ""
-    SECRET_KEY: str = os.getenv("SECRET_KEY", "sahaayak_super_secret_jwt_key_2026_change_in_prod")
+    PORT: int = 5000
+    SECRET_KEY: str = "sahaayak_super_secret_jwt_key_2026_change_in_prod"
+    JWT_SECRET: Optional[str] = None
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7  # 7 days
 
     # Database
-    DATABASE_URL: str = os.getenv(
-        "DATABASE_URL", 
-        "postgresql://postgres:postgres@localhost:5432/sahaayak_db"
-    )
+    DATABASE_URL: str = "postgresql://postgres:postgres@localhost:5432/sahaayak"
     SQLITE_FALLBACK_URL: str = "sqlite:///./sahaayak.db"
 
-    # AI Configuration
-    SARVAM_API_KEY: str = os.getenv("SARVAM_API_KEY", "")
-    SARVAM_API_URL: str = os.getenv("SARVAM_API_URL", "https://api.sarvam.ai")
+    # AI Configuration - Primary (OpenAI)
+    AI_PROVIDER: str = "openai"
+    AI_API_KEY: str = ""
+    AI_MODEL: str = "gpt-4o-mini"
+    EMBEDDING_MODEL: str = "text-embedding-3-small"
 
-    # LLM Settings (Grok or Ollama)
-    LLM_PROVIDER: str = os.getenv("LLM_PROVIDER", "grok")  # "grok", "ollama", or "mock"
-    GROK_API_KEY: str = os.getenv("GROK_API_KEY", "")
-    GROK_API_URL: str = os.getenv("GROK_API_URL", "https://api.x.ai/v1")
-    OLLAMA_BASE_URL: str = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
-    OLLAMA_MODEL: str = os.getenv("OLLAMA_MODEL", "llama3")
+    # Speech - Sarvam AI
+    SARVAM_API_KEY: str = ""
+    SARVAM_API_URL: str = "https://api.sarvam.ai"
 
-    class Config:
-        case_sensitive = True
-        env_file = ".env"
+    # LLM Settings (Grok or Ollama) - Legacy fallback
+    LLM_PROVIDER: str = "grok"
+    GROK_API_KEY: str = ""
+    GROK_API_URL: str = "https://api.x.ai/v1"
+    OLLAMA_BASE_URL: str = "http://localhost:11434"
+    OLLAMA_MODEL: str = "llama3"
+
+    @property
+    def effective_secret_key(self) -> str:
+        return self.JWT_SECRET or self.SECRET_KEY
 
 settings = Settings()

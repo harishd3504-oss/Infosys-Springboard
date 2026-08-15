@@ -6,6 +6,12 @@ import assessmentRoutes from './routes/assessmentRoutes.js';
 import dashboardRoutes from './routes/dashboardRoutes.js';
 import resultRoutes from './routes/resultRoutes.js';
 import lessonRoutes from './routes/lessonRoutes.js';
+import progressRoutes from './routes/progressRoutes.js';
+import quizRoutes from './routes/quizRoutes.js';
+import voiceRoutes from './routes/voiceRoutes.js';
+import tutorRoutes from './routes/tutorRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
+import { initializeDb } from './db/dbInit.js';
 
 dotenv.config();
 
@@ -13,7 +19,14 @@ const app = express();
 
 // Middleware
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '10mb' }));
+
+// Serve static uploads
+import path from 'path';
+import { fileURLToPath } from 'url';
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
 // Routes
 app.use('/api/auth', authRoutes);
@@ -21,14 +34,26 @@ app.use('/api/assessments', assessmentRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/results', resultRoutes);
 app.use('/api/lessons', lessonRoutes);
+app.use('/api/progress', progressRoutes);
+app.use('/api/quiz', quizRoutes);
+app.use('/api/voice', voiceRoutes);
+app.use('/api/tutor', tutorRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Health check
+app.get('/', (req, res) => {
+  res.json({ status: 'ok', message: 'Sahaayak API is running. Access endpoints via /api/*' });
+});
+
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', message: 'API is running' });
+  res.json({ status: 'ok', message: 'Sahaayak API is running' });
 });
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
+// Initialize DB schema and seed, then start server
+initializeDb().then(() => {
+  app.listen(PORT, () => {
+    console.log(`Sahaayak server is running on port ${PORT}`);
+  });
 });

@@ -5,7 +5,7 @@ import SkeletonLoader from '../components/SkeletonLoader';
 import { 
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, LineChart, Line 
 } from 'recharts';
-import { BarChart2, Flame, Award, Trophy, BookOpen, CheckCircle2 } from 'lucide-react';
+import { BarChart2, Flame, Trophy } from 'lucide-react';
 
 export default function ProgressPage() {
   const [data, setData] = useState(null);
@@ -34,30 +34,30 @@ export default function ProgressPage() {
         
         {/* Header */}
         <div className="text-center space-y-2">
-          <h1 className="text-3xl font-extrabold text-gray-900 dark:text-white">
-            Learning Analytics & Progress Reports
+          <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white">
+            Learning Analytics &amp; Progress Reports
           </h1>
-          <p className="text-sm text-gray-600 dark:text-gray-400">
+          <p className="text-sm text-slate-600 dark:text-slate-400">
             Track your literacy proficiency across reading, writing, listening, speaking, and quiz accuracy.
           </p>
         </div>
 
         {/* Top Summary Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="claude-card p-5 text-center">
-            <p className="text-xs text-gray-500 font-semibold uppercase">Lessons Completed</p>
-            <p className="text-3xl font-black text-emerald-600 mt-1">{data.lessons_completed}</p>
+          <div className="p-5 rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200 dark:border-slate-800 shadow-sm text-center">
+            <p className="text-xs text-slate-500 font-semibold uppercase">Lessons Completed</p>
+            <p className="text-3xl font-black text-emerald-600 dark:text-emerald-400 mt-1">{data.lessons_completed}</p>
           </div>
-          <div className="claude-card p-5 text-center">
-            <p className="text-xs text-gray-500 font-semibold uppercase">Quizzes Attempted</p>
-            <p className="text-3xl font-black text-teal-600 mt-1">{data.quizzes_taken}</p>
+          <div className="p-5 rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200 dark:border-slate-800 shadow-sm text-center">
+            <p className="text-xs text-slate-500 font-semibold uppercase">Quizzes Attempted</p>
+            <p className="text-3xl font-black text-teal-600 dark:text-teal-400 mt-1">{data.quizzes_taken}</p>
           </div>
-          <div className="claude-card p-5 text-center">
-            <p className="text-xs text-gray-500 font-semibold uppercase">Avg Speaking Score</p>
-            <p className="text-3xl font-black text-emerald-600 mt-1">{data.avg_speaking_score}%</p>
+          <div className="p-5 rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200 dark:border-slate-800 shadow-sm text-center">
+            <p className="text-xs text-slate-500 font-semibold uppercase">Avg Speaking Score</p>
+            <p className="text-3xl font-black text-emerald-600 dark:text-emerald-400 mt-1">{data.avg_speaking_score}%</p>
           </div>
-          <div className="claude-card p-5 text-center">
-            <p className="text-xs text-gray-500 font-semibold uppercase">Total XP</p>
+          <div className="p-5 rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200 dark:border-slate-800 shadow-sm text-center">
+            <p className="text-xs text-slate-500 font-semibold uppercase">Total XP</p>
             <p className="text-3xl font-black text-amber-500 mt-1">{data.xp}</p>
           </div>
         </div>
@@ -66,9 +66,9 @@ export default function ProgressPage() {
         <div className="grid md:grid-cols-2 gap-6">
           
           {/* Skill Breakdown Bar Chart */}
-          <div className="claude-card p-6 space-y-4">
-            <h3 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
-              <BarChart2 className="w-5 h-5 text-emerald-600" />
+          <div className="p-6 rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <BarChart2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
               Skill Proficiency Breakdown (%)
             </h3>
 
@@ -86,8 +86,8 @@ export default function ProgressPage() {
           </div>
 
           {/* Weekly Activity Line Chart */}
-          <div className="claude-card p-6 space-y-4">
-            <h3 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
+          <div className="p-6 rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Flame className="w-5 h-5 text-amber-500" />
               Weekly XP Activity Trend
             </h3>
@@ -108,8 +108,8 @@ export default function ProgressPage() {
         </div>
 
         {/* Full Achievements & Badges Grid */}
-        <div className="claude-card p-6 space-y-6">
-          <h3 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+        <div className="p-6 rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+          <h3 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <Trophy className="w-5 h-5 text-amber-500" />
             Platform Achievements
           </h3>
@@ -121,13 +121,13 @@ export default function ProgressPage() {
                 className={`p-4 rounded-xl border text-center space-y-2 transition-all ${
                   ach.is_unlocked
                     ? 'bg-amber-50/60 dark:bg-amber-950/30 border-amber-200/80 dark:border-amber-900/40'
-                    : 'bg-gray-50/50 dark:bg-zinc-800/40 border-gray-200/40 dark:border-zinc-700/40 opacity-60 grayscale'
+                    : 'bg-slate-50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 opacity-60 grayscale'
                 }`}
               >
                 <span className="text-3xl block">{ach.icon}</span>
-                <h4 className="font-bold text-xs text-gray-900 dark:text-white">{ach.name}</h4>
-                <p className="text-[10px] text-gray-500 line-clamp-2">{ach.description}</p>
-                <span className="text-[10px] font-bold text-amber-600 block">+{ach.xp_reward} XP</span>
+                <h4 className="font-bold text-xs text-slate-900 dark:text-white">{ach.name}</h4>
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 line-clamp-2">{ach.description}</p>
+                <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 block">+{ach.xp_reward} XP</span>
               </div>
             ))}
           </div>

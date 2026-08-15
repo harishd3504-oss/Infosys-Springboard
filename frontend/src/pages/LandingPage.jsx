@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { 
   Sparkles, Globe, Mic, Brain, Award, BookOpen, CheckCircle2, ArrowRight, ShieldCheck, Heart 
 } from 'lucide-react';
-import AppLayout from '../layouts/AppLayout';
 
 export default function LandingPage() {
   const supportedLanguages = [
@@ -43,8 +42,21 @@ export default function LandingPage() {
   ];
 
   return (
-    <AppLayout>
-      <div className="space-y-24 py-6">
+    <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#121214]">
+      {/* Public Header */}
+      <header className="sticky top-0 z-50 px-6 py-4 bg-white/80 dark:bg-[#121214]/80 backdrop-blur-md border-b border-gray-200/60 dark:border-zinc-800 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center shadow-lg">
+            <Sparkles className="w-4 h-4 text-white" />
+          </div>
+          <span className="font-extrabold text-gray-900 dark:text-white text-lg tracking-tight">Sahaayak</span>
+        </div>
+        <div className="flex items-center gap-3">
+          <Link to="/login" className="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white text-sm font-semibold transition-colors">Login</Link>
+          <Link to="/register" className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold transition-all shadow-md shadow-emerald-600/20">Get Started</Link>
+        </div>
+      </header>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-24 py-6">
         
         {/* Hero Section */}
         <section className="text-center max-w-4xl mx-auto space-y-8 pt-8">
@@ -148,6 +160,9 @@ export default function LandingPage() {
         </section>
 
       </div>
-    </AppLayout>
+      <footer className="text-center text-xs text-gray-500 dark:text-gray-600 py-8 border-t border-gray-200 dark:border-zinc-800">
+        © 2026 Sahaayak AI Literacy Platform · Empowering Neo-Learners
+      </footer>
+    </div>
   );
 }

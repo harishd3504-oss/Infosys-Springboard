@@ -106,9 +106,17 @@ export default function Navbar() {
                   onClick={() => setDropdownOpen(!dropdownOpen)}
                   className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors focus:outline-none"
                 >
-                  <div className="w-8 h-8 rounded-lg bg-gray-200 dark:bg-zinc-700 flex items-center justify-center font-semibold text-sm text-gray-700 dark:text-gray-200">
-                    {user?.full_name ? user.full_name[0].toUpperCase() : 'U'}
-                  </div>
+                  {user?.profile_photo ? (
+                    <img 
+                      src={`http://localhost:5000${user.profile_photo}`} 
+                      alt="Profile" 
+                      className="w-8 h-8 rounded-lg object-cover"
+                    />
+                  ) : (
+                    <div className="w-8 h-8 rounded-lg bg-gray-200 dark:bg-zinc-700 flex items-center justify-center font-semibold text-sm text-gray-700 dark:text-gray-200">
+                      {user?.full_name ? user.full_name[0].toUpperCase() : 'U'}
+                    </div>
+                  )}
                 </button>
 
                 {dropdownOpen && (

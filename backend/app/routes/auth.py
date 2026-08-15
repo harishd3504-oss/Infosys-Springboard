@@ -1,14 +1,15 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Body
 from sqlalchemy.orm import Session
+from typing import Dict, Any
 from app.database import get_db
 from app.models.models import User, ProgressReport
-from app.schemas.schemas import UserRegister, UserLogin, Token, UserOut, UserUpdateLanguage
+from app.schemas.schemas import UserRegister, UserLogin, Token, UserOut, UserUpdateLanguage, MarkOnboarded
 from app.auth import get_password_hash, verify_password, create_access_token
 from app.middleware.auth_middleware import get_current_user
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
-@router.post("/register", response_model=Token)
+@router.post("/register")
 def register(user_data: UserRegister, db: Session = Depends(get_db)):
     # Check if user with email already exists
     existing = db.query(User).filter(User.email == user_data.email).first()
@@ -27,7 +28,9 @@ def register(user_data: UserRegister, db: Session = Depends(get_db)):
         native_language=user_data.native_language,
         role="Learner",
         current_level="Beginner",
-        is_onboarded=False
+        is_onboarded=False,
+        xp=0,
+        streak_days=1
     )
     db.add(new_user)
     db.commit()
@@ -42,6 +45,7 @@ def register(user_data: UserRegister, db: Session = Depends(get_db)):
     token = create_access_token({"sub": str(new_user.id), "role": new_user.role})
     
     return {
+        "token": token,
         "access_token": token,
         "token_type": "bearer",
         "user": {
@@ -51,11 +55,14 @@ def register(user_data: UserRegister, db: Session = Depends(get_db)):
             "native_language": new_user.native_language,
             "learning_language": new_user.learning_language,
             "role": new_user.role,
-            "is_onboarded": new_user.is_onboarded
+            "current_level": new_user.current_level,
+            "is_onboarded": new_user.is_onboarded,
+            "xp": new_user.xp,
+            "streak_days": new_user.streak_days
         }
     }
 
-@router.post("/login", response_model=Token)
+@router.post("/login")
 def login(login_data: UserLogin, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.email == login_data.email).first()
     if not user or not verify_password(login_data.password, user.hashed_password):
@@ -66,6 +73,7 @@ def login(login_data: UserLogin, db: Session = Depends(get_db)):
 
     token = create_access_token({"sub": str(user.id), "role": user.role})
     return {
+        "token": token,
         "access_token": token,
         "token_type": "bearer",
         "user": {
@@ -75,11 +83,15 @@ def login(login_data: UserLogin, db: Session = Depends(get_db)):
             "native_language": user.native_language,
             "learning_language": user.learning_language,
             "role": user.role,
-            "is_onboarded": user.is_onboarded
+            "current_level": user.current_level,
+            "is_onboarded": user.is_onboarded,
+            "xp": user.xp,
+            "streak_days": user.streak_days
         }
     }
 
 @router.get("/me", response_model=UserOut)
+@router.get("/profile", response_model=UserOut)
 def get_me(current_user: User = Depends(get_current_user)):
     return current_user
 
@@ -92,3 +104,15 @@ def update_learning_language(
     current_user.learning_language = data.learning_language
     db.commit()
     return {"message": "Learning language updated successfully", "learning_language": current_user.learning_language}
+
+@router.post("/mark-onboarded")
+def mark_onboarded(
+    payload: Dict[str, Any] = Body(default={}),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    current_user.is_onboarded = True
+    if "level" in payload:
+        current_user.current_level = payload["level"]
+    db.commit()
+    return {"message": "User onboarded successfully", "is_onboarded": True, "level": current_user.current_level}

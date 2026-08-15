@@ -145,7 +145,7 @@ export default function TutorWidget({ lessonId = null }) {
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSend()}
               placeholder="Ask a question..."
-              className="flex-1 px-3 py-2 text-sm rounded-xl bg-gray-100 dark:bg-zinc-800 border-none focus:ring-2 focus:ring-emerald-500 dark:text-white"
+              className="flex-1 px-3 py-2 text-sm rounded-xl bg-gray-100 dark:bg-zinc-800 border-none focus:ring-2 focus:ring-emerald-500 text-gray-900 dark:text-white"
             />
             <button
               onClick={() => handleSend()}

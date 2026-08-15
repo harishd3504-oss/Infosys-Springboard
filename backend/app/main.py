@@ -3,7 +3,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.database import Base, engine, SessionLocal
 from app.routes import (
-    auth, dashboard, assessment, learning_path, lessons, quiz, voice, progress, recommendations, tutor, admin
+    auth, dashboard, assessment, learning_path, lessons, quiz, 
+    voice, progress, recommendations, tutor, admin, notifications, 
+    official_learning, learning_plans
 )
 import logging
 
@@ -22,30 +24,44 @@ app = FastAPI(
 # Enable CORS for React Frontend
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Adjust for production domains as needed
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Register API Routers
-app.include_router(auth.router)
-app.include_router(dashboard.router)
-app.include_router(assessment.router)
-app.include_router(learning_path.router)
-app.include_router(lessons.router)
-app.include_router(quiz.router)
-app.include_router(voice.router)
-app.include_router(progress.router)
-app.include_router(recommendations.router)
-app.include_router(tutor.router)
-app.include_router(admin.router)
+# Register API Routers directly
+routers = [
+    auth.router,
+    dashboard.router,
+    assessment.router,
+    learning_path.router,
+    lessons.router,
+    quiz.router,
+    voice.router,
+    progress.router,
+    recommendations.router,
+    tutor.router,
+    admin.router,
+    notifications.router,
+    official_learning.router,
+    learning_plans.router
+]
+
+for r in routers:
+    # Direct mount (e.g. /auth/login)
+    app.include_router(r)
+    # /api prefixed mount (e.g. /api/auth/login) for clients expecting /api base
+    app.include_router(r, prefix="/api")
 
 @app.on_event("startup")
 def startup_event():
     logger.info("Initializing database tables...")
-    Base.metadata.create_all(bind=engine)
-    logger.info("Database tables created successfully.")
+    try:
+        Base.metadata.create_all(bind=engine)
+        logger.info("Database tables verified / created successfully.")
+    except Exception as e:
+        logger.error(f"Error creating database tables: {e}")
     
     # Auto seed initial database data if empty
     try:
@@ -53,10 +69,12 @@ def startup_event():
         db = SessionLocal()
         seed_initial_data(db)
         db.close()
+        logger.info("Initial data check / seeding completed.")
     except Exception as e:
-        logger.warning(f"Auto-seeding skipped or failed: {e}")
+        logger.warning(f"Auto-seeding check: {e}")
 
 @app.get("/")
+@app.get("/api")
 def root():
     return {
         "status": "online",
@@ -66,5 +84,6 @@ def root():
     }
 
 @app.get("/health")
+@app.get("/api/health")
 def health_check():
     return {"status": "healthy"}

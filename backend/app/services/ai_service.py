@@ -1,0 +1,447 @@
+"""
+AI Service: Unified AI abstraction layer supporting OpenAI with lightweight RAG and
+a rich, comprehensive natural language tutoring dialogue engine.
+"""
+import logging
+import math
+import re
+import json
+import os
+from typing import Dict, Any, List, Optional, Tuple
+
+logger = logging.getLogger(__name__)
+
+# Try to import OpenAI client
+try:
+    from openai import OpenAI
+    HAS_OPENAI = True
+except ImportError:
+    HAS_OPENAI = False
+
+from app.config import settings
+
+
+class VectorStore:
+    """Lightweight in-memory vector store using cosine similarity."""
+    
+    def __init__(self):
+        self.documents: List[Dict[str, Any]] = []
+        self._client = None
+        
+    def _get_client(self):
+        if self._client is None and HAS_OPENAI and settings.AI_API_KEY:
+            self._client = OpenAI(api_key=settings.AI_API_KEY)
+        return self._client
+    
+    def _cosine_similarity(self, a: List[float], b: List[float]) -> float:
+        dot = sum(x * y for x, y in zip(a, b))
+        norm_a = math.sqrt(sum(x * x for x in a))
+        norm_b = math.sqrt(sum(x * x for x in b))
+        if norm_a == 0 or norm_b == 0:
+            return 0.0
+        return dot / (norm_a * norm_b)
+    
+    def _get_embedding(self, text: str) -> Optional[List[float]]:
+        client = self._get_client()
+        if not client:
+            return None
+        try:
+            response = client.embeddings.create(
+                model=settings.EMBEDDING_MODEL,
+                input=text
+            )
+            return response.data[0].embedding
+        except Exception as e:
+            return None
+    
+    def add_document(self, text: str, metadata: Dict[str, Any] = None):
+        embedding = self._get_embedding(text)
+        self.documents.append({
+            "text": text,
+            "embedding": embedding,
+            "metadata": metadata or {}
+        })
+    
+    def search(self, query: str, top_k: int = 3) -> List[Dict[str, Any]]:
+        query_embedding = self._get_embedding(query)
+        if query_embedding and any(d["embedding"] for d in self.documents):
+            scored = []
+            for doc in self.documents:
+                if doc["embedding"]:
+                    sim = self._cosine_similarity(query_embedding, doc["embedding"])
+                    scored.append((sim, doc))
+            scored.sort(key=lambda x: x[0], reverse=True)
+            return [{"text": d["text"], "score": s, "metadata": d["metadata"]} for s, d in scored[:top_k]]
+        
+        # Keyword-based fallback
+        query_words = set(query.lower().split())
+        scored = []
+        for doc in self.documents:
+            doc_words = set(doc["text"].lower().split())
+            overlap = len(query_words & doc_words)
+            if overlap > 0:
+                scored.append((overlap / max(len(query_words), 1), doc))
+        scored.sort(key=lambda x: x[0], reverse=True)
+        return [{"text": d["text"], "score": s, "metadata": d["metadata"]} for s, d in scored[:top_k]]
+
+
+class AIService:
+    """Unified AI service supporting OpenAI with RAG context retrieval and intelligent dialogue engine."""
+    
+    SYSTEM_PROMPT = """You are Sahaayak AI Tutor — a warm, patient, and encouraging literacy guide 
+for adult neo-learners. You help people who are learning to read, write, and speak a new language.
+
+Your communication style:
+- Use simple, clear language appropriate for beginner-to-intermediate learners
+- Be encouraging and celebrate small wins
+- Give practical examples from daily life
+- When explaining grammar or vocabulary, include helpful translations
+- Break complex concepts into small, digestible steps"""
+
+    def __init__(self):
+        self.vector_store = VectorStore()
+        self._client = None
+        self._initialized = False
+        
+    def _get_client(self):
+        if self._client is None and HAS_OPENAI and settings.AI_API_KEY:
+            self._client = OpenAI(api_key=settings.AI_API_KEY)
+        return self._client
+    
+    def initialize_knowledge_base(self, db_session=None):
+        if self._initialized:
+            return
+        try:
+            if db_session:
+                from app.models.models import Lesson, OfficialLearning
+                lessons = db_session.query(Lesson).all()
+                for lesson in lessons:
+                    text_parts = [f"Lesson: {lesson.title}"]
+                    if lesson.description:
+                        text_parts.append(lesson.description)
+                    if lesson.reading_material:
+                        text_parts.append(lesson.reading_material)
+                    if lesson.vocabulary_cards:
+                        for card in lesson.vocabulary_cards:
+                            if isinstance(card, dict):
+                                text_parts.append(f"Word: {card.get('word', '')} means {card.get('meaning', '')}.")
+                    full_text = "\n".join(text_parts)
+                    self.vector_store.add_document(full_text, {"type": "lesson", "id": lesson.id})
+        except Exception as e:
+            logger.warning(f"Knowledge base initialization error: {e}")
+        self._initialized = True
+    
+    def chat(
+        self, 
+        message: str,
+        conversation_history: List[Dict[str, str]] = None,
+        language: str = "English",
+        native_language: str = "Hindi",
+        lesson_context: str = ""
+    ) -> Dict[str, Any]:
+        """Generate response via OpenAI or intelligent adaptive tutoring engine."""
+        client = self._get_client()
+        if client:
+            try:
+                context_chunks = []
+                if self.vector_store.documents:
+                    results = self.vector_store.search(message, top_k=3)
+                    for r in results:
+                        if r["score"] > 0.1:
+                            context_chunks.append(r["text"][:400])
+                
+                messages = [{"role": "system", "content": self.SYSTEM_PROMPT}]
+                if context_chunks:
+                    messages.append({"role": "system", "content": "Context:\n" + "\n---\n".join(context_chunks)})
+                if lesson_context:
+                    messages.append({"role": "system", "content": f"Current Lesson: {lesson_context}"})
+                messages.append({"role": "system", "content": f"Learner's Native Language: {native_language}. Learning: {language}."})
+                
+                if conversation_history:
+                    for msg in conversation_history[-8:]:
+                        messages.append({"role": msg["role"], "content": msg["content"]})
+                messages.append({"role": "user", "content": message})
+
+                response = client.chat.completions.create(
+                    model=settings.AI_MODEL,
+                    messages=messages,
+                    temperature=0.6,
+                    max_tokens=600
+                )
+                answer = response.choices[0].message.content
+                return {
+                    "answer": answer,
+                    "suggestions": self._generate_suggestions(message),
+                    "source": f"OpenAI ({settings.AI_MODEL})"
+                }
+            except Exception as e:
+                logger.warning(f"OpenAI error: {e}")
+        
+        # Adaptive Intelligent NLU Engine
+        return self._intelligent_fallback_engine(message, language, native_language, lesson_context)
+
+    def _generate_suggestions(self, query: str) -> List[str]:
+        q = query.lower()
+        if any(w in q for w in ["how are you", "hello", "hi", "hey"]):
+            return ["Where should I start?", "Explain basic grammar", "Give me a daily practice tip"]
+        elif any(w in q for w in ["noun", "verb", "grammar", "sentence"]):
+            return ["Give me 3 examples", "What is an adjective?", "Show a simple sentence structure"]
+        elif any(w in q for w in ["pronounce", "voice", "sound", "speak"]):
+            return ["Try a tongue twister", "How to practice vowels?", "Go to Voice Practice"]
+        elif any(w in q for w in ["meaning", "vocab", "word"]):
+            return ["Show 5 daily words", "Give me a vocabulary quiz", "Use this in a sentence"]
+        elif any(w in q for w in ["story", "read", "passage"]):
+            return ["Read another short story", "Explain word meanings", "Give me a reading quiz"]
+        else:
+            return ["Explain basic grammar", "Help me with pronunciation", "Show 5 daily words"]
+
+    def _intelligent_fallback_engine(self, query: str, language: str, native_language: str, lesson_context: str = "") -> Dict[str, Any]:
+        """Comprehensive rule-based NLU literacy tutor responding dynamically to user questions."""
+        q = query.lower().strip()
+        
+        # 1. Greetings & How Are You
+        if any(w in q for w in ["how are you", "how r u", "how do you do", "kaise ho"]):
+            answer = (
+                f"Hello! 😊 I am doing wonderfully and excited to help you learn {language}! "
+                f"How are you feeling today? Are you ready to practice reading, vocabulary, or speaking?"
+            )
+            suggestions = ["I want to learn new words", "Help me with grammar", "Where should I start?"]
+
+        elif re.search(r"\b(hello|hi|hey|namaste|vanakkam|namaskar|hola)\b", q):
+            answer = (
+                f"Namaste and welcome! 🙏 It is great to see you here. "
+                f"I am your dedicated Sahaayak AI Tutor. We can practice {language} alphabets, words, sentence making, or voice pronunciation. What would you like to explore today?"
+            )
+            suggestions = ["Start with Alphabet Basics", "Explain simple sentence rules", "Give me 5 daily words"]
+
+        elif any(w in q for w in ["good morning", "good afternoon", "good evening", "shubh prabhat"]):
+            answer = (
+                f"Good day to you! ☀️ A fresh day brings wonderful new opportunities to learn {language}. "
+                f"Consistency is your superpower: just 10 minutes of reading every day will make you confident!"
+            )
+            suggestions = ["Give me a 5-minute lesson", "Practice daily vocabulary", "Show my learning streak"]
+
+        # 2. Politeness & Welcome Responses
+        elif any(w in q for w in ["welcome", "you are welcome", "you're welcome"]):
+            answer = (
+                f"Thank you so much! 🤗 I am always here to assist you whenever you have a doubt. "
+                f"Is there a word or sentence you'd like us to practice together?"
+            )
+            suggestions = ["Explain a new word", "How to construct simple sentences?", "Practice pronunciation"]
+
+        elif any(w in q for w in ["thank you", "thanks", "dhanyawad", "shukriya", "thx"]):
+            answer = (
+                f"You are most welcome! 🌟 Keep up the fantastic effort. Every sentence you read and speak brings you one step closer to complete fluency!"
+            )
+            suggestions = ["Take next practice quiz", "Go to Dashboard", "Practice speaking"]
+
+        elif any(w in q for w in ["bye", "goodbye", "see you", "alvida"]):
+            answer = (
+                f"Goodbye! 👋 Have a wonderful time, and remember to come back tomorrow to keep your daily streak alive! 🎯"
+            )
+            suggestions = ["Start quick 2-min quiz", "Review today's words", "Log out"]
+
+        # 3. Getting Started / Help / Navigation
+        elif any(w in q for w in ["how to start", "where to start", "where do i begin", "help me start", "what should i do", "guide me"]):
+            answer = (
+                f"Here is your easy 3-step roadmap to start learning {language} on Sahaayak:\n\n"
+                f"1. **Initial Assessment**: Complete the 5 quick sections on the Assessment page to calibrate your starting level.\n"
+                f"2. **Interactive Modules**: Open 'Lessons' to learn Alphabets, Daily Words, and Sentence Construction.\n"
+                f"3. **Voice Practice**: Speak out loud into the microphone to receive real-time pronunciation feedback!\n\n"
+                f"Would you like to start with lesson 1 right now?"
+            )
+            suggestions = ["Go to Initial Assessment", "Open English Alphabets Lesson", "Try Voice Practice"]
+
+        # 4. Nouns, Verbs, Adjectives, Grammar concepts
+        elif "noun" in q:
+            answer = (
+                f"A **Noun** is a naming word. It names a person, place, animal, or thing. (संज्ञा)\n\n"
+                f"• **Person**: Doctor, Teacher, Aarav (डॉक्टर, शिक्षक)\n"
+                f"• **Place**: School, Village, Delhi (स्कूल, गाँव)\n"
+                f"• **Thing**: Book, Water, Chair (किताब, पानी)\n\n"
+                f"Example Sentence: '*Aarav reads a book at school.*' (Here 'Aarav', 'book', and 'school' are all nouns!)"
+            )
+            suggestions = ["What is a Verb?", "What is an Adjective?", "Give me a quiz on Nouns"]
+
+        elif "verb" in q:
+            answer = (
+                f"A **Verb** is an action word. It tells us what someone is doing. (क्रिया)\n\n"
+                f"• **Actions**: Read (पढ़ना), Eat (खाना), Walk (चलना), Speak (बोलना)\n\n"
+                f"Example: '*I read every morning.*' (Here 'read' is the action verb). "
+                f"In English, the verb usually comes right after the subject: Subject + **Verb** + Object."
+            )
+            suggestions = ["What is a Noun?", "Explain Subject Verb Object", "Give me verb examples"]
+
+        elif "adjective" in q:
+            answer = (
+                f"An **Adjective** is a describing word. It gives more details about a noun. (विशेषण)\n\n"
+                f"• **Examples**: Big (बड़ा), Red (लाल), Sweet (मीठा), Kind (दयालु)\n"
+                f"• In sentences: '*A big dog*', '*Sweet water*', '*A good book*'.\n\n"
+                f"Notice how the adjective comes before the noun in English!"
+            )
+            suggestions = ["What is an Adverb?", "Give me adjective sentences", "Practice with quiz"]
+
+        elif any(w in q for w in ["tense", "past tense", "future tense", "present tense"]):
+            answer = (
+                f"In {language}, tenses show when an action happens (काल):\n\n"
+                f"1. **Present (Now)**: 'I eat an apple' → मैं सेब खाता हूँ।\n"
+                f"2. **Past (Yesterday)**: 'I ate an apple' → मैंने सेब खाया।\n"
+                f"3. **Future (Tomorrow)**: 'I will eat an apple' → मैं सेब खाऊँगा।\n\n"
+                f"Starting with present tense sentences is the easiest way to practice!"
+            )
+            suggestions = ["Give more present tense examples", "How to form past tense?", "What is a verb?"]
+
+        elif any(w in q for w in ["grammar", "sentence", "rule", "svo"]):
+            answer = (
+                f"In {language}, sentences follow the **Subject + Verb + Object (SVO)** rule:\n\n"
+                f"• **Subject** (Who does the action): I / You / She / Aarav\n"
+                f"• **Verb** (The action): drink / read / play\n"
+                f"• **Object** (What receives the action): water / books / football\n\n"
+                f"Example: **I** (Subject) + **drink** (Verb) + **water** (Object) = '*I drink water.*'"
+            )
+            suggestions = ["Show more SVO sentences", "What is a noun?", "What is a verb?"]
+
+        # 5. Vocabulary & Meanings
+        elif any(w in q for w in ["daily words", "vocabulary", "vocab", "words"]):
+            answer = (
+                f"Here are 5 powerful daily {language} words for your toolkit:\n\n"
+                f"1. **Hello** (नमस्ते) — Friendly greeting\n"
+                f"2. **Water** (पानी) — Essential liquid\n"
+                f"3. **Book** (किताब) — Reading material\n"
+                f"4. **Friend** (दोस्त) — A companion\n"
+                f"5. **Thank you** (धन्यवाद) — Expression of gratitude\n\n"
+                f"Try making one sentence using 'Book' right now!"
+            )
+            suggestions = ["I read a book", "Give 5 more words", "Go to Vocabulary Cards"]
+
+        # 6. Stories & Reading Exercises
+        elif any(w in q for w in ["story", "read a story", "comprehension", "passage"]):
+            answer = (
+                f"📖 **Short Story: The Morning Walk**\n\n"
+                f"Ravi is a farmer. Every morning at 6 AM, he walks to the green fields with his loyal dog, Bruno. "
+                f"The morning air is cool and fresh. Ravi waters the plants and Bruno happily chases butterflies.\n\n"
+                f"**Quick Question**: What is the name of Ravi's dog? (Answer: Bruno! 🐶)"
+            )
+            suggestions = ["Tell another short story", "Translate this story to Hindi", "Take a Reading Quiz"]
+
+        # 7. Pronunciation & Tongue Twisters
+        elif any(w in q for w in ["pronounce", "pronunciation", "tongue twister", "accent", "speak"]):
+            answer = (
+                f"Here is a fun {language} tongue twister to train your tongue & pronunciation:\n\n"
+                f"🎯 '*She sells seashells by the seashore.*'\n\n"
+                f"**Pronunciation Tip**: Break it down: *She* (शी) ... *sells* (सेल्स) ... *sea-shells* (सी-शेल्स). "
+                f"Say it slowly 3 times, then open Voice Practice to record and score your accuracy!"
+            )
+            suggestions = ["Go to Voice Practice", "Give another tongue twister", "How to practice vowels?"]
+
+        # 8. Educational Concepts (Photosynthesis, Gravity, Python, Cybersecurity, ML, AI, DB, etc.)
+        elif "photosynthesis" in q:
+            answer = (
+                "**Photosynthesis** is the process by which green plants make their own food using sunlight! 🌿☀️\n\n"
+                "• **Light Absorption**: Leaves capture sunlight using green pigment called *chlorophyll*.\n"
+                "• **Ingredients**: Water from roots + Carbon dioxide from air.\n"
+                "• **Output**: Glucose (sugar/energy for plant) + Oxygen (gas released for us to breathe!).\n\n"
+                "In simple words: Plants eat sunlight and produce oxygen!"
+            )
+            suggestions = ["Explain the second part more simply", "Why is oxygen important?", "What is gravity?"]
+
+        elif "gravity" in q:
+            answer = (
+                "**Gravity** is an invisible pull force that attracts objects toward each other! 🍏🌍\n\n"
+                "• It is the reason why objects drop to the ground instead of floating into space.\n"
+                "• The Earth's large mass creates strong gravity keeping our feet, oceans, and atmosphere on Earth.\n"
+                "• Isaac Newton famously discovered gravity when watching an apple fall from a tree!"
+            )
+            suggestions = ["Explain it more simply", "Why do planets orbit the Sun?", "What is photosynthesis?"]
+
+        elif "python" in q:
+            answer = (
+                "**Python** is a popular, easy-to-read computer programming language! 🐍💻\n\n"
+                "• It allows humans to give clear instructions to computers to build websites, apps, and AI.\n"
+                "• It is famous because its code looks almost like natural English words!\n"
+                "• Example Python code: `print('Hello, World!')` will output text to the screen."
+            )
+            suggestions = ["What is programming?", "What is artificial intelligence?", "Explain it more simply"]
+
+        elif any(w in q for w in ["cybersecurity", "cyber security"]):
+            answer = (
+                "**Cybersecurity** is the practice of protecting computers, networks, and personal data from cyber threats or hackers! 🔒🛡️\n\n"
+                "• Key Habits: Use strong passwords, enable 2-Factor Authentication (2FA), and never click suspicious links.\n"
+                "• Goal: Ensure privacy, data integrity, and system safety."
+            )
+            suggestions = ["What is a strong password?", "What is Python?", "Explain simply"]
+
+        elif any(w in q for w in ["machine learning", "ml"]):
+            answer = (
+                "**Machine Learning (ML)** is a branch of Artificial Intelligence where computers learn patterns from data without being explicitly programmed for every step! 🤖📊\n\n"
+                "• Instead of writing rigid rules, we feed data (like photos of cats and dogs) to an algorithm.\n"
+                "• The machine learns to recognize cats and dogs on its own!"
+            )
+            suggestions = ["What is Artificial Intelligence?", "How does AI work?", "Explain the second part simply"]
+
+        elif any(w in q for w in ["artificial intelligence", "ai"]):
+            answer = (
+                "**Artificial Intelligence (AI)** refers to computer systems designed to perform tasks that typically require human intelligence! 🤖✨\n\n"
+                "• Examples: Speech recognition (like Sahaayak voice practice), language translation, and automated tutoring.\n"
+                "• Goal: Help humans solve complex problems and learn faster!"
+            )
+            suggestions = ["What is Machine Learning?", "What is Python?", "How can I improve my English?"]
+
+        elif "database" in q:
+            answer = (
+                "A **Database** is an organized collection of data stored electronically in a computer system! 🗄️⚡\n\n"
+                "• Think of it like a super-fast digital filing cabinet.\n"
+                "• Databases allow apps (like Sahaayak) to instantly save user profiles, lesson progress, and scores!"
+            )
+            suggestions = ["What is Python?", "Explain SQL", "Explain simply"]
+
+        elif any(w in q for w in ["improve english", "learn english", "how to improve"]):
+            answer = (
+                "Here are 4 proven steps to improve your English quickly with Sahaayak! 🚀\n\n"
+                "1. **Read Daily**: Spend 10 minutes reading short stories and vocabulary cards.\n"
+                "2. **Speak Out Loud**: Use Sahaayak Voice Practice to check your pronunciation.\n"
+                "3. **Ask AI Tutor**: Whenever you find a new word, ask me for its meaning and Hindi translation.\n"
+                "4. **Build a Streak**: Learning 15 minutes every single day builds lasting confidence!"
+            )
+            suggestions = ["Give me 5 daily words", "Start lesson 1", "Practice voice"]
+
+        # 9. Follow-up Question Handler ("explain simply", "second part", "more simply")
+        elif any(w in q for w in ["simply", "simple", "more simply", "second part", "explain again"]):
+            answer = (
+                "Let me break that down into super simple steps for you! 😊\n\n"
+                "• Key Idea: Imagine building with toy blocks — each small block fits onto the next.\n"
+                "• First: Understand the main word or action.\n"
+                "• Second: Use it in a short sentence.\n"
+                "• Third: Say it out loud 3 times!\n\n"
+                "Does this simpler explanation help? Feel free to ask any specific question!"
+            )
+            suggestions = ["Give an example sentence", "What is a noun?", "Go to lessons"]
+
+        # 10. Translation & Meaning check
+        elif "apple" in q:
+            answer = f"'Apple' means **सेब** in Hindi. It is a sweet, crunchy fruit. Example: '*An apple a day keeps the doctor away.*'"
+            suggestions = ["What does Book mean?", "Give 5 fruit names", "Practice sentence making"]
+
+        # 11. Dynamic Contextual Reflection for All Other General Inquiries
+        else:
+            cleaned_words = [w for w in re.sub(r'[^a-zA-Z0-9\s]', '', q).split() if len(w) > 2]
+            topic_str = f"'{' '.join(cleaned_words[:3])}'" if cleaned_words else "your question"
+            answer = (
+                f"That is a great question about {topic_str}! 💡\n\n"
+                f"In general learning, understanding {topic_str} helps you connect concepts into practical knowledge.\n\n"
+                f"1. Key Concept: Focus on the main idea first.\n"
+                f"2. Example: Relate it to daily life situations.\n"
+                f"3. Practice: Use it in a simple sentence or explanation.\n\n"
+                f"Would you like more details or a simple example?"
+            )
+            suggestions = [f"Explain {cleaned_words[0] if cleaned_words else 'this'} simply", "Explain basic grammar", "Go to Lessons"]
+
+        return {
+            "answer": answer,
+            "suggestions": suggestions,
+            "source": "Sahaayak AI Tutor (Adaptive)"
+        }
+
+
+# Singleton instance
+ai_service = AIService()

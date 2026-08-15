@@ -1,7 +1,12 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
+from typing import Dict, Any, List
+from datetime import datetime
 from app.database import get_db
-from app.models.models import User, Lesson, UserLesson, UserAchievement, Achievement, ProgressReport
+from app.models.models import (
+    User, Lesson, UserLesson, UserAchievement, Achievement, 
+    ProgressReport, LessonAttempt, VoiceRecording
+)
 from app.schemas.schemas import DashboardDataOut
 from app.middleware.auth_middleware import get_current_user
 
@@ -12,16 +17,16 @@ def get_dashboard_data(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    # Find next/recommended lesson
-    completed_lesson_ids = [
-        ul.lesson_id for ul in db.query(UserLesson).filter(
-            UserLesson.user_id == current_user.id,
-            UserLesson.status == "completed"
-        ).all()
-    ]
+    # 1. Find completed lessons
+    user_lessons = db.query(UserLesson).filter(
+        UserLesson.user_id == current_user.id
+    ).all()
+    completed_lesson_ids = [ul.lesson_id for ul in user_lessons if ul.status == "completed"]
 
+    # 2. Fetch lessons in user's learning language
+    target_lang = current_user.learning_language or "English"
     all_lessons = db.query(Lesson).filter(
-        Lesson.target_language == (current_user.learning_language or "English")
+        Lesson.target_language == target_lang
     ).order_by(Lesson.order_index).all()
 
     continue_lesson = None
@@ -56,8 +61,10 @@ def get_dashboard_data(
             "description": all_lessons[0].description
         }
 
-    # Fetch User Achievements / Badges
-    user_achievements = db.query(UserAchievement).filter(UserAchievement.user_id == current_user.id).all()
+    # 3. Badges / Achievements
+    user_achievements = db.query(UserAchievement).filter(
+        UserAchievement.user_id == current_user.id
+    ).all()
     badges = []
     for ua in user_achievements:
         ach = db.query(Achievement).filter(Achievement.id == ua.achievement_id).first()
@@ -70,21 +77,74 @@ def get_dashboard_data(
                 "unlocked_at": ua.unlocked_at.strftime("%Y-%m-%d")
             })
 
-    # Recent activity logs
-    recent_activity = [
-        {
+    # 4. Fetch dynamic recent activity
+    recent_activity = []
+    
+    # Recent lesson attempts
+    attempts = db.query(LessonAttempt).filter(
+        LessonAttempt.user_id == current_user.id
+    ).order_by(LessonAttempt.created_at.desc()).limit(5).all()
+
+    for att in attempts:
+        lesson = db.query(Lesson).filter(Lesson.id == att.lesson_id).first()
+        lesson_title = lesson.title if lesson else "Literacy Lesson"
+        
+        time_diff = datetime.utcnow() - att.created_at
+        if time_diff.days == 0:
+            date_str = "Today"
+        elif time_diff.days == 1:
+            date_str = "Yesterday"
+        else:
+            date_str = f"{time_diff.days} days ago"
+
+        recent_activity.append({
             "type": "lesson",
-            "title": "Completed Alphabet Basics",
-            "date": "Today",
-            "xp": "+20 XP"
-        },
-        {
+            "title": f"{lesson_title} (Score: {int(att.percentage)}%)",
+            "date": date_str,
+            "xp": f"+{int(att.score)} XP",
+            "created_at": att.created_at
+        })
+
+    # Recent voice practices
+    voice_recs = db.query(VoiceRecording).filter(
+        VoiceRecording.user_id == current_user.id
+    ).order_by(VoiceRecording.created_at.desc()).limit(5).all()
+
+    for vr in voice_recs:
+        time_diff = datetime.utcnow() - vr.created_at
+        if time_diff.days == 0:
+            date_str = "Today"
+        elif time_diff.days == 1:
+            date_str = "Yesterday"
+        else:
+            date_str = f"{time_diff.days} days ago"
+
+        recent_activity.append({
             "type": "speaking",
-            "title": "Voice Practice (Score 92%)",
-            "date": "Yesterday",
-            "xp": "+15 XP"
-        }
+            "title": f"Voice Practice: '{vr.target_text[:20]}...' ({int(vr.overall_score)}%)",
+            "date": date_str,
+            "xp": "+15 XP",
+            "created_at": vr.created_at
+        })
+
+    # Sort combined activity by created_at descending
+    recent_activity.sort(key=lambda x: x["created_at"], reverse=True)
+    # Remove internal timestamp before returning
+    formatted_activity = [
+        {"type": a["type"], "title": a["title"], "date": a["date"], "xp": a["xp"]}
+        for a in recent_activity[:5]
     ]
+
+    # If no activity yet, provide friendly welcome item
+    if not formatted_activity:
+        formatted_activity = [
+            {
+                "type": "welcome",
+                "title": "Welcome to Sahaayak! Start your first lesson to earn XP.",
+                "date": "Today",
+                "xp": "0 XP"
+            }
+        ]
 
     return {
         "user": current_user,
@@ -94,6 +154,6 @@ def get_dashboard_data(
         "recommended_lesson": recommended_lesson,
         "xp": current_user.xp,
         "streak_days": current_user.streak_days,
-        "recent_activity": recent_activity,
+        "recent_activity": formatted_activity,
         "badges": badges
     }
