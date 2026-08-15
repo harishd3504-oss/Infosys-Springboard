@@ -69,9 +69,7 @@ export default function OnboardingPage() {
         {/* STEP 1: WELCOME SCREEN */}
         {step === 1 && (
           <div className="claude-card p-8 space-y-6 text-center animate-in fade-in">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center mx-auto shadow-lg shadow-emerald-500/20">
-              <Sparkles className="w-8 h-8" />
-            </div>
+            <img src="/logo.png" alt="Sahaayak Logo" className="w-16 h-16 object-contain mx-auto drop-shadow-md" />
 
             <h2 className="text-3xl font-extrabold text-gray-900 dark:text-white">
               {t('welcomeUser')}, {user?.full_name || t('learnerProfile')}!

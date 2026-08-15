@@ -33,9 +33,7 @@ export default function Navbar() {
           
           {/* Brand Logo */}
           <Link to={isAuthenticated ? "/dashboard" : "/"} className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white font-bold shadow-md shadow-emerald-500/20">
-              <Sparkles className="w-5 h-5" />
-            </div>
+            <img src="/logo.png" alt="Sahaayak Logo" className="w-10 h-10 object-contain drop-shadow-sm" />
             <div>
               <span className="text-xl font-bold tracking-tight bg-gradient-to-r from-gray-900 via-gray-800 to-emerald-700 dark:from-white dark:to-emerald-400 bg-clip-text text-transparent">
                 Sahaayak

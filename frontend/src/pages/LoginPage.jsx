@@ -67,9 +67,7 @@ export default function LoginPage() {
         <div className="claude-card p-8 space-y-6">
           
           <div className="text-center space-y-2">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center mx-auto shadow-md shadow-emerald-600/20">
-              <Sparkles className="w-6 h-6" />
-            </div>
+            <img src="/logo.png" alt="Sahaayak Logo" className="w-16 h-16 object-contain mx-auto drop-shadow-md" />
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white">{t('signInToAccount')}</h2>
             <p className="text-sm text-gray-600 dark:text-gray-400">{t('continueJourney')}</p>
           </div>

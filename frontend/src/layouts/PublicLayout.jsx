@@ -19,9 +19,7 @@ export default function PublicLayout({ children }) {
       {/* Top Navbar */}
       <header className="px-4 sm:px-6 py-4 flex items-center justify-between border-b" style={{ borderColor: 'var(--color-border)' }}>
         <Link to="/" className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center shadow-lg shadow-emerald-600/30">
-            <Sparkles className="w-5 h-5 text-white" />
-          </div>
+          <img src="/logo.png" alt="Sahaayak Logo" className="w-9 h-9 object-contain drop-shadow-sm" />
           <span className="font-extrabold text-xl tracking-tight" style={{ color: 'var(--color-text)' }}>
             Sahaayak
           </span>

@@ -69,9 +69,7 @@ export default function Sidebar() {
 
       {/* Logo */}
       <div className={`flex items-center gap-3 px-4 py-5 border-b border-slate-200 dark:border-emerald-900/30 ${collapsed ? 'justify-center' : ''}`}>
-        <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center shadow-lg shadow-emerald-500/30 shrink-0">
-          <Sparkles className="w-5 h-5 text-white" />
-        </div>
+        <img src="/logo.png" alt="Sahaayak Logo" className="w-9 h-9 object-contain shrink-0 drop-shadow-sm" />
         {!collapsed && (
           <div>
             <h1 className="text-slate-900 dark:text-white font-extrabold text-base leading-none tracking-tight">{t('appName')}</h1>

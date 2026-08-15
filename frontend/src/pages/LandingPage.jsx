@@ -50,10 +50,8 @@ export default function LandingPage() {
     <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#121214] relative">
       {/* Public Header */}
       <header className="sticky top-0 z-30 px-4 sm:px-6 py-4 bg-white/80 dark:bg-[#121214]/80 backdrop-blur-md border-b border-gray-200/60 dark:border-zinc-800 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center shadow-lg">
-            <Sparkles className="w-4 h-4 text-white" />
-          </div>
+        <div className="flex items-center gap-2.5">
+          <img src="/logo.png" alt="Sahaayak Logo" className="w-8 h-8 object-contain drop-shadow-sm" />
           <span className="font-extrabold text-gray-900 dark:text-white text-lg tracking-tight">{t('appName')}</span>
         </div>
         <div className="flex items-center gap-2 sm:gap-3">
