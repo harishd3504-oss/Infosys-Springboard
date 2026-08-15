@@ -86,8 +86,29 @@ export const AuthProvider = ({ children }) => {
     setUser(prev => prev ? { ...prev, is_onboarded: true, current_level: level || prev.current_level } : prev);
   };
 
+  const uploadPhoto = async (fileOrData) => {
+    let res;
+    if (typeof fileOrData === 'string') {
+      res = await api.post('/auth/upload-photo', { photo_data: fileOrData });
+    } else {
+      const formData = new FormData();
+      formData.append('file', fileOrData);
+      res = await api.post('/auth/upload-photo', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+    }
+    const updated = res.data?.user || res.data;
+    const photo = updated.profile_photo || updated.profile_picture || res.data?.profile_photo || res.data?.profile_picture;
+    setUser(prev => prev ? {
+      ...prev,
+      profile_photo: photo,
+      profile_picture: photo
+    } : prev);
+    return res.data;
+  };
+
   return (
-    <AuthContext.Provider value={{ user, setUser, loading, login, register, logout, updateLanguage, updateLevel, markOnboarded }}>
+    <AuthContext.Provider value={{ user, setUser, loading, login, register, logout, updateLanguage, updateLevel, markOnboarded, uploadPhoto }}>
       {children}
     </AuthContext.Provider>
   );

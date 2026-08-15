@@ -17,6 +17,8 @@ class User(Base):
     is_onboarded = Column(Boolean, default=False)
     xp = Column(Integer, default=0)
     streak_days = Column(Integer, default=1)
+    profile_picture = Column(Text, nullable=True)
+    profile_photo = Column(Text, nullable=True)
     last_active = Column(DateTime, default=datetime.utcnow)
     created_at = Column(DateTime, default=datetime.utcnow)
 

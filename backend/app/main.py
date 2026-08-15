@@ -5,15 +5,20 @@ from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 from app.config import settings
 from app.database import Base, engine, SessionLocal
+import os
+from fastapi.staticfiles import StaticFiles
 from app.routes import (
     auth, dashboard, assessment, learning_path, lessons, quiz, 
     voice, progress, recommendations, tutor, admin, notifications, 
-    official_learning, learning_plans
+    official_learning, learning_plans, reports
 )
 import logging
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
+# Ensure uploads directory exists
+os.makedirs(os.path.join(os.getcwd(), "uploads", "avatars"), exist_ok=True)
 
 # Initialize FastAPI application
 app = FastAPI(
@@ -23,6 +28,9 @@ app = FastAPI(
     docs_url="/docs",
     redoc_url="/redoc"
 )
+
+# Mount static uploads
+app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 
 # --- In-Memory Rate Limiting & Security Headers ---
 _rate_limit_store: dict = {}
@@ -92,7 +100,8 @@ routers = [
     admin.router,
     notifications.router,
     official_learning.router,
-    learning_plans.router
+    learning_plans.router,
+    reports.router
 ]
 
 for r in routers:
@@ -101,11 +110,21 @@ for r in routers:
     # /api prefixed mount (e.g. /api/auth/login) for clients expecting /api base
     app.include_router(r, prefix="/api")
 
+from sqlalchemy import text
+
 @app.on_event("startup")
 def startup_event():
     logger.info("Initializing database tables...")
     try:
         Base.metadata.create_all(bind=engine)
+        # Ensure new columns exist on users table
+        with engine.connect() as conn:
+            try:
+                conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_picture TEXT"))
+                conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_photo TEXT"))
+                conn.commit()
+            except Exception as mig_err:
+                logger.warning(f"Column migration check: {mig_err}")
         logger.info("Database tables verified / created successfully.")
     except Exception as e:
         logger.error(f"Error creating database tables: {e}")

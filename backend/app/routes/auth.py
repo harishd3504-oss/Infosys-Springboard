@@ -145,3 +145,96 @@ def mark_onboarded(
         "level": current_user.current_level,
         "current_level": current_user.current_level
     }
+
+import os
+import time
+import uuid
+from typing import Optional
+from fastapi import File, UploadFile
+
+ALLOWED_IMAGE_TYPES = {
+    "image/jpeg": ".jpg",
+    "image/jpg": ".jpg",
+    "image/png": ".png",
+    "image/webp": ".webp",
+    "image/gif": ".gif",
+    "image/svg+xml": ".svg"
+}
+MAX_FILE_SIZE = 5 * 1024 * 1024  # 5MB
+
+@router.post("/upload-photo")
+@router.post("/profile-photo")
+async def upload_profile_photo(
+    file: Optional[UploadFile] = File(None),
+    payload: Dict[str, Any] = Body(default={}),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    """Upload and update user profile avatar in any common image format (JPG, PNG, WEBP, GIF, SVG)."""
+    photo_url = None
+
+    if file:
+        content_type = (file.content_type or "").lower()
+        ext = os.path.splitext(file.filename or "")[1].lower()
+        if content_type in ALLOWED_IMAGE_TYPES:
+            ext = ALLOWED_IMAGE_TYPES[content_type]
+        elif ext not in [".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg"]:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid image format. Allowed formats: JPG, JPEG, PNG, WEBP, GIF, SVG."
+            )
+        
+        file_bytes = await file.read()
+        if len(file_bytes) > MAX_FILE_SIZE:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Image file size exceeds maximum limit of 5MB."
+            )
+
+        upload_dir = os.path.join(os.getcwd(), "uploads", "avatars")
+        os.makedirs(upload_dir, exist_ok=True)
+        filename = f"avatar_{current_user.id}_{int(time.time())}_{uuid.uuid4().hex[:6]}{ext}"
+        filepath = os.path.join(upload_dir, filename)
+        with open(filepath, "wb") as f:
+            f.write(file_bytes)
+        photo_url = f"/uploads/avatars/{filename}"
+
+    elif "photo_data" in payload or "photo" in payload:
+        data_uri = payload.get("photo_data") or payload.get("photo")
+        if not data_uri or not (data_uri.startswith("data:image/") or data_uri.startswith("http")):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid image data provided."
+            )
+        photo_url = data_uri
+
+    else:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No photo file or data provided."
+        )
+
+    current_user.profile_picture = photo_url
+    current_user.profile_photo = photo_url
+    db.commit()
+    db.refresh(current_user)
+
+    return {
+        "message": "Profile picture updated successfully",
+        "profile_picture": photo_url,
+        "profile_photo": photo_url,
+        "user": {
+            "id": current_user.id,
+            "full_name": current_user.full_name,
+            "email": current_user.email,
+            "profile_picture": photo_url,
+            "profile_photo": photo_url,
+            "current_level": current_user.current_level,
+            "learning_language": current_user.learning_language,
+            "native_language": current_user.native_language,
+            "role": current_user.role,
+            "is_onboarded": current_user.is_onboarded,
+            "xp": current_user.xp,
+            "streak_days": current_user.streak_days
+        }
+    }

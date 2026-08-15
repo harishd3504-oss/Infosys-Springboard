@@ -45,9 +45,12 @@ class UserOut(BaseModel):
     is_onboarded: bool
     xp: int
     streak_days: int
+    profile_picture: Optional[str] = None
+    profile_photo: Optional[str] = None
     created_at: datetime
 
     class Config:
+        from_attributes = True
         from_attributes = True
 
 class UserUpdateLanguage(BaseModel):

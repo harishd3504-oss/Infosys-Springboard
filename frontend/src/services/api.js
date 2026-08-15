@@ -22,12 +22,27 @@ export const authService = {
   updateLanguage: (language) => api.post('/auth/update-language', { language }),
   updateLevel: (level) => api.post('/auth/update-level', { level }),
   markOnboarded: (level) => api.post('/auth/mark-onboarded', { level }),
+  uploadPhoto: (fileOrData) => {
+    if (typeof fileOrData === 'string') {
+      return api.post('/auth/upload-photo', { photo_data: fileOrData });
+    }
+    const formData = new FormData();
+    formData.append('file', fileOrData);
+    return api.post('/auth/upload-photo', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+  }
 };
 
 // Progress / Dashboard service
 export const progressService = {
   getDashboard: (language) => api.get('/dashboard', { params: language ? { language } : {} }),
   getProgress: () => api.get('/progress'),
+};
+
+// Reports service
+export const reportService = {
+  getReports: () => api.get('/reports'),
 };
 
 // Assessment service

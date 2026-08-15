@@ -47,10 +47,10 @@ export default function ProgressPage() {
         {/* Header */}
         <div className="text-center space-y-2">
           <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white">
-            {t('analyticsTitle')}
+            {t('analyticsTitle') || 'Learning Analytics & Progress'}
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400">
-            {t('analyticsSubtitle')}
+            {t('analyticsSubtitle') || 'Track your daily study activity, skill proficiencies, and milestone achievements.'}
           </p>
         </div>
 
