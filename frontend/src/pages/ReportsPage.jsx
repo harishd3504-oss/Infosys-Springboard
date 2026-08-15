@@ -4,42 +4,102 @@ import { reportService, progressService } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import SkeletonLoader from '../components/SkeletonLoader';
-import { BarChart2, Printer, Award, BookOpen, Clock, Target, Calendar, CheckCircle2 } from 'lucide-react';
+import { 
+  BarChart2, 
+  Printer, 
+  Award, 
+  BookOpen, 
+  Clock, 
+  Target, 
+  Calendar, 
+  CheckCircle2, 
+  RefreshCw,
+  Sparkles,
+  ShieldCheck
+} from 'lucide-react';
 
 export default function ReportsPage() {
   const { user } = useAuth();
   const { t, language } = useLanguage();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [clientGeneratedAt, setClientGeneratedAt] = useState(null);
+
+  const fetchReport = async (isManualRefresh = false) => {
+    if (isManualRefresh) setRefreshing(true);
+    try {
+      const res = await reportService.getReports();
+      setData(res.data);
+      setClientGeneratedAt(new Date());
+    } catch (err) {
+      console.warn("Falling back to progress API", err);
+      try {
+        const pRes = await progressService.getProgress();
+        setData(pRes.data);
+        setClientGeneratedAt(new Date());
+      } catch (e) {
+        console.error("Failed to load progress or reports:", e);
+      }
+    } finally {
+      setLoading(false);
+      if (isManualRefresh) {
+        setTimeout(() => setRefreshing(false), 400);
+      }
+    }
+  };
 
   useEffect(() => {
-    reportService.getReports()
-      .then(res => setData(res.data))
-      .catch(err => {
-        console.warn("Falling back to progress API", err);
-        return progressService.getProgress().then(res => setData(res.data));
-      })
-      .catch(err => console.error(err))
-      .finally(() => setLoading(false));
+    fetchReport();
   }, []);
 
   const handlePrint = () => {
     window.print();
   };
 
+  // Helper to format exact date and time with hours, minutes, seconds & AM/PM
+  const formatExactDateTime = (isoDateStr, fallbackDate) => {
+    let dateObj;
+    if (isoDateStr) {
+      dateObj = new Date(isoDateStr);
+      if (isNaN(dateObj.getTime())) {
+        dateObj = fallbackDate || new Date();
+      }
+    } else if (fallbackDate) {
+      dateObj = fallbackDate;
+    } else {
+      dateObj = new Date();
+    }
+
+    try {
+      const datePart = dateObj.toLocaleDateString(undefined, {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+      const timePart = dateObj.toLocaleTimeString(undefined, {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true
+      });
+      return `${datePart} at ${timePart}`;
+    } catch (e) {
+      return dateObj.toLocaleString();
+    }
+  };
+
   if (loading) {
     return (
       <AppLayout>
-        <div className="max-w-5xl mx-auto py-8">
+        <div className="max-w-5xl mx-auto py-8 px-4">
           <SkeletonLoader count={1} height="h-[500px]" />
         </div>
       </AppLayout>
     );
   }
 
-  const currentDate = data?.date_generated || new Date().toLocaleDateString('en-US', {
-    year: 'numeric', month: 'long', day: 'numeric'
-  });
+  const exactFormattedDateTime = formatExactDateTime(data?.generated_at, clientGeneratedAt);
 
   const rawSkills = data?.skill_breakdown || [
     { skill: 'Reading Comprehension', score: 85 },
@@ -83,36 +143,61 @@ export default function ReportsPage() {
               {t('performanceReportsSubtitle') || 'Comprehensive summary of verified literacy achievements, accuracy scores, and tutor evaluation.'}
             </p>
           </div>
-          <button
-            onClick={handlePrint}
-            className="flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl transition-all shadow-sm active:scale-95"
-          >
-            <Printer className="w-4 h-4" />
-            {t('downloadPdfReport') || 'Print / Download PDF'}
-          </button>
+          
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => fetchReport(true)}
+              disabled={refreshing}
+              className="flex items-center gap-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-semibold rounded-xl transition-all shadow-sm active:scale-95 border border-slate-200 dark:border-slate-700"
+              title="Refresh and recalculate report metrics with the latest timestamp"
+            >
+              <RefreshCw className={`w-4 h-4 text-emerald-600 dark:text-emerald-400 ${refreshing ? 'animate-spin' : ''}`} />
+              <span>{refreshing ? (t('generatingReport') || 'Refreshing Report...') : (t('regenerateReport') || 'Refresh & Regenerate')}</span>
+            </button>
+
+            <button
+              onClick={handlePrint}
+              className="flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl transition-all shadow-sm active:scale-95"
+            >
+              <Printer className="w-4 h-4" />
+              {t('downloadPdfReport') || 'Print / Download PDF'}
+            </button>
+          </div>
         </div>
 
         {/* Printable Report Document */}
         <div className="bg-white text-slate-900 p-8 sm:p-12 rounded-2xl shadow-xl border border-slate-200 report-card" id="report-content">
           
           {/* Document Header */}
-          <div className="border-b-2 border-emerald-600 pb-6 mb-8 flex items-end justify-between">
-            <div className="flex items-center gap-3">
-              <img src="/logo.png" alt="Sahaayak Logo" className="w-12 h-12 object-contain" />
+          <div className="border-b-2 border-emerald-600 pb-6 mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="flex items-center gap-3.5">
+              <img src="/logo.png" alt="Sahaayak Logo" className="w-14 h-14 object-contain" />
               <div>
                 <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
                   {t('officialLearningReport') || 'Official Learning Report'}
                 </h1>
-                <p className="text-emerald-700 font-bold mt-0.5">
+                <p className="text-emerald-700 font-bold mt-0.5 flex items-center gap-1.5 text-sm sm:text-base">
+                  <ShieldCheck className="w-4 h-4 text-emerald-600" />
                   {t('appName') || 'Sahaayak'} — {t('platformTagline') || 'AI Literacy Platform'}
                 </p>
               </div>
             </div>
-            <div className="text-right">
-              <p className="text-sm text-slate-500 flex items-center justify-end gap-1">
-                <Calendar className="w-4 h-4"/> {t('dateGenerated') || 'Date Generated'}
+
+            {/* Dynamic Date & Time Generated */}
+            <div className="sm:text-right bg-slate-50 sm:bg-transparent p-3 sm:p-0 rounded-xl border border-slate-200 sm:border-0">
+              <p className="text-xs text-slate-500 font-bold uppercase tracking-wider flex items-center sm:justify-end gap-1.5 mb-1">
+                <Clock className="w-3.5 h-3.5 text-emerald-600" />
+                {t('dateTimeGenerated') || 'Date & Time Generated'}
               </p>
-              <p className="font-semibold text-slate-900">{currentDate}</p>
+              <p className="font-bold text-slate-900 text-sm sm:text-base leading-tight">
+                {exactFormattedDateTime}
+              </p>
+              <div className="flex items-center sm:justify-end gap-1.5 mt-1.5">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                  {t('liveReportGenerated') || 'Live Verified Report'}
+                </span>
+              </div>
             </div>
           </div>
 
@@ -124,10 +209,17 @@ export default function ReportsPage() {
               </p>
               <p className="text-xl font-bold text-slate-900">{data?.learner_name || user?.full_name || user?.fullName || 'Learner'}</p>
               <p className="text-sm text-slate-600">{data?.email || user?.email}</p>
-              <p className="text-xs text-emerald-700 font-semibold mt-1">
-                Target Language: {data?.learning_language || user?.learning_language || 'English'}
-              </p>
+              <div className="flex items-center gap-4 mt-2 text-xs font-semibold">
+                <span className="text-emerald-700">
+                  Target Language: {data?.learning_language || user?.learning_language || 'English'}
+                </span>
+                <span className="text-slate-400">•</span>
+                <span className="text-slate-600">
+                  Native Language: {data?.native_language || user?.native_language || 'Hindi'}
+                </span>
+              </div>
             </div>
+
             <div className="bg-emerald-50 p-5 rounded-xl border border-emerald-100 flex items-center justify-between">
               <div>
                 <p className="text-xs text-emerald-800 uppercase tracking-wider font-bold mb-1">
@@ -143,26 +235,26 @@ export default function ReportsPage() {
           </div>
 
           {/* Performance Metrics */}
-          <h2 className="text-2xl font-bold text-slate-900 mb-4 border-b border-slate-100 pb-2">
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mb-4 border-b border-slate-100 pb-2">
             {t('overallOverview') || 'Overall Performance Overview'}
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-10">
-            <div className="p-4 rounded-xl border border-slate-200 text-center">
+            <div className="p-4 rounded-xl border border-slate-200 text-center bg-slate-50/50">
               <BookOpen className="w-6 h-6 text-emerald-600 mx-auto mb-2" />
               <p className="text-3xl font-black text-slate-900">{data?.lessons_completed || 0}</p>
               <p className="text-xs text-slate-500 uppercase font-bold mt-1">{t('lessonsDone') || 'Lessons Completed'}</p>
             </div>
-            <div className="p-4 rounded-xl border border-slate-200 text-center">
+            <div className="p-4 rounded-xl border border-slate-200 text-center bg-slate-50/50">
               <Target className="w-6 h-6 text-blue-600 mx-auto mb-2" />
               <p className="text-3xl font-black text-slate-900">{data?.quizzes_taken || 0}</p>
               <p className="text-xs text-slate-500 uppercase font-bold mt-1">{t('quizzesTaken') || 'Quizzes Taken'}</p>
             </div>
-            <div className="p-4 rounded-xl border border-slate-200 text-center">
+            <div className="p-4 rounded-xl border border-slate-200 text-center bg-slate-50/50">
               <Award className="w-6 h-6 text-amber-500 mx-auto mb-2" />
               <p className="text-3xl font-black text-slate-900">{data?.xp || user?.xp || 0}</p>
               <p className="text-xs text-slate-500 uppercase font-bold mt-1">{t('totalXP') || 'Total XP'}</p>
             </div>
-            <div className="p-4 rounded-xl border border-slate-200 text-center">
+            <div className="p-4 rounded-xl border border-slate-200 text-center bg-slate-50/50">
               <Clock className="w-6 h-6 text-purple-600 mx-auto mb-2" />
               <p className="text-3xl font-black text-slate-900">
                 {data?.streak_days || user?.streak_days || 1} <span className="text-sm font-normal text-slate-500">{t('days') || 'Days'}</span>
@@ -172,7 +264,7 @@ export default function ReportsPage() {
           </div>
 
           {/* Sectional Assessment Analytics */}
-          <h2 className="text-2xl font-bold text-slate-900 mb-4 border-b border-slate-100 pb-2">
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mb-4 border-b border-slate-100 pb-2">
             {t('sectionalAccuracy') || 'Sectional Skill Proficiency'}
           </h2>
           <div className="space-y-4 mb-10">
@@ -213,9 +305,12 @@ export default function ReportsPage() {
             </p>
           </div>
 
-          <div className="mt-12 text-center text-xs text-slate-400">
+          {/* Report Verification & Timestamp Footer */}
+          <div className="mt-12 pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
             <p>{t('reportFooter1') || 'Verified by Sahaayak AI Literacy Framework.'}</p>
-            <p>{t('reportFooter2') || 'Personalized learning paths are continuously optimized based on learner engagement.'}</p>
+            <p className="font-mono text-[11px] text-slate-500">
+              Report Generated: {exactFormattedDateTime}
+            </p>
           </div>
 
         </div>
@@ -223,4 +318,3 @@ export default function ReportsPage() {
     </AppLayout>
   );
 }
-

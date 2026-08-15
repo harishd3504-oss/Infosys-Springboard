@@ -169,5 +169,8 @@ def get_progress_tracking(
         "avg_speaking_score": avg_speaking_score,
         "skill_breakdown": skill_breakdown,
         "weekly_trend": weekly_trend,
-        "achievements": achievements_list
+        "achievements": achievements_list,
+        "generated_at": datetime.utcnow().isoformat(),
+        "date_time_generated": datetime.utcnow().strftime("%B %d, %Y at %I:%M:%S %p UTC"),
+        "date_generated": datetime.utcnow().strftime("%B %d, %Y at %I:%M:%S %p UTC")
     }
