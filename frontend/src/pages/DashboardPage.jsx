@@ -36,6 +36,12 @@ export default function DashboardPage() {
   const continueLesson = data?.continue_lesson;
   const recommendedLesson = data?.recommended_lesson;
 
+  const currentLevelLabel = (data?.current_level || user?.current_level) === 'Intermediate'
+    ? t('levelIntermediate')
+    : (data?.current_level || user?.current_level) === 'Advanced'
+    ? t('levelAdvanced')
+    : t('levelBeginner');
+
   return (
     <AppLayout>
       <div className="max-w-6xl mx-auto py-6 space-y-8">
@@ -45,13 +51,13 @@ export default function DashboardPage() {
           <div className="relative z-10 max-w-xl space-y-3">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-xs font-medium text-emerald-100">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>{t('level')}: {data?.current_level || 'Beginner'}</span>
+              <span>{t('level')}: {currentLevelLabel}</span>
             </div>
             <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
-              {t('welcomeBack')}, {user?.full_name || 'Learner'}!
+              {t('welcomeBack')}, {user?.full_name || t('learnerProfile')}!
             </h1>
             <p className="text-emerald-100 text-sm leading-relaxed">
-              {t('youAreLearning')} <strong>{data?.learning_language || 'English'}</strong>. {t('keepMomentum')}
+              {t('youAreLearning')} <strong>{data?.learning_language || user?.learning_language || 'English'}</strong>. {t('keepMomentum')}
             </p>
           </div>
         </div>
@@ -62,28 +68,28 @@ export default function DashboardPage() {
             icon={Flame}
             label={t('streak')}
             value={`${data?.streak_days || 1} ${t('days')}`}
-            subtext="Consistent Learner"
+            subtext={t('consistentLearner')}
             color="amber"
           />
           <StatCard
             icon={Award}
             label={t('totalXP')}
             value={`${data?.xp || 0} XP`}
-            subtext="Keep practicing!"
+            subtext={t('keepPracticing')}
             color="emerald"
           />
           <StatCard
             icon={BookOpen}
             label={t('level')}
-            value={data?.current_level || 'Beginner'}
-            subtext="Auto-placed by assessment"
+            value={currentLevelLabel}
+            subtext={t('autoPlacedAssessment')}
             color="teal"
           />
           <StatCard
             icon={Trophy}
-            label="Badges Unlocked"
-            value={`${data?.badges?.length || 1} Badges`}
-            subtext="Milestones achieved"
+            label={t('badgesUnlocked')}
+            value={`${data?.badges?.length || 1} ${t('achievements')}`}
+            subtext={t('milestonesAchieved')}
             color="amber"
           />
         </div>
@@ -119,7 +125,7 @@ export default function DashboardPage() {
                 </div>
               </div>
             ) : (
-              <p className="text-sm text-slate-500">All current level lessons completed!</p>
+              <p className="text-sm text-slate-500">{t('allLessonsCompleted')}</p>
             )}
           </div>
 
@@ -151,7 +157,7 @@ export default function DashboardPage() {
                 </div>
               </div>
             ) : (
-              <p className="text-sm text-slate-500">Explore full learning path below.</p>
+              <p className="text-sm text-slate-500">{t('exploreLearningPath')}</p>
             )}
           </div>
 
@@ -179,8 +185,8 @@ export default function DashboardPage() {
               ) : (
                 <div className="p-4 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/40 text-center space-y-1">
                   <span className="text-3xl">🌱</span>
-                  <h4 className="font-bold text-sm text-slate-900 dark:text-white">First Steps</h4>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Completed initial assessment!</p>
+                  <h4 className="font-bold text-sm text-slate-900 dark:text-white">{t('badgeFirstSteps')}</h4>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t('badgeFirstStepsDesc')}</p>
                 </div>
               )}
             </div>
@@ -190,19 +196,23 @@ export default function DashboardPage() {
           <div className="p-6 rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
             <h3 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Clock className="w-5 h-5 text-slate-500" />
-              Recent Activity
+              {t('recentActivity')}
             </h3>
 
             <div className="space-y-3">
-              {data?.recent_activity?.map((act, i) => (
-                <div key={i} className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 text-xs border border-slate-100 dark:border-slate-800">
-                  <div>
-                    <p className="font-semibold text-slate-900 dark:text-white">{act.title}</p>
-                    <p className="text-slate-500">{act.date}</p>
+              {data?.recent_activity?.length > 0 ? (
+                data.recent_activity.map((act, i) => (
+                  <div key={i} className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 text-xs border border-slate-100 dark:border-slate-800">
+                    <div>
+                      <p className="font-semibold text-slate-900 dark:text-white">{act.title}</p>
+                      <p className="text-slate-500">{act.date}</p>
+                    </div>
+                    <span className="font-bold text-emerald-600 dark:text-emerald-400">{act.xp}</span>
                   </div>
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400">{act.xp}</span>
-                </div>
-              ))}
+                ))
+              ) : (
+                <p className="text-xs text-slate-500 py-4 text-center">{t('noRecentActivity')}</p>
+              )}
             </div>
           </div>
 

@@ -6,7 +6,7 @@ import { useLanguage } from '../context/LanguageContext';
 import {
   LayoutDashboard, BookOpen, ClipboardList, BookMarked, PenLine,
   FileText, Mic, Map, Trophy, BarChart2, User, LogOut,
-  Sparkles, Flame, ChevronLeft, ChevronRight, Globe, Sun, Moon
+  Sparkles, Flame, ChevronLeft, ChevronRight, Globe, Sun, Moon, ShieldAlert
 } from 'lucide-react';
 
 const navItems = [
@@ -26,7 +26,7 @@ const navItems = [
 export default function Sidebar() {
   const { user, logout } = useAuth();
   const { isDark, toggleTheme } = useTheme();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const location = useLocation();
   const navigate = useNavigate();
   const [collapsed, setCollapsed] = useState(false);
@@ -40,6 +40,17 @@ export default function Sidebar() {
     const path = to.split('?')[0];
     return location.pathname === path;
   };
+
+  const currentLevelLabel = user?.current_level === 'Intermediate'
+    ? t('levelIntermediate')
+    : user?.current_level === 'Advanced'
+    ? t('levelAdvanced')
+    : t('levelBeginner');
+
+  const items = [...navItems];
+  if (user?.role === 'Admin') {
+    items.push({ labelKey: 'sidebarAdmin', icon: ShieldAlert, to: '/admin' });
+  }
 
   return (
     <aside
@@ -63,8 +74,8 @@ export default function Sidebar() {
         </div>
         {!collapsed && (
           <div>
-            <h1 className="text-slate-900 dark:text-white font-extrabold text-base leading-none tracking-tight">Sahaayak</h1>
-            <p className="text-emerald-600 dark:text-emerald-400/70 text-[10px] mt-0.5 font-medium">AI Literacy Platform</p>
+            <h1 className="text-slate-900 dark:text-white font-extrabold text-base leading-none tracking-tight">{t('appName')}</h1>
+            <p className="text-emerald-600 dark:text-emerald-400/70 text-[10px] mt-0.5 font-medium">{t('platformTagline')}</p>
           </div>
         )}
       </div>
@@ -76,10 +87,10 @@ export default function Sidebar() {
             {(user.full_name || user.fullName || 'U')[0].toUpperCase()}
           </div>
           <div className="overflow-hidden">
-            <p className="text-slate-900 dark:text-white font-semibold text-xs truncate">{user.full_name || user.fullName || 'Learner'}</p>
+            <p className="text-slate-900 dark:text-white font-semibold text-xs truncate">{user.full_name || user.fullName || t('learnerProfile')}</p>
             <div className="flex items-center gap-2 mt-0.5">
               <span className="flex items-center gap-0.5 text-amber-600 dark:text-amber-400 text-[10px] font-semibold">
-                <Flame className="w-2.5 h-2.5" />{user.streak_days || 1}d
+                <Flame className="w-2.5 h-2.5" />{user.streak_days || 1}{t('days').substring(0, 1)}
               </span>
               <span className="flex items-center gap-0.5 text-emerald-600 dark:text-emerald-400 text-[10px] font-semibold">
                 <Sparkles className="w-2.5 h-2.5" />{user.xp || 0} XP
@@ -91,7 +102,7 @@ export default function Sidebar() {
 
       {/* Navigation */}
       <nav className="flex-1 overflow-y-auto py-4 px-2 space-y-0.5">
-        {navItems.map(({ labelKey, icon: Icon, to }) => {
+        {items.map(({ labelKey, icon: Icon, to }) => {
           const active = isActive(to);
           return (
             <Link
@@ -117,10 +128,10 @@ export default function Sidebar() {
         <div className="mx-3 mb-2 flex gap-2">
           <span className="flex-1 text-center text-[10px] py-1 rounded-lg bg-teal-50 dark:bg-teal-900/50 text-teal-700 dark:text-teal-300 font-semibold border border-teal-200 dark:border-teal-800/30 truncate px-1">
             <Globe className="w-2.5 h-2.5 inline mr-0.5" />
-            {user.learning_language || 'English'}
+            {language}
           </span>
           <span className="flex-1 text-center text-[10px] py-1 rounded-lg bg-amber-50 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 font-semibold border border-amber-200 dark:border-amber-800/30 truncate px-1">
-            {t('level')} {user.current_level || 'Beginner'}
+            {t('level')}: {currentLevelLabel}
           </span>
         </div>
       )}

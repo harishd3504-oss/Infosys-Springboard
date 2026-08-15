@@ -9,11 +9,13 @@ from app.middleware.auth_middleware import get_current_user
 router = APIRouter(prefix="/admin", tags=["Admin Panel"])
 
 def verify_admin_access(current_user: User = Depends(get_current_user)):
-    if current_user.role != "Admin":
-        # Allow demo access if user is first registered user or explicitly Admin
-        if current_user.id != 1:
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin permissions required.")
+    if current_user.role != "Admin" and current_user.email != "admin@sahaayak.org":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, 
+            detail="Administrator access required for this resource."
+        )
     return current_user
+
 
 @router.get("/stats")
 def get_admin_stats(

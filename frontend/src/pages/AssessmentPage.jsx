@@ -615,190 +615,30 @@ const ASSESSMENT_LEVEL_CONTENT = {
         { id: 'q5', q: 'সম্প্রদায়ের উপর কী ইতিবাচক প্রভাব পড়েছে?', opts: ["Encourage sustainable community practices", "শহরে স্থানান্তর", "দূষণ বৃদ্ধি", "সাক্ষরতা হ্রাস"] }
       ],
       writingPrompts: [
-        "আপনার এলাকার শিক্ষার মানোন্নয়নে ৩টি বাক্যে একটি প্রস্তাব লিখুন।",
-        "ডিজিটাল সাক্ষরতা দৈনন্দিন জীবনে কীভাবে সাহায্য করে তা ব্যাখ্যা করুন।",
-        "সম্প্রতি শেখা একটি নতুন দক্ষতার গুরুত্ব বর্ণনা করুন।",
-        "প্রশিক্ষণ কেন্দ্র থেকে কোর্সের তথ্য চেয়ে আনুষ্ঠানিক বার্তা লিখুন।",
-        "ধারাবাহিক অনুশীলনের মাধ্যমে আত্মনির্ভরশীলতার ওপর মতামত লিখুন।"
+        "বহুভাষিক প্রাপ্তবয়স্ক শিক্ষায় কৃত্রিম বুদ্ধিমত্তার প্রভাব সম্পর্কে একটি বিশ্লেষণাত্মক প্রবন্ধ লিখুন।",
+        "শিক্ষা বৈষম্য দূর করতে একটি নীতি প্রস্তাব তৈরি করুন।",
+        "মূল্যায়নের উপর আঞ্চলিক উপভাষার প্রভাব পর্যালোচনা করুন।",
+        "জ্ঞানীয় স্বায়ত্তশাসন এবং স্বাধীন শিক্ষার গুরুত্ব আলোচনা করুন।",
+        "ডিজিটাল নীতিশাস্ত্র এবং তথ্যের নিরাপত্তা সম্পর্কে আপনার মতামত ব্যক্ত করুন।"
       ],
       vocabQuestions: [
-        { id: 'v1', q: '"একত্রে কাজ করা" বোঝাতে সঠিক শব্দ কোনটি?', opts: ["সহযোগিতা (Collaborate)", "আলাদা থাকা", "বিলম্ব করা", "ধ্বংস করা"] },
-        { id: 'v2', q: '"কঠিন পরিস্থিতি কাটিয়ে দ্রুত স্বাভাবিক হওয়ার ক্ষমতা":', opts: ["Resilient", "ভঙ্গুর", "অপরিবর্তনীয়", "শক্তিহীন"] },
-        { id: 'v3', q: '"অস্পষ্ট বা যার একাধিক অর্থ হতে পারে":', opts: ["Ambiguous", "পরিষ্কার", "নির্দিষ্ট", "সহজ"] },
-        { id: 'v4', q: '"বাধাবিপত্তি সত্ত্বেও অবিচল প্রচেষ্টা চালিয়ে যাওয়া":', opts: ["Perseverance", "দ্বিধা", "উদাসীনতা", "অবহেলা"] },
-        { id: 'v5', q: '"সমস্ত দিক অন্তর্ভুক্ত করে এমন বিস্তৃত":', opts: ["Comprehensive", "সংকীর্ণ", "অসম্পূর্ণ", "সীমাবদ্ধ"] }
+        { id: 'v1', q: '"কার্যকর, সাবলীল এবং স্পষ্ট বাগ্মীতা":', opts: ["Eloquent", "অস্পষ্ট", "বাচালতা", "নীরব"] },
+        { id: 'v2', q: '"ক্ষণস্থায়ী, খুব অল্প সময়ের জন্য বিদ্যমান":', opts: ["Ephemeral", "চিরন্তন", "অপরিবর্তনীয়", "স্থায়ী"] },
+        { id: 'v3', q: '"তত্ত্বের চেয়ে বাস্তবসম্মত প্রয়োগে বিশ্বাসী":', opts: ["Pragmatic", "একগুঁয়ে", "কাল্পনিক", "রহস্যময়"] },
+        { id: 'v4', q: '"দ্ব্যর্থক বা সন্দেহজনক অর্থ প্রকাশকারী ভাষা":', opts: ["Equivocal", "স্পষ্ট", "নিঃসন্দেহ", "সহজ"] },
+        { id: 'v5', q: '"একই সময়ে সর্বত্র বিরাজমান":', opts: ["Ubiquitous", "বিরল", "সীমিত", "অস্বাভাবিক"] }
       ],
       listeningPrompts: [
-        { id: 'l1', prompt: "Technology and literacy together transform modern communities.", opts: ["Technology and literacy together transform modern communities.", "প্রযুক্তি মানুষকে দূরে সরিয়ে দেয়।", "সাক্ষরতার প্রয়োজন নেই।", "আধুনিক সমাজ শিখতে চায় না।"] },
-        { id: 'l2', prompt: "Consistent daily practice develops strong analytical thinking.", opts: ["Consistent daily practice develops strong analytical thinking.", "অনুশীলন শুধু পরীক্ষার জন্য।", "চিন্তাভাবনা আকস্মিক হয়।", "বিশ্লেষণ শেখা যায় না।"] },
-        { id: 'l3', prompt: "Understanding complex ideas requires focused reading habits.", opts: ["Understanding complex ideas requires focused reading habits.", "শুধু শিরোনাম পড়াই যথেষ্ট।", "ধীরে পড়া ভুল।", "জটিল ধারণা বোঝা অসম্ভব।"] },
-        { id: 'l4', prompt: "Effective communication bridges cultural perspectives seamlessly.", opts: ["Effective communication bridges cultural perspectives seamlessly.", "ভাষা কেবল বিভেদ সৃষ্টি করে।", "যোগাযোগ অপ্রয়োজনীয়।", "সাংস্কৃতিক বোধ অর্থহীন।"] },
-        { id: 'l5', prompt: "Lifelong learning empowers individuals to adapt to change.", opts: ["Lifelong learning empowers individuals to adapt to change.", "শিক্ষা কৈশোরেই শেষ হয়ে যায়।", "পরিবর্তনকে সর্বদা বাধা দেওয়া উচিত।", "নতুন দক্ষতা শেখা বৃথা।"] }
+        { id: 'l1', prompt: "Philosophical inquiry deepens our cognitive synthesis of complex literature.", opts: ["Philosophical inquiry deepens our cognitive synthesis of complex literature.", "দর্শন বোঝার ক্ষেত্রে অপ্রয়োজনীয়।", "সাহিত্যে চিন্তাভাবনা অপ্রয়োজনীয়।", "জ্ঞানীয় বিকাশ অসম্ভব।"] },
+        { id: 'l2', prompt: "Critical discernment distinguishes nuanced rhetoric from empirical fact.", opts: ["Critical discernment distinguishes nuanced rhetoric from empirical fact.", "বক্তৃতা ও বাস্তব তথ্য একই।", "সূক্ষ্ম বিষয়গুলি উপেক্ষা করা উচিত।", "সমালোচনামূলক চিন্তাভাবনা বৃথা।"] },
+        { id: 'l3', prompt: "Mastery of articulate linguistic expression unlocks transformative leadership.", opts: ["Mastery of articulate linguistic expression unlocks transformative leadership.", "নেতৃত্বের জন্য ভাষার দক্ষতা অপ্রয়োজনীয়।", "প্রকাশভঙ্গি অস্পষ্ট হওয়া উচিত।", "নেতৃত্বের চিন্তাভাবনা অপ্রয়োজনীয়।"] },
+        { id: 'l4', prompt: "Synthesizing multidisciplinary perspectives enriches intellectual discourse.", opts: ["Synthesizing multidisciplinary perspectives enriches intellectual discourse.", "শাখাগুলি পৃথক রাখা উচিত।", "বুদ্ধিবৃত্তিক আলোচনা সংকীর্ণ হওয়া উচিত।", "একটি মাত্র দৃষ্টিকোণ যথেষ্ট।"] },
+        { id: 'l5', prompt: "Autonomous intellectual rigor is the foundation of scholarly innovation.", opts: ["Autonomous intellectual rigor is the foundation of scholarly innovation.", "উদ্ভাবন শুধুমাত্র ঐতিহ্যের অনুকরণ।", "বুদ্ধিবৃত্তিক প্রচেষ্টা সৃজনশীলতা থামিয়ে দেয়।", "স্বাধীন গবেষণা অপ্রয়োজনীয়।"] }
       ],
-      speakingTarget: "ধারাবাহিক অনুশীলন এবং যৌথ প্রচেষ্টা সমাজে অভূতপূর্ব সাফল্য বয়ে আনে।"
-    },
-    Punjabi: {
-      readingPassage: '"ਪੇਂਡੂ ਖੇਤਰਾਂ ਵਿੱਚ ਸੌਰ ਊਰਜਾ ਮਾਈਕ੍ਰੋਗ੍ਰਿਡ ਨੇ ਬਿਜਲੀ ਦੇ ਖ਼ਰਚੇ ਕਾਫ਼ੀ ਘਟਾਏ ਹਨ ਅਤੇ ਸਥਾਨਕ ਛੋਟੇ ਕਾਰੋਬਾਰਾਂ ਅਤੇ ਸ਼ਾਮ ਦੇ ਵਿੱਦਿਅਕ ਕੇਂਦਰਾਂ ਨੂੰ ਮਜ਼ਬੂਤ ਕੀਤਾ ਹੈ। ਹਾਲਾਂਕਿ ਬੈਟਰੀ ਦੀ ਸਾਂਭ-ਸੰਭਾਲ ਅਤੇ ਤਕਨੀਕੀ ਸਹਾਇਤਾ ਅਜੇ ਵੀ ਚੁਣੌਤੀਆਂ ਹਨ।"',
-      readingQuestions: [
-        { id: 'q1', q: 'ਪੈਰੇ ਵਿੱਚ ਮੁੱਖ ਤੌਰ ਤੇ ਕਿਸ ਤਕਨੀਕ ਦਾ ਪ੍ਰਭਾਵ ਦੱਸਿਆ ਗਿਆ ਹੈ?', opts: ["Solar power and smart sensors", "ਡੀਜ਼ਲ ਜਨਰੇਟਰ", "ਕੋਲਾ ਊਰਜਾ", "ਪੌਣ ਚੱਕੀ"] },
-        { id: 'q2', q: 'ਇਸ ਮੁਹਿੰਮ ਦਾ ਸਾਬਤ ਹੋਇਆ ਆਰਥਿਕ ਲਾਭ ਕੀ ਹੈ?', opts: ["Reduces energy costs significantly", "ਟੈਕਸਾਂ ਵਿੱਚ ਵਾਧਾ", "ਖੇਤੀ ਬੰਦ ਹੋਣਾ", "ਸਿੱਖਿਆ ਰੁਕਣਾ"] },
-        { id: 'q3', q: 'ਕਿਹੜੀ ਮੁੱਖ ਕਾਰਜਕਾਰੀ ਚੁਣੌਤੀ ਅਜੇ ਵੀ ਬਣੀ ਹੋਈ ਹੈ?', opts: ["High initial installation costs", "ਧੁੱਪ ਦੀ ਘਾਟ", "ਵਾਧੂ ਬਿਜਲੀ", "ਸਕੂਲਾਂ ਦੀ ਕਮੀ"] },
-        { id: 'q4', q: 'ਸ਼ਾਮ ਦੇ ਵਿੱਦਿਅਕ ਕੇਂਦਰ ਚਲਾਉਣ ਵਿੱਚ ਕਿਸਨੇ ਮਦਦ ਕੀਤੀ?', opts: ["Data analytics and real-time monitoring", "ਮੋਮਬੱਤੀ", "ਸਿਰਫ਼ ਜਨਰੇਟਰ", "ਦਿਨ ਦੀ ਰੌਸ਼ਨੀ"] },
-        { id: 'q5', q: 'ਸਮਾਜ ਉੱਤੇ ਕੀ ਸਕਾਰਾਤਮਕ ਪ੍ਰਭਾਵ ਪਿਆ ਹੈ?', opts: ["Encourage sustainable community practices", "ਸ਼ਹਿਰਾਂ ਵੱਲ ਹਿਜਰਤ", "ਪ੍ਰਦੂਸ਼ਣ ਵਾਧਾ", "ਸਾਖਰਤਾ ਵਿੱਚ ਕਮੀ"] }
-      ],
-      writingPrompts: [
-        "ਆਪਣੇ ਇਲਾਕੇ ਵਿੱਚ ਸਿੱਖਿਆ ਸੁਧਾਰ ਲਈ 3 ਵਾਕਾਂ ਵਿੱਚ ਸੁਝਾਅ ਲਿਖੋ।",
-        "ਡਿਜੀਟਲ ਸਾਖਰਤਾ ਤੁਹਾਡੇ ਰੋਜ਼ਾਨਾ ਜੀਵਨ ਵਿੱਚ ਕਿਵੇਂ ਮਦਦਗਾਰ ਹੈ, ਸਪੱਸ਼ਟ ਕਰੋ।",
-        "ਹਾਲ ਹੀ ਵਿੱਚ ਸਿੱਖੇ ਕਿਸੇ ਨਵੇਂ ਹੁਨਰ ਦੀ ਮਹੱਤਤਾ ਬਾਰੇ ਲਿਖੋ।",
-        "ਕਿਸੇ ਸਿਖਲਾਈ ਸੰਸਥਾ ਤੋਂ ਜਾਣਕਾਰੀ ਮੰਗਦਾ ਰਸਮੀ ਸੁਨੇਹਾ ਲਿਖੋ।",
-        "ਲਗਾਤਾਰ ਸਿੱਖਣ ਅਤੇ ਮਿਹਨਤ ਬਾਰੇ ਆਪਣੇ ਵਿਚਾਰ ਪ੍ਰਗਟ ਕਰੋ।"
-      ],
-      vocabQuestions: [
-        { id: 'v1', q: '"ਰਲ-ਮਿਲ ਕੇ ਕੰਮ ਕਰਨਾ" ਦਾ ਸਹੀ ਅਰਥ:', opts: ["सहकार्य (Collaborate)", "ਵੱਖ ਰਹਿਣਾ", "ਦੇਰੀ ਕਰਨਾ", "ਨਸ਼ਟ ਕਰਨਾ"] },
-        { id: 'v2', q: '"ਮੁਸ਼ਕਲਾਂ ਵਿੱਚੋਂ ਜਲਦੀ ਉੱਭਰਨ ਦੀ ਸਮਰੱਥਾ":', opts: ["Resilient", "ਨਾਜ਼ੁਕ", "ਨਾ ਬਦਲਣ ਵਾਲਾ", "ਕਮਜ਼ੋਰ"] },
-        { id: 'v3', q: '"ਅਸਪਸ਼ਟ ਜਾਂ ਜਿਸਦੇ ਕਈ ਅਰਥ ਨਿਕਲਣ":', opts: ["Ambiguous", "ਸਪਸ਼ਟ", "ਪੱਕਾ", "ਸੌਖਾ"] },
-        { id: 'v4', q: '"ਔਕੜਾਂ ਦੇ ਬਾਵਜੂਦ ਲਗਾਤਾਰ ਕੋਸ਼ਿਸ਼ ਕਰਨਾ":', opts: ["Perseverance", "ਝਿਜਕ", "ਲਾਪਰਵਾਹੀ", "ਸੁਸਤੀ"] },
-        { id: 'v5', q: '"ਸਾਰੇ ਪਹਿਲੂਆਂ ਨੂੰ ਸ਼ਾਮਲ ਕਰਦਾ ਵਿਆਪਕ":', opts: ["Comprehensive", "ਸੀਮਤ", "ਅਧੂਰਾ", "ਤੰਗ"] }
-      ],
-      listeningPrompts: [
-        { id: 'l1', prompt: "Technology and literacy together transform modern communities.", opts: ["Technology and literacy together transform modern communities.", "ਤਕਨਾਲੋਜੀ ਲੋਕਾਂ ਨੂੰ ਦੂਰ ਕਰਦੀ ਹੈ।", "ਸਾਖਰਤਾ ਦੀ ਲੋੜ ਨਹੀਂ ਹੈ।", "ਆਧੁਨਿਕ ਸਮਾਜ ਸਿੱਖਣਾ ਨਹੀਂ ਚਾਹੁੰਦਾ।"] },
-        { id: 'l2', prompt: "Consistent daily practice develops strong analytical thinking.", opts: ["Consistent daily practice develops strong analytical thinking.", "ਅਭਿਆਸ ਸਿਰਫ਼ ਪ੍ਰੀਖਿਆ ਲਈ ਹੈ।", "ਸੋਚ ਅਚਾਨਕ ਹੁੰਦੀ ਹੈ।", "ਵਿਸ਼ਲੇਸ਼ਣ ਸਿੱਖਿਆ ਨਹੀਂ ਜਾ ਸਕਦਾ।"] },
-        { id: 'l3', prompt: "Understanding complex ideas requires focused reading habits.", opts: ["Understanding complex ideas requires focused reading habits.", "ਸਿਰਫ਼ ਸੁਰਖੀਆਂ ਪੜ੍ਹਨਾ ਕਾਫ਼ੀ ਹੈ।", "ਹੌਲੀ ਪੜ੍ਹਨਾ ਗਲਤ ਹੈ।", "ਗੁੰਝਲਦਾਰ ਵਿਚਾਰ ਸਮਝ ਨਹੀਂ ਆਉਂਦੇ।"] },
-        { id: 'l4', prompt: "Effective communication bridges cultural perspectives seamlessly.", opts: ["Effective communication bridges cultural perspectives seamlessly.", "ਭਾਸ਼ਾ ਸਿਰਫ਼ ਵਿਵਾਦ ਪੈਦਾ ਕਰਦੀ ਹੈ।", "ਸੰਚਾਰ ਬੇਲੋੜਾ ਹੈ।", "ਸੱਭਿਆਚਾਰਕ ਸਮਝ ਵਿਅਰਥ ਹੈ।"] },
-        { id: 'l5', prompt: "Lifelong learning empowers individuals to adapt to change.", opts: ["Lifelong learning empowers individuals to adapt to change.", "ਪੜ੍ਹਾਈ ਬਚਪਨ ਵਿੱਚ ਹੀ ਖ਼ਤਮ ਹੋ ਜਾਂਦੀ ਹੈ।", "ਬਦਲਾਅ ਦਾ ਹਮੇਸ਼ਾ ਵਿਰੋਧ ਕਰਨਾ ਚਾਹੀਦਾ ਹੈ।", "ਨਵੇਂ ਹੁਨਰ ਸਿੱਖਣਾ ਬੇਕਾਰ ਹੈ।"] }
-      ],
-      speakingTarget: "ਲਗਾਤਾਰ ਅਭਿਆਸ ਅਤੇ ਸਹਿਯੋਗ ਸਮਾਜ ਵਿੱਚ ਵੱਡੀ ਤਰੱਕੀ ਲਿਆਉਂਦੇ ਹਨ।"
+      speakingTarget: "গভীর বিশ্লেষণাত্মক চিন্তাভাবনা এবং সাবলীল অভিব্যক্তি সমাজে বৈপ্লবিক পরিবর্তন নিয়ে আসে।"
     }
   },
   Advanced: {
-    English: {
-      readingPassage: '"The epistemological dialectic between automated pedagogical algorithms and organic human cognitive synthesis highlights nuanced socio-linguistic inequities. Sustainable educational democratization mandates cultivating metacognitive autonomy alongside algorithmic personalization."',
-      readingQuestions: [
-        { id: 'q1', q: 'What primary tension does the passage critique?', opts: ["Subtle socioeconomic disparities and educational inequities", "Simple hardware speed", "Electric current load", "Color printing cost"] },
-        { id: 'q2', q: 'What cognitive goal is deemed vital for learners?', opts: ["Fostering critical epistemological inquiry", "Rote memorization", "Passive consumption", "Speed reading without retention"] },
-        { id: 'q3', q: 'What challenge is highlighted in algorithmic personalization?', opts: ["Algorithmic bias and digital infrastructure deficits", "Lack of silicon", "Abundance of teachers", "Too many books"] },
-        { id: 'q4', q: 'What holistic pedagogical approach is advocated?', opts: ["Integrating multidisciplinary pedagogical paradigms", "Exclusive multiple choice testing", "Eliminating humanities", "Sole reliance on automation"] },
-        { id: 'q5', q: 'What constitutes the ultimate fruition of democratic education?', opts: ["Cultivating autonomous, lifelong self-directed scholarship", "Standardized exam rankings", "Corporate monetization", "Uniform mechanical obedience"] }
-      ],
-      writingPrompts: [
-        "Critique the societal implications of generative AI on multilingual adult literacy paradigms.",
-        "Formulate a persuasive policy memo addressing structural barriers to adult continuing education.",
-        "Analyze how nuanced dialectal differences impact institutional standardized assessments.",
-        "Synthesize the interplay between cognitive metacognition and autonomous self-directed inquiry.",
-        "Compose an analytical reflection on the ethics of digital literacy surveillance."
-      ],
-      vocabQuestions: [
-        { id: 'v1', q: 'Select the word that denotes "fluent, persuasive, and articulate discourse":', opts: ["Eloquent", "Incoherent", "Verbose", "Monosyllabic"] },
-        { id: 'v2', q: 'Which adjective describes something that is "transitory, fleeting, and lasting a brief moment"?', opts: ["Ephemeral", "Perennial", "Immutable", "Static"] },
-        { id: 'v3', q: 'What term characterizes "guided by practical empirical considerations rather than theoretical dogma"?', opts: ["Pragmatic", "Dogmatic", "Utopian", "Esoteric"] },
-        { id: 'v4', q: 'Select the descriptor for language that is "deliberately ambiguous, evasive, or open to dual interpretations":', opts: ["Equivocal", "Lucid", "Unambiguous", "Categorical"] },
-        { id: 'v5', q: 'Which term signifies something that is "omnipresent, existing, or being encountered everywhere simultaneously"?', opts: ["Ubiquitous", "Scarce", "Localized", "Anomalous"] }
-      ],
-      listeningPrompts: [
-        { id: 'l1', prompt: "Philosophical inquiry deepens our cognitive synthesis of complex literature.", opts: ["Philosophical inquiry deepens our cognitive synthesis of complex literature.", "Philosophy is irrelevant to modern comprehension.", "Complex literature requires no intellectual reflection.", "Cognitive synthesis is inherently unachievable."] },
-        { id: 'l2', prompt: "Critical discernment distinguishes nuanced rhetoric from empirical fact.", opts: ["Critical discernment distinguishes nuanced rhetoric from empirical fact.", "Rhetoric and scientific fact are identical.", "Nuance should be eliminated from public discourse.", "Critical discernment is unnecessary in academic study."] },
-        { id: 'l3', prompt: "Mastery of articulate linguistic expression unlocks transformative leadership.", opts: ["Mastery of articulate linguistic expression unlocks transformative leadership.", "Linguistic precision plays no role in leadership.", "Expression should remain vague and undefined.", "Transformative ideas require no articulate dissemination."] },
-        { id: 'l4', prompt: "Synthesizing multidisciplinary perspectives enriches intellectual discourse.", opts: ["Synthesizing multidisciplinary perspectives enriches intellectual discourse.", "Disciplinary silos should remain strictly isolated.", "Intellectual discourse is harmed by broad perspectives.", "Single perspectives are always definitive."] },
-        { id: 'l5', prompt: "Autonomous intellectual rigor is the foundation of scholarly innovation.", opts: ["Autonomous intellectual rigor is the foundation of scholarly innovation.", "Scholarly innovation relies solely on repetitive tradition.", "Intellectual rigor inhibits creative discovery.", "Autonomous inquiry should be discouraged in institutions."] }
-      ],
-      speakingTarget: "Rigorous analytical synthesis and eloquent articulation catalyze transformative socioeconomic empowerment."
-    },
-    Hindi: {
-      readingPassage: '"स्वचालित शैक्षणिक एल्गोरिदम और मानवीय संज्ञानात्मक संश्लेषण के बीच का विमर्श सूक्ष्म सामाजिक-भाषाई असमानताओं को रेखांकित करता है। समग्र शैक्षिक लोकतंत्रीकरण के लिए संज्ञानात्मक स्वायत्तता और वैयक्तिकृत अध्ययन विधियों का समन्वय अपरिहार्य है।"',
-      readingQuestions: [
-        { id: 'q1', q: 'गद्यांश मुख्य रूप से किस वैचारिक द्वंद्व की विवेचना करता है?', opts: ["Subtle socioeconomic disparities and educational inequities", "हार्डवेयर की गति", "बिजली का भार", "प्रिंटिंग की लागत"] },
-        { id: 'q2', q: 'शिक्षार्थियों में किस बौद्धिक क्षमता का विकास अनिवार्य माना गया है?', opts: ["Fostering critical epistemological inquiry", "रटकर याद करना", "निष्क्रिय श्रवण", "बिना समझे पढ़ना"] },
-        { id: 'q3', q: 'एल्गोरिदम आधारित शिक्षा में कौन सी प्रमुख चुनौती है?', opts: ["Algorithmic bias and digital infrastructure deficits", "सिलिकॉन की कमी", "शिक्षकों की अधिकता", "पुस्तकों की बहुलता"] },
-        { id: 'q4', q: 'किस समग्र शैक्षणिक दृष्टिकोण का समर्थन किया गया है?', opts: ["Integrating multidisciplinary pedagogical paradigms", "केवल बहुविकल्पीय परीक्षा", "मानविकी का बहिष्कार", "पूर्ण स्वचालन पर निर्भरता"] },
-        { id: 'q5', q: 'लोकतांत्रिक शिक्षा का सर्वोच्च प्रतिफल क्या माना गया है?', opts: ["Cultivating autonomous, lifelong self-directed scholarship", "परीक्षा में रैंकिंग", "व्यावसायिक लाभ", "यांत्रिक आज्ञାपालन"] }
-      ],
-      writingPrompts: [
-        "बहुभाषी वयस्क साक्षरता पर आधुनिक कृत्रिम बुद्धिमत्ता के सामाजिक प्रभावों का समालोचनात्मक विश्लेषण करें।",
-        "वयस्क शिक्षा में आने वाली संरचनात्मक बाधाओं के समाधान हेतु एक नीतिगत सुझाव पत्र तैयार करें।",
-        "मानक मूल्यांकनों पर स्थानीय बोलियों और भाषाई विविधताओं के प्रभाव की समीक्षा करें।",
-        "संज्ञानात्मक स्वायत्तता और स्वतंत्र शोध प्रवृत्ति के अंतर्संबंधों पर निबंध लिखें।",
-        "डिजिटल साक्षरता और डेटा नैतिकता के समकालीन आयामों पर अपने विचार प्रस्तुत करें।"
-      ],
-      vocabQuestions: [
-        { id: 'v1', q: '"प्रभावशाली, धाराप्रवाह एवं तर्कसंगत अभिव्यक्ति" हेतु उपयुक्त शब्द:', opts: ["वाक्पटु (Eloquent)", "अस्पष्ट", "शब्दबहुल", "मूक"] },
-        { id: 'v2', q: '"क्षणभंगुर, अत्यंत अल्प समय तक रहने वाला":', opts: ["अल्पकालिक (Ephemeral)", "शाश्वत", "अपरिवर्तनीय", "स्थिर"] },
-        { id: 'v3', q: '"सैद्धांतिक हठधर्मिता के स्थान पर व्यावहारिक दृष्टिकोण पर आधारित":', opts: ["व्यावहारिक (Pragmatic)", "कट्टर", "काल्पनिक", "गूढ़"] },
-        { id: 'v4', q: '"जिसके दोहरे या संदेहास्पद अर्थ निकलते हों":', opts: ["द्व्यर्थक (Equivocal)", "स्पष्ट", "निःसंदेह", "सरल"] },
-        { id: 'v5', q: '"जो प्रत्येक स्थान पर एक ही समय में उपस्थित या दृष्टिगोचर हो":', opts: ["सर्वव्यापी (Ubiquitous)", "दुर्लभ", "सीमित", "असामान्य"] }
-      ],
-      listeningPrompts: [
-        { id: 'l1', prompt: "Philosophical inquiry deepens our cognitive synthesis of complex literature.", opts: ["Philosophical inquiry deepens our cognitive synthesis of complex literature.", "दर्शन का समझ से कोई संबंध नहीं है।", "जटिल साहित्य में चिंतन अनावश्यक है।", "संज्ञानात्मक विकास असंभव है।"] },
-        { id: 'l2', prompt: "Critical discernment distinguishes nuanced rhetoric from empirical fact.", opts: ["Critical discernment distinguishes nuanced rhetoric from empirical fact.", "भाषणबाजी और तथ्य एक समान हैं।", "बारीकियों को नजरअंदाज करना चाहिए।", "आलोचनात्मक सोच निरर्थक है।"] },
-        { id: 'l3', prompt: "Mastery of articulate linguistic expression unlocks transformative leadership.", opts: ["Mastery of articulate linguistic expression unlocks transformative leadership.", "भाषा का नेतृत्व में कोई योगदान नहीं है।", "अभिव्यक्ति अस्पष्ट होनी चाहिए।", "परिवर्तनकारी विचार व्यक्त नहीं किए जा सकते।"] },
-        { id: 'l4', prompt: "Synthesizing multidisciplinary perspectives enriches intellectual discourse.", opts: ["Synthesizing multidisciplinary perspectives enriches intellectual discourse.", "विषयों को एक दूसरे से अलग रखना चाहिए।", "बौद्धिक संवाद संकुचित होना चाहिए।", "एकल दृष्टिकोण ही श्रेष्ठ है।"] },
-        { id: 'l5', prompt: "Autonomous intellectual rigor is the foundation of scholarly innovation.", opts: ["Autonomous intellectual rigor is the foundation of scholarly innovation.", "नवाचार केवल परंपरा के अनुकरण पर टिका है।", "कठोर बौद्धिक अभ्यास रचनात्मकता को रोकता है।", "स्वतंत्र शोध को हतोत्साहित करना चाहिए।"] }
-      ],
-      speakingTarget: "गहन विश्लेषणात्मक चिंतन और सुस्पष्ट अभिव्यक्ति समाज में क्रांतिकारी सशक्तिकरण लाती है।"
-    },
-    Tamil: {
-      readingPassage: '"செயற்கை நுண்ணறிவு கற்றல் வழிமுறைகளுக்கும் மனித அறிவாற்றல் தொகுப்பிற்கும் இடையிலான தத்துவார்த்த உரையாடல் சமூக-மொழி ஏற்றத்தாழ்வுகளை வெளிப்படுத்துகிறது. உண்மையான கல்வி ஜனநாயகத்திற்கு அறிவார்ந்த தன்னாட்சியும் தனிப்பயனாக்கப்பட்ட அணுகுமுறையும் இன்றியமையாதவை."',
-      readingQuestions: [
-        { id: 'q1', q: 'பத்தி முதன்மையாக விவாதிக்கும் கருப்பொருள் எது?', opts: ["Subtle socioeconomic disparities and educational inequities", "வன்பொருள் வேகம்", "மின்சார சுமை", "அச்சிடும் செலவு"] },
-        { id: 'q2', q: 'கற்போரிடம் வளர்த்தெடுக்கப்பட வேண்டிய முதன்மை திறன் எது?', opts: ["Fostering critical epistemological inquiry", "மனப்பாடம் செய்தல்", "செயலற்ற கேட்டல்", "புரியாமல் படித்தல்"] },
-        { id: 'q3', q: 'வழிமுறை அடிப்படையிலான கற்றலில் உள்ள முக்கிய சவால் எது?', opts: ["Algorithmic bias and digital infrastructure deficits", "சிலிக்கான் பற்றாக்குறை", "ஆசிரியர்கள் அதிகம் இருப்பது", "புத்தகங்களின் மிகுதி"] },
-        { id: 'q4', q: 'ஆதரிக்கப்படும் முழுமையான கற்பித்தல் அணுகுமுறை எது?', opts: ["Integrating multidisciplinary pedagogical paradigms", "தேர்வு மட்டும் நடத்துதல்", "மானுடவியலை தவிர்த்தல்", "முழு தானியக்கத்தை நம்புதல்"] },
-        { id: 'q5', q: 'ஜனநாயகக் கல்வியின் உச்சகட்ட பலன் என்ன?', opts: ["Cultivating autonomous, lifelong self-directed scholarship", "தரவரிசை பட்டியல்", "வணிக ஆதாயம்", "இயந்திரத்தனமான கீழ்ப்படிதல்"] }
-      ],
-      writingPrompts: [
-        "பன்மொழி வயதுவந்தோர் கல்வியில் செயற்கை நுண்ணறிவின் தாக்கங்கள் குறித்து ஒரு விமர்சனக் கட்டுரை எழுதுங்கள்.",
-        "கல்வி சமத்துவமின்மையை களைய ஒரு கொள்கை முன்மொழிவை வரைவு செய்யுங்கள்.",
-        "மதிப்பீட்டு முறையில் வட்டார மொழி வேறுபாடுகளின் தாக்கத்தை ஆராயுங்கள்.",
-        "அறிவாற்றல் தன்னாட்சி மற்றும் சுயாதீನ கற்றலின் தொடர்பை விளக்குங்கள்.",
-        "டிஜிட்டல் நெறிமுறைகள் மற்றும் தரவு பாதுகாப்பு குறித்து உங்கள் சிந்தனையை எழுதுங்கள்."
-      ],
-      vocabQuestions: [
-        { id: 'v1', q: '"ஆற்றொழுக்கான மற்றும் செல்வாக்குமிக்க பேச்சுத்திறன்":', opts: ["Eloquent", "குளறுபடியான", "சொற்கள் மிகுந்த", "மௌனமான"] },
-        { id: 'v2', q: '"நிலையற்ற, மிகக்குறுகிய காலம் மட்டுமே நீடிக்கக்கூடியது":', opts: ["Ephemeral", "நிலையான", "மாற்றமுடியாத", "அசையாத"] },
-        { id: 'v3', q: '"கோட்பாடுகளை விட நடைமுறை அனுபவத்திற்கு முன்னுரிமை அளிப்பது":', opts: ["Pragmatic", "மூடநம்பிக்கை", "கற்பனையான", "புரியாத"] },
-        { id: 'v4', q: '"இரட்டை அல்லது தெளிவற்ற அர்த்தம் தரக்கூடியது":', opts: ["Equivocal", "தெளிவான", "சந்தேகமற்ற", "எளிமையான"] },
-        { id: 'v5', q: '"எங்கும் ஒரே நேரத்தில் பரவி நிறைந்திருக்கக்கூடியது":', opts: ["Ubiquitous", "அரிதான", "வரம்பிற்குட்பட்ட", "விசித்திரமான"] }
-      ],
-      listeningPrompts: [
-        { id: 'l1', prompt: "Philosophical inquiry deepens our cognitive synthesis of complex literature.", opts: ["Philosophical inquiry deepens our cognitive synthesis of complex literature.", "தத்துவம் புரிதலுக்கு உதவாது.", "இலக்கியத்தில் சிந்தனை தேவையில்லை.", "அறிவாற்றல் வளர்ச்சி சாத்தியமில்லை."] },
-        { id: 'l2', prompt: "Critical discernment distinguishes nuanced rhetoric from empirical fact.", opts: ["Critical discernment distinguishes nuanced rhetoric from empirical fact.", "பேச்சும் உண்மையும் ஒன்றே.", "நுணுக்கங்களை புறக்கணிக்க வேண்டும்.", "விமர்சன சிந்தனை வீண்."] },
-        { id: 'l3', prompt: "Mastery of articulate linguistic expression unlocks transformative leadership.", opts: ["Mastery of articulate linguistic expression unlocks transformative leadership.", "மொழித்திறன் தலைமைக்கு தேவையில்லை.", "வெளிப்பாடு தெளிவற்றதாக இருக்க வேண்டும்.", "மாற்றுக் கருத்துகள் தேவையற்றவை."] },
-        { id: 'l4', prompt: "Synthesizing multidisciplinary perspectives enriches intellectual discourse.", opts: ["Synthesizing multidisciplinary perspectives enriches intellectual discourse.", "துறைகளை தனித்தனியாக வைத்திருக்க வேண்டும்.", "சிந்தனை உரையாடல் குறுகியதாக இருக்க வேண்டும்.", "ஒரே பார்வை போதுமானது."] },
-        { id: 'l5', prompt: "Autonomous intellectual rigor is the foundation of scholarly innovation.", opts: ["Autonomous intellectual rigor is the foundation of scholarly innovation.", "கண்டுபிடிப்பு வழக்கங்களை பின்பற்றுவதே.", "அறிவுக்கூர்மை படைப்பாற்றலை தடுக்கும்.", "சுயாதீன ஆய்வு தேவையில்லை."] }
-      ],
-      speakingTarget: "ஆழமான பகுப்பாய்வு சிந்தனையும் சீரிய மொழிநடையும் சமூகத்தில் புரட்சிகர மாற்றத்தை உருவாக்கும்."
-    },
-    Telugu: {
-      readingPassage: '"స్వయంచాలిత బోధనా అల్గారిథమ్‌లు మరియు మానవ జ్ఞాన సంశ్లేషణల మధ్య తాత్విక చర్చ సామాజిక-భాషా అసమానతలను ప్రస్ఫుటం చేస్తుంది. సమగ్ర విద్యా ప్రజాస్వామ్యానికి స్వయంప్రతిపత్తి మరియు వ్యక్తిగతీకరించిన అభ్యాసం అత్యంత ఆవశ్యకం."',
-      readingQuestions: [
-        { id: 'q1', q: 'ఈ గద్యం ప్రధానంగా ఏ వైరుధ్యాన్ని విశ్లేషిస్తుంది?', opts: ["Subtle socioeconomic disparities and educational inequities", "హార్డ్‌వేర్ వేగం", "విద్యుత్ లోడ్", "ముద్రణ ఖర్చు"] },
-        { id: 'q2', q: 'అభ్యాసకులలో పెంపొందించాల్సిన ముఖ్యమైన మేధో నైపుణ్యం ఏది?', opts: ["Fostering critical epistemological inquiry", "బట్టీ పట్టడం", "నిష్క్రియ వినికిడి", "అర్థం చేసుకోకుండా చదవడం"] },
-        { id: 'q3', q: 'అల్గారిథమ్ విద్యలో ఉన్న ప్రధాన సవాలు ఏమిటి?', opts: ["Algorithmic bias and digital infrastructure deficits", "సిలికాన్ కొరత", "ఉపాధ్యాయులు అధికంగా ఉండటం", "పుస్తకాలు ఎక్కువవడం"] },
-        { id: 'q4', q: 'ఏ విధమైన సమగ్ర విద్యా విధానాన్ని సమర్థించారు?', opts: ["Integrating multidisciplinary pedagogical paradigms", "కేవలం బహుళైచ్ఛిక పరీక్షలు", "మానవీయ శాస్త్రాలను విస్మరించడం", "పూర్తి ఆటోమేషన్‌పై ఆధారపడటం"] },
-        { id: 'q5', q: 'ప్రజాస్వామ్య విద్య యొక్క అంతిమ లక్ష్యం ఏమిటి?', opts: ["Cultivating autonomous, lifelong self-directed scholarship", "పరీక్షల్లో ర్యాంకులు", "వ్యాపార లాభాలు", "యాంత్రిక విధేయత"] }
-      ],
-      writingPrompts: [
-        "బహుభాషా వయోజన విద్యపై ఆధునిక కృత్రిమ మేధ ప్రభావంపై విమర్శనాత్మక విశ్లేషణ రాయండి.",
-        "విద్యా అసమానతలను తొలగించడానికి ఒక విధాన పత్రాన్ని ప్రతిపాదించండి.",
-        "ప్రామాణిక మూల్యాంకనాలపై ప్రాంతీయ మాండలికాల ప్రభావాన్ని సమీక్షించండి.",
-        "స్వయంప్రతిపత్తి గల మేధో వికాసం మరియు పరిశోధనాత్మక అధ్యయనంపై వ్యాసం రాయండి.",
-        "డిజిటల్ నైతికత మరియు డేటా భద్రతపై మీ దృక్పథాన్ని వివరించండి."
-      ],
-      vocabQuestions: [
-        { id: 'v1', q: '"ప్రభావవంతమైన, అనర్గళమైన మరియు స్పష్టమైన వాక్చాతుర్యం":', opts: ["Eloquent", "అస్పష్టమైన", "వాచాలత", "నిశ్శబ్దమైన"] },
-        { id: 'v2', q: '"క్షణికమైన, అతి తక్కువ కాలం మాత్రమే ఉండేది":', opts: ["Ephemeral", "శాశ్వతమైన", "మార్పులేని", "స్థిరమైన"] },
-        { id: 'v3', q: '"సిద్ధాంతాల కంటే వాస్తవిక ఆచరణకు ప్రాధాన్యత ఇచ్చేది":', opts: ["Pragmatic", "మూర్ఖపు", "ఊహాజనిత", "నిగూఢమైన"] },
-        { id: 'v4', q: '"ద్వంద్వార్థాన్ని లేదా సందిగ్ధతను కలిగించే భాష":', opts: ["Equivocal", "స్పష్టమైన", "సందేహం లేని", "సరళమైన"] },
-        { id: 'v5', q: '"సర్వత్రా ఒకే సమయంలో విస్తరించి ఉండేది":', opts: ["Ubiquitous", "అరుదైన", "పరిమితమైన", "అసాధారణమైన"] }
-      ],
-      listeningPrompts: [
-        { id: 'l1', prompt: "Philosophical inquiry deepens our cognitive synthesis of complex literature.", opts: ["Philosophical inquiry deepens our cognitive synthesis of complex literature.", "తత్వశాస్త్రం అవగాహనకు పనికిరాదు.", "సాహిత్యంలో ఆలోచన అనవసరం.", "మేధో వికాసం అసాధ్యం."] },
-        { id: 'l2', prompt: "Critical discernment distinguishes nuanced rhetoric from empirical fact.", opts: ["Critical discernment distinguishes nuanced rhetoric from empirical fact.", "ఉపన్యాసాలు మరియు వాస్తవాలు ఒకటే.", "సూక్ష్మ అంశాలను విస్మరించాలి.", "విమర్శనాత్మక ఆలోచన వ్యర్థం."] },
-        { id: 'l3', prompt: "Mastery of articulate linguistic expression unlocks transformative leadership.", opts: ["Mastery of articulate linguistic expression unlocks transformative leadership.", "నాయకత్వానికి భాషా నైపుణ్యం అవసరం లేదు.", "భావవ్యక్తీకరణ అస్పష్టంగా ఉండాలి.", "నాయకత్వ ఆలోచనలు అనవసరం."] },
-        { id: 'l4', prompt: "Synthesizing multidisciplinary perspectives enriches intellectual discourse.", opts: ["Synthesizing multidisciplinary perspectives enriches intellectual discourse.", "విభాగాలు వేర్వేరుగా ఉండాలి.", "మేధో చర్చలు సంకుచితంగా ఉండాలి.", "ఒకే దృక్పథం సరైనది."] },
-        { id: 'l5', prompt: "Autonomous intellectual rigor is the foundation of scholarly innovation.", opts: ["Autonomous intellectual rigor is the foundation of scholarly innovation.", "ఆవిష్కరణలు సంప్రదాయాల అనుకరణే.", "మేధో కసరత్తు సృజనాత్మకతను ఆపుతుంది.", "స్వతంత్ర పరిశోధన అనవసరం."] }
-      ],
-      speakingTarget: "లోతైన విశ్లేషణాత్మక ఆలోచన మరియు స్పష్టమైన వ్యక్తీకరణ సమాజంలో విప్లవాత్మక పురోగతికి దారితీస్తాయి."
-    },
     Kannada: {
       readingPassage: '"ಸ್ವಯಂಚಾಲಿತ ಬೋಧನಾ ಕ್ರಮಾವಳಿಗಳು ಮತ್ತು ಮಾನವ ಜ್ಞಾನ ಸಂಶ್ಲೇಷಣೆಯ ನಡುವಿನ ತಾತ್ವಿಕ ಸಂವಾದವು ಸೂಕ್ಷ್ಮ ಸಾಮಾಜಿಕ-ಭಾಷಾ ಅಸಮಾನತೆಗಳನ್ನು ಬಿಂಬಿಸುತ್ತದೆ. ಸಮಗ್ರ ಶೈಕ್ಷಣಿಕ ಪ್ರಜಾಪ್ರಭುತ್ವೀಕರಣಕ್ಕೆ ಜ್ಞಾನಾತ್ಮಕ ಸ್ವಾಯತ್ತತೆ ಮತ್ತು ವೈಯಕ್ತಿಕಗೊಳಿಸಿದ ಅಧ್ಯಯನ ಅತ್ಯಗತ್ಯ."',
       readingQuestions: [

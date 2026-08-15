@@ -6,7 +6,7 @@ import { User, Flame, Sparkles, Globe, BookOpen, Trophy, ShieldCheck, Camera, Lo
 
 export default function ProfilePage() {
   const { user, uploadPhoto, updateLanguage } = useAuth();
-  const { t } = useLanguage();
+  const { t, changeLanguage } = useLanguage();
   const [editing, setEditing] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -22,6 +22,7 @@ export default function ProfilePage() {
     try {
       if (selectedLearningLang !== user?.learning_language) {
         await updateLanguage(selectedLearningLang);
+        changeLanguage(selectedLearningLang);
       }
       setEditing(false);
     } catch (err) {
@@ -31,10 +32,16 @@ export default function ProfilePage() {
     }
   };
 
+  const currentLevelLabel = user?.current_level === 'Intermediate'
+    ? t('levelIntermediate')
+    : user?.current_level === 'Advanced'
+    ? t('levelAdvanced')
+    : t('levelBeginner');
+
   const stats = [
     { label: t('totalXP'), value: `${user?.xp || 0} XP`, icon: Sparkles, color: 'emerald' },
     { label: t('streak'), value: `${user?.streak_days || 1} ${t('days')}`, icon: Flame, color: 'amber' },
-    { label: t('level'), value: user?.current_level || 'Beginner', icon: BookOpen, color: 'teal' },
+    { label: t('level'), value: currentLevelLabel, icon: BookOpen, color: 'teal' },
     { label: t('learningLanguage'), value: user?.learning_language || 'English', icon: Globe, color: 'indigo' },
   ];
 
@@ -96,16 +103,16 @@ export default function ProfilePage() {
           {/* User Info */}
           <div className="text-center sm:text-left space-y-2 flex-1">
             <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white">
-              {user?.full_name || user?.fullName || 'Learner'}
+              {user?.full_name || user?.fullName || t('learnerProfile')}
             </h2>
             <p className="text-sm text-slate-500 dark:text-slate-400">{user?.email}</p>
             <div className="flex items-center gap-2 flex-wrap justify-center sm:justify-start">
               <span className="px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 text-xs font-bold">
-                {user?.role || 'Learner'}
+                {user?.role === 'Admin' ? t('adminRole') : t('learnerProfile')}
               </span>
               <span className="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold flex items-center gap-1">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-                {user?.is_onboarded ? 'Onboarded' : 'Not Onboarded'}
+                {user?.is_onboarded ? t('onboardedStatus') : t('notOnboardedStatus')}
               </span>
             </div>
           </div>
@@ -169,7 +176,7 @@ export default function ProfilePage() {
 
             <div className="space-y-1">
               <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{t('proficiency')}</p>
-              <p className="text-sm font-semibold text-slate-900 dark:text-white">{user?.current_level || 'Beginner'}</p>
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">{currentLevelLabel}</p>
             </div>
 
             <div className="space-y-1">
@@ -184,7 +191,7 @@ export default function ProfilePage() {
               disabled={saving}
               className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-all shadow-sm flex items-center justify-center gap-2"
             >
-              {saving ? 'Saving...' : t('save')}
+              {saving ? t('saving') : t('save')}
             </button>
           )}
         </div>
@@ -196,16 +203,16 @@ export default function ProfilePage() {
             {t('achievements')}
           </h3>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            Complete lessons, quizzes, and voice practice sessions to earn badges!
+            {t('achievementsPreviewDesc')}
           </p>
           <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
             {[
-              { icon: '🌱', name: 'First Steps' },
-              { icon: '🎯', name: 'Quiz Master' },
-              { icon: '🎙️', name: 'Clear Voice' },
-              { icon: '🔥', name: 'On Fire' },
-              { icon: '⭐', name: 'Star Reader' },
-              { icon: '🏆', name: 'Champion' },
+              { icon: '🌱', name: t('badgeFirstSteps') },
+              { icon: '🎯', name: t('badgeQuizMaster') },
+              { icon: '🎙️', name: t('badgeClearVoice') },
+              { icon: '🔥', name: t('badgeOnFire') },
+              { icon: '⭐', name: t('badgeStarReader') },
+              { icon: '🏆', name: t('badgeChampion') },
             ].map((b) => (
               <div key={b.name} className="flex flex-col items-center text-center p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 hover:scale-105 transition-all cursor-default">
                 <span className="text-2xl">{b.icon}</span>

@@ -20,6 +20,13 @@ def evaluate_voice_recording(
             detail="Target sentence or word to read is required for voice practice."
         )
 
+    # Validate audio payload size (max 8MB)
+    if data.audio_base64 and len(data.audio_base64) > 8 * 1024 * 1024:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail="Audio payload exceeds maximum allowed size (8MB)."
+        )
+
     # Process voice via SpeechService (Sarvam AI / Accurate Matching)
     eval_res = speech_service.process_voice_recording(
         target_text=data.target_text,

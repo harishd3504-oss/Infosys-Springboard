@@ -1,18 +1,29 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { tutorService } from '../services/api';
+import { useLanguage } from '../context/LanguageContext';
 import { Bot, Send, X, Sparkles, User, RefreshCw, MessageSquare } from 'lucide-react';
 
 export default function TutorWidget({ lessonId = null }) {
+  const { t, language } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState([
-    {
-      sender: 'bot',
-      text: 'Namaste! I am your Sahaayak AI Tutor. Ask me anything about grammar, pronunciation, or word meanings!',
-      suggestions: ['Explain basic sentence rules', 'How to practice pronunciation?', 'Give me a word example']
-    }
-  ]);
+  const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+
+  // Initialize messages with translated greeting when language loads or changes
+  useEffect(() => {
+    setMessages([
+      {
+        sender: 'bot',
+        text: t('tutorGreeting'),
+        suggestions: [
+          t('sugSentenceRules'),
+          t('sugPronunciation'),
+          t('sugWordExample')
+        ]
+      }
+    ]);
+  }, [language]);
 
   const handleSend = async (textToSend = null) => {
     const queryText = textToSend || input;
@@ -39,8 +50,8 @@ export default function TutorWidget({ lessonId = null }) {
         ...newMsgs,
         {
           sender: 'bot',
-          text: "I am having trouble connecting right now, but remember: practice makes reading perfect every day!",
-          suggestions: ["Try asking again"]
+          text: t('tutorConnectionError'),
+          suggestions: [t('tryAskingAgain')]
         }
       ]);
     } finally {
@@ -57,7 +68,7 @@ export default function TutorWidget({ lessonId = null }) {
           className="fixed bottom-6 right-6 z-50 p-4 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white shadow-xl hover:scale-105 active:scale-95 transition-all flex items-center gap-2 group"
         >
           <Bot className="w-6 h-6" />
-          <span className="font-semibold hidden sm:inline">Ask AI Tutor</span>
+          <span className="font-semibold hidden sm:inline">{t('askTutorBtn')}</span>
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-300 animate-pulse" />
         </button>
       )}
@@ -73,8 +84,8 @@ export default function TutorWidget({ lessonId = null }) {
                 <Sparkles className="w-4 h-4 text-white" />
               </div>
               <div>
-                <h3 className="font-bold text-sm leading-none">Sahaayak AI Tutor</h3>
-                <p className="text-[11px] text-emerald-100 mt-0.5">Always here to help you read & speak</p>
+                <h3 className="font-bold text-sm leading-none">{t('tutorTitle')}</h3>
+                <p className="text-[11px] text-emerald-100 mt-0.5">{t('tutorSubtitle')}</p>
               </div>
             </div>
             <button
@@ -132,7 +143,7 @@ export default function TutorWidget({ lessonId = null }) {
             {loading && (
               <div className="flex items-center gap-2 text-xs text-gray-500">
                 <RefreshCw className="w-3.5 h-3.5 animate-spin text-emerald-600" />
-                <span>Sahaayak AI is thinking...</span>
+                <span>{t('tutorThinking')}</span>
               </div>
             )}
           </div>
@@ -144,7 +155,7 @@ export default function TutorWidget({ lessonId = null }) {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-              placeholder="Ask a question..."
+              placeholder={t('askQuestionPlaceholder')}
               className="flex-1 px-3 py-2 text-sm rounded-xl bg-gray-100 dark:bg-zinc-800 border-none focus:ring-2 focus:ring-emerald-500 text-gray-900 dark:text-white"
             />
             <button

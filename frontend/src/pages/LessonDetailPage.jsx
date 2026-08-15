@@ -15,7 +15,7 @@ export default function LessonDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   const [lesson, setLesson] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -52,7 +52,7 @@ export default function LessonDetailPage() {
   }
 
   const playSound = (text) => {
-    speakText(text, user?.learning_language || 'English');
+    speakText(text, user?.learning_language || language || 'English');
   };
 
   const currentQuestion = lesson.quizzes?.[currentQuestionIdx];
@@ -123,7 +123,7 @@ export default function LessonDetailPage() {
         <div className="p-6 rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">
-              {lesson.category} • Level {lesson.level}
+              {lesson.category} • {t('level')} {lesson.level}
             </span>
             <h1 className="text-2xl font-bold text-slate-900 dark:text-white mt-1.5">{lesson.title}</h1>
           </div>
@@ -135,15 +135,15 @@ export default function LessonDetailPage() {
 
         {/* Step Flow Progress Bar */}
         <div className="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-          <span className={currentStep >= 1 ? 'text-emerald-600 dark:text-emerald-400 font-bold' : ''}>1. Reading</span>
+          <span className={currentStep >= 1 ? 'text-emerald-600 dark:text-emerald-400 font-bold' : ''}>1. {t('readingMaterialStep')}</span>
           <span>→</span>
-          <span className={currentStep >= 2 ? 'text-emerald-600 dark:text-emerald-400 font-bold' : ''}>2. Examples</span>
+          <span className={currentStep >= 2 ? 'text-emerald-600 dark:text-emerald-400 font-bold' : ''}>2. {t('examplesStep')}</span>
           <span>→</span>
-          <span className={currentStep >= 3 ? 'text-emerald-600 dark:text-emerald-400 font-bold' : ''}>3. Vocab Cards</span>
+          <span className={currentStep >= 3 ? 'text-emerald-600 dark:text-emerald-400 font-bold' : ''}>3. {t('vocabStep')}</span>
           <span>→</span>
-          <span className={currentStep >= 4 ? 'text-emerald-600 dark:text-emerald-400 font-bold' : ''}>4. Interactive Quiz</span>
+          <span className={currentStep >= 4 ? 'text-emerald-600 dark:text-emerald-400 font-bold' : ''}>4. {t('quizStep')}</span>
           <span>→</span>
-          <span className={currentStep >= 5 ? 'text-emerald-600 dark:text-emerald-400 font-bold' : ''}>5. Voice Practice</span>
+          <span className={currentStep >= 5 ? 'text-emerald-600 dark:text-emerald-400 font-bold' : ''}>5. {t('voiceStep')}</span>
         </div>
 
         {/* STEP 1: READING MATERIAL */}
@@ -151,7 +151,7 @@ export default function LessonDetailPage() {
           <div className="p-8 rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200 dark:border-slate-800 shadow-sm space-y-6 animate-in fade-in">
             <h3 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <BookOpen className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-              Reading Material
+              {t('readingMaterialStep')}
             </h3>
 
             <div className="p-6 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-base leading-relaxed font-medium text-slate-800 dark:text-slate-200">
@@ -162,7 +162,7 @@ export default function LessonDetailPage() {
               onClick={() => setCurrentStep(2)}
               className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold flex items-center justify-center gap-2 shadow-sm transition-all"
             >
-              Continue to Practical Examples <ArrowRight className="w-4 h-4" />
+              {t('continueToExamples')} <ArrowRight className="w-4 h-4" />
             </button>
           </div>
         )}
@@ -172,7 +172,7 @@ export default function LessonDetailPage() {
           <div className="p-8 rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200 dark:border-slate-800 shadow-sm space-y-6 animate-in fade-in">
             <h3 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Layers className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-              Practical Examples
+              {t('examplesStep')}
             </h3>
 
             <div className="space-y-4">
@@ -185,7 +185,7 @@ export default function LessonDetailPage() {
                   <button
                     onClick={() => playSound(ex.text)}
                     className="p-2.5 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 hover:scale-105 active:scale-95 transition-all"
-                    title="Play Audio"
+                    title={t('listenTarget')}
                   >
                     <Volume2 className="w-4 h-4" />
                   </button>
@@ -197,7 +197,7 @@ export default function LessonDetailPage() {
               onClick={() => setCurrentStep(3)}
               className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold flex items-center justify-center gap-2 shadow-sm transition-all"
             >
-              Continue to Vocabulary Cards <ArrowRight className="w-4 h-4" />
+              {t('continueToVocab')} <ArrowRight className="w-4 h-4" />
             </button>
           </div>
         )}
@@ -207,7 +207,7 @@ export default function LessonDetailPage() {
           <div className="p-8 rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200 dark:border-slate-800 shadow-sm space-y-6 animate-in fade-in">
             <h3 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Type className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-              Vocabulary Cards
+              {t('vocabStep')}
             </h3>
 
             <div className="grid sm:grid-cols-2 gap-4">
@@ -217,7 +217,7 @@ export default function LessonDetailPage() {
                     <h4 className="text-xl font-extrabold text-slate-900 dark:text-white">{card.word}</h4>
                     <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 font-semibold">{card.translation}</span>
                   </div>
-                  <p className="text-xs text-slate-600 dark:text-slate-400"><strong>Meaning:</strong> {card.meaning}</p>
+                  <p className="text-xs text-slate-600 dark:text-slate-400"><strong>{t('vocabMeaning')}:</strong> {card.meaning}</p>
                   <p className="text-xs text-slate-500 italic">"{card.example}"</p>
                 </div>
               ))}
@@ -227,7 +227,7 @@ export default function LessonDetailPage() {
               onClick={() => setCurrentStep(4)}
               className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold flex items-center justify-center gap-2 shadow-sm transition-all"
             >
-              Continue to Interactive Quiz <ArrowRight className="w-4 h-4" />
+              {t('continueToQuiz')} <ArrowRight className="w-4 h-4" />
             </button>
           </div>
         )}
@@ -238,11 +238,11 @@ export default function LessonDetailPage() {
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
               <h3 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-                Interactive Quiz Check
+                {t('quizStep')}
               </h3>
               {lesson.quizzes && (
                 <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60">
-                  Question {Math.min(currentQuestionIdx + 1, lesson.quizzes.length)} of {lesson.quizzes.length}
+                  {t('question')} {Math.min(currentQuestionIdx + 1, lesson.quizzes.length)} {t('of')} {lesson.quizzes.length}
                 </span>
               )}
             </div>
@@ -262,7 +262,7 @@ export default function LessonDetailPage() {
                       onClick={() => playSound(currentQuestion.question.includes('Apple') ? 'A' : currentQuestion.question.includes('Book') ? 'B' : currentQuestion.correct_answer)}
                       className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center gap-2 shadow-sm transition-all hover:scale-105 active:scale-95"
                     >
-                      <Volume2 className="w-4 h-4" /> Listen to Sound 🔊
+                      <Volume2 className="w-4 h-4" /> {t('listenSound')}
                     </button>
                   )}
                 </div>
@@ -310,8 +310,8 @@ export default function LessonDetailPage() {
                   }`}>
                     <p className="font-bold">
                       {userAnswers[currentQuestion.id]?.trim().toLowerCase() === currentQuestion.correct_answer.trim().toLowerCase()
-                        ? '✓ Correct Answer!'
-                        : `✗ Incorrect. Correct answer: ${currentQuestion.correct_answer}`}
+                        ? `✓ ${t('correctAnswerAlert')}`
+                        : `✗ ${t('incorrectAnswerAlert')} ${currentQuestion.correct_answer}`}
                     </p>
                     {currentQuestion.explanation && (
                       <p className="text-xs opacity-90 font-normal">{currentQuestion.explanation}</p>
@@ -326,14 +326,14 @@ export default function LessonDetailPage() {
                     disabled={!userAnswers[currentQuestion.id]}
                     className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold disabled:opacity-50 shadow-sm transition-all"
                   >
-                    Check Answer
+                    {t('checkAnswerBtn')}
                   </button>
                 ) : (
                   <button
                     onClick={handleNextQuestion}
                     className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold flex items-center justify-center gap-2 shadow-sm transition-all"
                   >
-                    {currentQuestionIdx < lesson.quizzes.length - 1 ? 'Next Question' : 'Finish Quiz & View Results'} <ArrowRight className="w-4 h-4" />
+                    {currentQuestionIdx < lesson.quizzes.length - 1 ? t('nextQuestion') : t('finishQuizResults')} <ArrowRight className="w-4 h-4" />
                   </button>
                 )}
 
@@ -343,28 +343,28 @@ export default function LessonDetailPage() {
                 onClick={() => setCurrentStep(5)}
                 className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold"
               >
-                Proceed to Voice Practice <ArrowRight className="w-4 h-4" />
+                {t('proceedVoicePractice')} <ArrowRight className="w-4 h-4" />
               </button>
             )}
 
             {/* Quiz Attempt Summary Card */}
             {quizAttemptResult && (
               <div className="p-6 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/40 space-y-4 text-center animate-in zoom-in-95">
-                <h4 className="text-xl font-bold text-slate-900 dark:text-white">Quiz Attempt Completed!</h4>
+                <h4 className="text-xl font-bold text-slate-900 dark:text-white">{t('quizCompletedSummary')}</h4>
                 <div className="flex items-center justify-center gap-6 text-sm font-semibold text-slate-700 dark:text-slate-300">
                   <div>
                     <span className="block text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">{quizAttemptResult.correct_count} / {quizAttemptResult.results?.length || lesson.quizzes?.length}</span>
-                    <span className="text-xs text-slate-500">Correct Answers</span>
+                    <span className="text-xs text-slate-500">{t('correctAnswersCount')}</span>
                   </div>
                   <div className="h-8 w-px bg-slate-300 dark:bg-slate-700" />
                   <div>
                     <span className="block text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">{quizAttemptResult.percentage}%</span>
-                    <span className="text-xs text-slate-500">Score Percentage</span>
+                    <span className="text-xs text-slate-500">{t('scorePercentage')}</span>
                   </div>
                   <div className="h-8 w-px bg-slate-300 dark:bg-slate-700" />
                   <div>
                     <span className="block text-2xl font-extrabold text-amber-500">+{quizAttemptResult.xp_earned} XP</span>
-                    <span className="text-xs text-slate-500">XP Earned</span>
+                    <span className="text-xs text-slate-500">{t('xpEarnedLabel')}</span>
                   </div>
                 </div>
 
@@ -372,7 +372,7 @@ export default function LessonDetailPage() {
                   onClick={() => setCurrentStep(5)}
                   className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold flex items-center justify-center gap-2 shadow-sm transition-all"
                 >
-                  Continue to Voice Practice <ArrowRight className="w-4 h-4" />
+                  {t('proceedVoicePractice')} <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
             )}
@@ -391,7 +391,7 @@ export default function LessonDetailPage() {
             {voiceResult && (
               <div className="p-6 rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200 dark:border-slate-800 shadow-sm space-y-4 text-center">
                 <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-bold text-sm">
-                  Pronunciation Score: {voiceResult.pronunciation_score}%
+                  {t('pronunciationScore')}: {voiceResult.pronunciation_score}%
                 </div>
                 <p className="text-sm text-slate-700 dark:text-slate-300">{voiceResult.feedback}</p>
               </div>
@@ -401,7 +401,7 @@ export default function LessonDetailPage() {
               onClick={handleFinishLesson}
               className="w-full py-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base shadow-lg shadow-emerald-600/20 transition-all flex items-center justify-center gap-2"
             >
-              Complete Lesson & Claim XP Reward <Award className="w-5 h-5" />
+              {t('claimRewardBtn')} <Award className="w-5 h-5" />
             </button>
           </div>
         )}
@@ -414,8 +414,8 @@ export default function LessonDetailPage() {
             </div>
 
             <div className="space-y-2">
-              <h2 className="text-3xl font-extrabold text-slate-900 dark:text-white">Lesson Completed!</h2>
-              <p className="text-emerald-600 dark:text-emerald-400 font-bold text-xl">+{lesson.xp_reward} XP Claimed!</p>
+              <h2 className="text-3xl font-extrabold text-slate-900 dark:text-white">{t('lessonCompletedTitle')}</h2>
+              <p className="text-emerald-600 dark:text-emerald-400 font-bold text-xl">+{lesson.xp_reward} {t('claimedXpText')}</p>
             </div>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4">
@@ -423,13 +423,13 @@ export default function LessonDetailPage() {
                 to="/lessons"
                 className="w-full sm:w-auto px-6 py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-center"
               >
-                Back to Lessons Catalog
+                {t('backToLessons')}
               </Link>
               <Link
                 to="/dashboard"
                 className="w-full sm:w-auto px-8 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-600/20 text-center"
               >
-                Return to Dashboard
+                {t('returnToDashboard')}
               </Link>
             </div>
           </div>

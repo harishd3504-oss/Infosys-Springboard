@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { Mic, Square, RefreshCw, CheckCircle2 } from 'lucide-react';
 
 const LANGUAGE_VOICE_MAP = {
@@ -17,6 +18,7 @@ const LANGUAGE_VOICE_MAP = {
 
 export default function AudioRecorder({ targetText, onComplete, lessonId = null }) {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [isRecording, setIsRecording] = useState(false);
   const [recordingTime, setRecordingTime] = useState(0);
   const [audioUrl, setAudioUrl] = useState(null);
@@ -129,7 +131,6 @@ export default function AudioRecorder({ targetText, onComplete, lessonId = null 
     if (!onComplete) return;
     setEvaluating(true);
     try {
-      // If liveTranscript is blank, fallback to targetText so backend evaluates recorded audio
       const transcriptToSend = liveTranscript.trim() || targetText;
       await onComplete(targetText, audioBase64, transcriptToSend);
     } catch (err) {
@@ -145,7 +146,7 @@ export default function AudioRecorder({ targetText, onComplete, lessonId = null 
       {/* Target Phrase Box */}
       <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-900/40 text-center space-y-1">
         <p className="text-xs uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-semibold">
-          Read Out Loud (Max 30s)
+          {t('readOutLoudMax')}
         </p>
         <p className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
           "{targetText}"
@@ -155,7 +156,7 @@ export default function AudioRecorder({ targetText, onComplete, lessonId = null 
       {/* Real-time Transcription Feedback Box */}
       {liveTranscript && (
         <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-xs text-center">
-          <span className="text-slate-500 font-semibold block">Live Recognized Speech:</span>
+          <span className="text-slate-500 font-semibold block">{t('liveSpeech')}:</span>
           <span className="text-emerald-600 dark:text-emerald-400 font-bold text-sm">"{liveTranscript}"</span>
         </div>
       )}
@@ -199,7 +200,7 @@ export default function AudioRecorder({ targetText, onComplete, lessonId = null 
             <button
               onClick={() => { setAudioUrl(null); setAudioBase64(null); setLiveTranscript(''); setRecordingTime(0); }}
               className="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 transition-colors"
-              title="Retake recording"
+              title={t('retakeRecording')}
             >
               <RefreshCw className="w-5 h-5" />
             </button>
@@ -216,12 +217,12 @@ export default function AudioRecorder({ targetText, onComplete, lessonId = null 
             {evaluating ? (
               <>
                 <RefreshCw className="w-4 h-4 animate-spin" />
-                Analyzing Pronunciation...
+                {t('analyzingSpeech')}
               </>
             ) : (
               <>
                 <CheckCircle2 className="w-5 h-5" />
-                Evaluate Pronunciation Accuracy
+                {t('evaluateAccuracy')}
               </>
             )}
           </button>

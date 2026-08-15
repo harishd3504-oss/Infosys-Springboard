@@ -44,15 +44,15 @@ export default function RegisterPage() {
     setError('');
 
     if (!formData.fullName || !formData.email || !formData.password) {
-      setError(t('noResults') || 'Please fill in all required fields.');
+      setError(t('fillAllFields'));
       return;
     }
     if (formData.password.length < 6) {
-      setError('Password must be at least 6 characters long.');
+      setError(t('passwordMinLength'));
       return;
     }
     if (passwordStrength.passed < 2) {
-      setError('Please choose a stronger password.');
+      setError(t('passwordFair'));
       return;
     }
 
@@ -69,7 +69,7 @@ export default function RegisterPage() {
       // Mandatory first login onboarding redirect
       navigate('/onboarding');
     } catch (err) {
-      const msg = err.response?.data?.error || err.response?.data?.detail || 'Registration failed. Please try again.';
+      const msg = err.response?.data?.error || err.response?.data?.detail || t('somethingWentWrong');
       setError(msg);
     } finally {
       setLoading(false);
@@ -108,7 +108,7 @@ export default function RegisterPage() {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Aarav Sharma"
+                  placeholder={t('namePlaceholder')}
                   value={formData.fullName}
                   onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
                   className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 text-sm focus:ring-2 focus:ring-emerald-500 text-gray-900 dark:text-white"
@@ -144,7 +144,7 @@ export default function RegisterPage() {
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
-                  placeholder="At least 8 characters"
+                  placeholder={t('atLeastEightChars')}
                   value={formData.password}
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                   className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 text-sm focus:ring-2 focus:ring-emerald-500 text-gray-900 dark:text-white"

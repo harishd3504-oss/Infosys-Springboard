@@ -1,6 +1,7 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, field_validator
 from typing import List, Optional
 from datetime import datetime
+import re
 
 # Auth Schemas
 class UserRegister(BaseModel):
@@ -10,9 +11,51 @@ class UserRegister(BaseModel):
     full_name: Optional[str] = "Learner"
     selected_language: Optional[str] = "Hindi"
 
+    @field_validator('email')
+    @classmethod
+    def validate_email(cls, v):
+        if not re.match(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$', v.strip()):
+            raise ValueError('Invalid email format')
+        return v.strip().lower()
+
+    @field_validator('username')
+    @classmethod
+    def validate_username(cls, v):
+        v = v.strip()
+        if len(v) < 3 or len(v) > 50:
+            raise ValueError('Username must be 3-50 characters')
+        if not re.match(r'^[a-zA-Z0-9_.-]+$', v):
+            raise ValueError('Username can only contain letters, numbers, dots, hyphens, and underscores')
+        return v
+
+    @field_validator('password')
+    @classmethod
+    def validate_password(cls, v):
+        if len(v) < 6:
+            raise ValueError('Password must be at least 6 characters')
+        if len(v) > 128:
+            raise ValueError('Password must not exceed 128 characters')
+        return v
+
 class UserLogin(BaseModel):
     username_or_email: str
     password: str
+
+    @field_validator('username_or_email')
+    @classmethod
+    def validate_identifier(cls, v):
+        v = v.strip()
+        if len(v) < 1 or len(v) > 255:
+            raise ValueError('Invalid login identifier')
+        return v
+
+    @field_validator('password')
+    @classmethod
+    def validate_password(cls, v):
+        if len(v) > 128:
+            raise ValueError('Password too long')
+        return v
+
 
 class Token(BaseModel):
     access_token: str

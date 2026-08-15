@@ -20,11 +20,15 @@ def ask_ai_tutor(
     Accepts both {message, lesson_id} and {query, lesson_id} formats.
     Performs RAG context retrieval and returns smart tutoring response.
     """
-    message_text = payload.get("message") or payload.get("query") or ""
+    message_text = (payload.get("message") or payload.get("query") or "").strip()
     lesson_id = payload.get("lesson_id") or payload.get("context_lesson_id")
     
-    if not message_text.strip():
+    if not message_text:
         raise HTTPException(status_code=400, detail="Query message cannot be empty")
+
+    if len(message_text) > 3000:
+        raise HTTPException(status_code=400, detail="Message is too long (max 3000 characters)")
+
 
     # Fetch lesson context if lesson_id provided
     lesson_context = ""
@@ -53,7 +57,14 @@ def chat_with_tutor(
     current_user: User = Depends(get_current_user)
 ):
     """Full conversational endpoint saving messages into database."""
+    cleaned_message = req.message.strip()
+    if not cleaned_message:
+        raise HTTPException(status_code=400, detail="Message cannot be empty")
+    if len(cleaned_message) > 3000:
+        raise HTTPException(status_code=400, detail="Message is too long (max 3000 characters)")
+
     conversation = None
+
     if req.conversation_id:
         conversation = db.query(AIConversation).filter(
             AIConversation.id == req.conversation_id,

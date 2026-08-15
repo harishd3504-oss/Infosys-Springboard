@@ -1,5 +1,8 @@
-from fastapi import FastAPI
+import time
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from starlette.middleware.base import BaseHTTPMiddleware
 from app.config import settings
 from app.database import Base, engine, SessionLocal
 from app.routes import (
@@ -21,14 +24,58 @@ app = FastAPI(
     redoc_url="/redoc"
 )
 
+# --- In-Memory Rate Limiting & Security Headers ---
+_rate_limit_store: dict = {}
+RATE_LIMIT_WINDOW = 60  # seconds
+RATE_LIMIT_MAX_AUTH = 20  # max auth requests per min per IP
+RATE_LIMIT_MAX_GENERAL = 180  # max general requests per min per IP
+
+@app.middleware("http")
+async def security_and_rate_limit_middleware(request: Request, call_next):
+    client_ip = request.client.host if request.client else "unknown"
+    now = time.time()
+    path = request.url.path
+
+    is_auth = "/auth/login" in path or "/auth/register" in path
+    max_req = RATE_LIMIT_MAX_AUTH if is_auth else RATE_LIMIT_MAX_GENERAL
+    key = f"{client_ip}:{'auth' if is_auth else 'general'}"
+
+    if key in _rate_limit_store:
+        _rate_limit_store[key] = [t for t in _rate_limit_store[key] if now - t < RATE_LIMIT_WINDOW]
+    else:
+        _rate_limit_store[key] = []
+
+    if len(_rate_limit_store[key]) >= max_req:
+        return JSONResponse(
+            status_code=429,
+            content={"detail": "Too many requests. Please slow down and try again."},
+            headers={"Retry-After": str(RATE_LIMIT_WINDOW)}
+        )
+
+    _rate_limit_store[key].append(now)
+    response = await call_next(request)
+    
+    # Inject Security Headers
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["X-XSS-Protection"] = "1; mode=block"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(self), geolocation=()"
+    response.headers["X-RateLimit-Limit"] = str(max_req)
+    response.headers["X-RateLimit-Remaining"] = str(max(0, max_req - len(_rate_limit_store[key])))
+    return response
+
+
 # Enable CORS for React Frontend
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=settings.allowed_origins_list,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "Accept"],
+    expose_headers=["X-RateLimit-Limit", "X-RateLimit-Remaining"],
 )
+
 
 # Register API Routers directly
 routers = [

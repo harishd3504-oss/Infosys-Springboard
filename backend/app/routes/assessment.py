@@ -263,11 +263,13 @@ def submit_assessment(
 
 @router.get("/questions")
 def get_assessment_questions(
-    level: str = Query("Beginner", pattern="^(Beginner|Intermediate|Advanced)$"),
-    language: str = Query("English")
+    level: str = "Beginner",
+    language: str = "English"
 ):
-    """Returns dynamic level-specific questions for frontend diagnostic."""
+    if level not in ["Beginner", "Intermediate", "Advanced"]:
+        level = "Beginner"
     return {"level": level, "language": language}
+
 
 
 @router.get("", response_model=AssessmentOut)

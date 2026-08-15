@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import AppLayout from '../layouts/AppLayout';
 import { Sparkles, Globe, ArrowRight, CheckCircle2, BookOpen, Mic, Brain } from 'lucide-react';
 
 export default function OnboardingPage() {
   const { user, updateLanguage } = useAuth();
+  const { t, changeLanguage } = useLanguage();
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const [selectedLang, setSelectedLang] = useState(user?.learning_language || 'English');
@@ -24,10 +26,16 @@ export default function OnboardingPage() {
     { id: "Punjabi", name: "Punjabi", script: "ਪੰਜਾਬੀ", icon: "🇮🇳" }
   ];
 
+  const handleSelectLanguage = (langId) => {
+    setSelectedLang(langId);
+    changeLanguage(langId);
+  };
+
   const handleNextStep2 = async () => {
     setSaving(true);
     try {
       await updateLanguage(selectedLang);
+      changeLanguage(selectedLang);
       setStep(3);
     } catch (err) {
       console.error(err);
@@ -52,7 +60,7 @@ export default function OnboardingPage() {
                 s <= step ? 'bg-emerald-600' : 'bg-gray-200 dark:bg-zinc-800'
               }`} />
               <span className="text-[11px] font-semibold text-center text-gray-500 dark:text-gray-400">
-                {s === 1 ? 'Welcome' : s === 2 ? 'Target Language' : 'Initial Check'}
+                {s === 1 ? t('onboardingWelcomeTitle') : s === 2 ? t('targetLanguage') : t('assessment')}
               </span>
             </div>
           ))}
@@ -66,30 +74,30 @@ export default function OnboardingPage() {
             </div>
 
             <h2 className="text-3xl font-extrabold text-gray-900 dark:text-white">
-              Welcome to Sahaayak, {user?.full_name || 'Learner'}!
+              {t('welcomeUser')}, {user?.full_name || t('learnerProfile')}!
             </h2>
 
             <p className="text-gray-600 dark:text-gray-300 leading-relaxed max-w-lg mx-auto">
-              We are excited to guide your personalized literacy journey. Sahaayak helps you build reading, writing, and speaking confidence through AI technology.
+              {t('onboardingWelcomeDesc')}
             </p>
 
             <div className="grid sm:grid-cols-3 gap-4 pt-4 text-left">
               <div className="p-4 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/40">
                 <BookOpen className="w-5 h-5 text-emerald-600 dark:text-emerald-400 mb-2" />
-                <h4 className="font-semibold text-sm text-gray-900 dark:text-white">Adaptive Lessons</h4>
-                <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">Lessons tailored to your exact proficiency level.</p>
+                <h4 className="font-semibold text-sm text-gray-900 dark:text-white">{t('adaptiveLessons')}</h4>
+                <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">{t('adaptiveLessonsDesc')}</p>
               </div>
 
               <div className="p-4 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/40">
                 <Mic className="w-5 h-5 text-emerald-600 dark:text-emerald-400 mb-2" />
-                <h4 className="font-semibold text-sm text-gray-900 dark:text-white">Voice Evaluation</h4>
-                <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">Practice speaking with real-time Sarvam AI feedback.</p>
+                <h4 className="font-semibold text-sm text-gray-900 dark:text-white">{t('voiceEval')}</h4>
+                <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">{t('voiceEvalDesc')}</p>
               </div>
 
               <div className="p-4 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/40">
                 <Brain className="w-5 h-5 text-emerald-600 dark:text-emerald-400 mb-2" />
-                <h4 className="font-semibold text-sm text-gray-900 dark:text-white">AI Tutor Support</h4>
-                <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">Get immediate answers in your preferred native language.</p>
+                <h4 className="font-semibold text-sm text-gray-900 dark:text-white">{t('aiTutorSupport')}</h4>
+                <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">{t('aiTutorSupportDesc')}</p>
               </div>
             </div>
 
@@ -97,7 +105,7 @@ export default function OnboardingPage() {
               onClick={() => setStep(2)}
               className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center gap-2"
             >
-              Continue to Select Language
+              {t('continueToLanguage')}
               <ArrowRight className="w-5 h-5" />
             </button>
           </div>
@@ -107,8 +115,8 @@ export default function OnboardingPage() {
         {step === 2 && (
           <div className="claude-card p-8 space-y-6 animate-in fade-in">
             <div className="text-center space-y-2">
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">What language would you like to learn?</h2>
-              <p className="text-sm text-gray-600 dark:text-gray-400">Select your target learning language below.</p>
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">{t('whichLanguageLearn')}</h2>
+              <p className="text-sm text-gray-600 dark:text-gray-400">{t('selectTargetLanguageDesc')}</p>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
@@ -117,7 +125,7 @@ export default function OnboardingPage() {
                 return (
                   <button
                     key={lang.id}
-                    onClick={() => setSelectedLang(lang.id)}
+                    onClick={() => handleSelectLanguage(lang.id)}
                     className={`p-4 rounded-2xl border text-center transition-all flex flex-col items-center justify-center gap-1 ${
                       isSelected 
                         ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 shadow-md ring-2 ring-emerald-500/20' 
@@ -137,14 +145,14 @@ export default function OnboardingPage() {
                 onClick={() => setStep(1)}
                 className="px-6 py-3 rounded-xl border border-gray-200 dark:border-zinc-700 text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-50"
               >
-                Back
+                {t('back')}
               </button>
               <button
                 onClick={handleNextStep2}
                 disabled={saving}
                 className="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center gap-2"
               >
-                Save Language & Proceed
+                {t('saveLanguageProceed')}
                 <ArrowRight className="w-5 h-5" />
               </button>
             </div>
@@ -158,21 +166,21 @@ export default function OnboardingPage() {
               <CheckCircle2 className="w-8 h-8" />
             </div>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Ready for your Placement Assessment</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">{t('readyForAssessment')}</h2>
             <p className="text-gray-600 dark:text-gray-300 leading-relaxed max-w-md mx-auto">
-              We will evaluate your reading, writing, vocabulary, listening, and speaking skills to automatically generate your personal learning path.
+              {t('assessmentIntro')}
             </p>
 
             <div className="p-4 rounded-xl bg-gray-50 dark:bg-zinc-800/60 border border-gray-200/60 dark:border-zinc-700/60 text-xs text-gray-600 dark:text-gray-400 space-y-1">
-              <p>🎯 Placement Categories:</p>
-              <p><strong>Beginner (0-40)</strong> | <strong>Intermediate (41-75)</strong> | <strong>Advanced (76-100)</strong></p>
+              <p>🎯 {t('placementLevels')}:</p>
+              <p><strong>{t('levelBeginner')} (0-40)</strong> | <strong>{t('levelIntermediate')} (41-75)</strong> | <strong>{t('levelAdvanced')} (76-100)</strong></p>
             </div>
 
             <button
               onClick={handleStartAssessment}
               className="w-full py-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base shadow-lg shadow-emerald-600/20 transition-all flex items-center justify-center gap-2"
             >
-              Begin Initial Assessment
+              {t('beginAssessmentBtn')}
               <ArrowRight className="w-5 h-5" />
             </button>
           </div>

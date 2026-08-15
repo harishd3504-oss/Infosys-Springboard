@@ -3,9 +3,11 @@ import { Link } from 'react-router-dom';
 import { lessonService } from '../services/api';
 import AppLayout from '../layouts/AppLayout';
 import SkeletonLoader from '../components/SkeletonLoader';
+import { useLanguage } from '../context/LanguageContext';
 import { Play, Award, Sparkles, BookMarked } from 'lucide-react';
 
 export default function LessonsPage() {
+  const { t } = useLanguage();
   const [lessons, setLessons] = useState([]);
   const [allLessons, setAllLessons] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -13,8 +15,20 @@ export default function LessonsPage() {
 
   const categories = ["All", "Alphabet", "Words", "Sentences", "Reading", "Conversation", "Grammar", "Vocabulary"];
 
+  const categoryLabels = {
+    All: t('catAll') || 'All',
+    Alphabet: t('catAlphabet') || 'Alphabet',
+    Words: t('catWords') || 'Words',
+    Sentences: t('catSentences') || 'Sentences',
+    Reading: t('catReading') || 'Reading',
+    Conversation: t('catConversation') || 'Conversation',
+    Grammar: t('catGrammar') || 'Grammar',
+    Vocabulary: t('catVocabulary') || 'Vocabulary',
+    General: t('catGeneral') || 'General'
+  };
+
   const categoryIcons = {
-    Alphabet: '🔤', Words: '📝', Sentences: '📖', Reading: '📚',
+    All: '🌟', Alphabet: '🔤', Words: '📝', Sentences: '📖', Reading: '📚',
     Conversation: '💬', Grammar: '✍️', Vocabulary: '🗂️', General: '📌'
   };
 
@@ -53,13 +67,13 @@ export default function LessonsPage() {
         <div className="text-center space-y-2">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/60 text-emerald-700 dark:text-emerald-400 text-xs font-semibold mb-2">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>{allLessons.length} Lessons Available</span>
+            <span>{allLessons.length} {t('lessonsAvailable')}</span>
           </div>
           <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white">
-            Interactive Lessons Catalog
+            {t('lessonsCatalogTitle')}
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400">
-            Browse structured literacy modules with reading material, flashcards, quizzes, and voice practice.
+            {t('lessonsCatalogSubtitle')}
           </p>
         </div>
 
@@ -75,7 +89,7 @@ export default function LessonsPage() {
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
               }`}
             >
-              {categoryIcons[cat] || '📌'} {cat}
+              {categoryIcons[cat] || '📌'} {categoryLabels[cat] || cat}
             </button>
           ))}
         </div>
@@ -86,13 +100,13 @@ export default function LessonsPage() {
         ) : lessons.length === 0 ? (
           <div className="text-center py-20 space-y-4">
             <BookMarked className="w-16 h-16 text-slate-300 dark:text-slate-600 mx-auto" />
-            <p className="text-slate-600 dark:text-slate-400 text-lg font-semibold">No lessons in this category yet.</p>
-            <p className="text-sm text-slate-400">Try selecting a different topic above, or check back later!</p>
+            <p className="text-slate-600 dark:text-slate-400 text-lg font-semibold">{t('noLessonsCategory')}</p>
+            <p className="text-sm text-slate-400">{t('trySelectingDifferent')}</p>
             <button
               onClick={() => setSelectedCategory('All')}
               className="mt-2 px-6 py-2 bg-emerald-600 text-white rounded-xl font-semibold text-sm"
             >
-              View All Lessons
+              {t('viewAllLessons')}
             </button>
           </div>
         ) : (
@@ -103,8 +117,8 @@ export default function LessonsPage() {
                 <div className="flex items-center gap-3 mb-4">
                   <span className="text-2xl">{categoryIcons[category] || '📌'}</span>
                   <div>
-                    <h2 className="text-xl font-bold text-slate-900 dark:text-white">{category}</h2>
-                    <p className="text-xs text-slate-500">{catLessons.length} lesson{catLessons.length > 1 ? 's' : ''}</p>
+                    <h2 className="text-xl font-bold text-slate-900 dark:text-white">{categoryLabels[category] || category}</h2>
+                    <p className="text-xs text-slate-500">{catLessons.length} {t('lessonsCountLabel')}</p>
                   </div>
                   <div className="flex-1 h-px bg-slate-200 dark:bg-slate-800 ml-2" />
                 </div>
@@ -114,7 +128,7 @@ export default function LessonsPage() {
                       <div className="space-y-2">
                         <div className="flex items-center justify-between">
                           <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">
-                            {les.category}
+                            {categoryLabels[les.category] || les.category}
                           </span>
                           <span className="text-xs text-amber-600 dark:text-amber-400 font-semibold flex items-center gap-1">
                             <Award className="w-3.5 h-3.5" /> +{les.xp_reward} XP
@@ -135,7 +149,7 @@ export default function LessonsPage() {
                         className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center gap-2 active:scale-95"
                       >
                         <Play className="w-3.5 h-3.5 fill-white" />
-                        Start Interactive Lesson
+                        {t('startInteractiveLesson')}
                       </Link>
                     </div>
                   ))}

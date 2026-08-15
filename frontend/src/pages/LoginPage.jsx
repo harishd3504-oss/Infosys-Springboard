@@ -90,7 +90,7 @@ export default function LoginPage() {
                 <input
                   type="password"
                   required
-                  placeholder="Enter your password"
+                  placeholder={t('passwordPlaceholder')}
                   value={formData.password}
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                   className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 text-sm focus:ring-2 focus:ring-emerald-500 text-gray-900 dark:text-white"
@@ -116,8 +116,8 @@ export default function LoginPage() {
 
           {/* Quick Demo Credentials note */}
           <div className="p-3 rounded-xl bg-gray-50 dark:bg-zinc-800/60 border border-gray-200/60 dark:border-zinc-700/60 text-xs text-gray-600 dark:text-gray-400 space-y-1">
-            <p className="font-semibold text-gray-900 dark:text-white">Demo Credentials:</p>
-            <p>Admin: <code className="bg-gray-200 dark:bg-zinc-700 px-1 rounded">admin@sahaayak.org</code> / <code className="bg-gray-200 dark:bg-zinc-700 px-1 rounded">admin123</code></p>
+            <p className="font-semibold text-gray-900 dark:text-white">{t('demoCredentialsTitle')}</p>
+            <p>{t('adminRole')}: <code className="bg-gray-200 dark:bg-zinc-700 px-1 rounded">admin@sahaayak.org</code> / <code className="bg-gray-200 dark:bg-zinc-700 px-1 rounded">admin123</code></p>
           </div>
 
           <p className="text-center text-sm text-gray-600 dark:text-gray-400 pt-2">

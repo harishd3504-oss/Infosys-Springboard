@@ -1,21 +1,40 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Sun, Moon, Bell, CheckCircle2, Award, BookOpen, AlertCircle, Trash2, X } from 'lucide-react';
+import { Sun, Moon, Bell, Globe, ChevronDown, Check } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { notificationService } from '../services/api';
+
+const SUPPORTED_LANGUAGES = [
+  { id: 'English', name: 'English', script: 'English', flag: '🇬🇧' },
+  { id: 'Tamil', name: 'Tamil', script: 'தமிழ்', flag: '🇮🇳' },
+  { id: 'Hindi', name: 'Hindi', script: 'हिंदी', flag: '🇮🇳' },
+  { id: 'Telugu', name: 'Telugu', script: 'తెలుగు', flag: '🇮🇳' },
+  { id: 'Kannada', name: 'Kannada', script: 'ಕನ್ನಡ', flag: '🇮🇳' },
+  { id: 'Malayalam', name: 'Malayalam', script: 'മലയാളം', flag: '🇮🇳' },
+  { id: 'Marathi', name: 'Marathi', script: 'मराठी', flag: '🇮🇳' },
+  { id: 'Gujarati', name: 'Gujarati', script: 'ગુજરાતી', flag: '🇮🇳' },
+  { id: 'Bengali', name: 'Bengali', script: 'বাংলা', flag: '🇮🇳' },
+  { id: 'Punjabi', name: 'Punjabi', script: 'ਪੰਜਾਬੀ', flag: '🇮🇳' },
+];
 
 const TopBar = () => {
   const { isDark, toggleTheme } = useTheme();
-  const { user } = useAuth();
+  const { user, updateLanguage } = useAuth();
+  const { language, changeLanguage, t } = useLanguage();
+
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [showNotifications, setShowNotifications] = useState(false);
+  const [showLangMenu, setShowLangMenu] = useState(false);
+
   const dropdownRef = useRef(null);
+  const langDropdownRef = useRef(null);
 
   useEffect(() => {
     if (user) {
       fetchNotifications();
-      const interval = setInterval(fetchNotifications, 20000); // refresh every 20s
+      const interval = setInterval(fetchNotifications, 20000);
       return () => clearInterval(interval);
     }
   }, [user]);
@@ -24,6 +43,9 @@ const TopBar = () => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setShowNotifications(false);
+      }
+      if (langDropdownRef.current && !langDropdownRef.current.contains(event.target)) {
+        setShowLangMenu(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -39,7 +61,7 @@ const TopBar = () => {
       setNotifications(listRes.data || []);
       setUnreadCount(countRes.data?.unread_count || 0);
     } catch (err) {
-      // Quiet fail if not logged in or backend booting
+      // Quiet fail
     }
   };
 
@@ -65,15 +87,81 @@ const TopBar = () => {
     }
   };
 
+  const handleSelectLanguage = (langId) => {
+    changeLanguage(langId);
+    if (user && updateLanguage) {
+      updateLanguage(langId).catch(() => {});
+    }
+    setShowLangMenu(false);
+  };
+
+  const currentLangObj = SUPPORTED_LANGUAGES.find(l => l.id === language) || SUPPORTED_LANGUAGES[0];
+
   return (
     <div className="fixed top-0 right-0 z-40 p-3.5 flex items-center gap-2.5">
       
-      {/* Notification Bell Dropdown */}
+      {/* Language Switcher Dropdown — ONLY for authenticated users */}
+      {user && (
+        <div className="relative" ref={langDropdownRef}>
+          <button
+            onClick={() => setShowLangMenu(!showLangMenu)}
+            title={t('languageSwitcherTitle') || 'Language'}
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl border transition-all duration-200 shadow-sm hover:scale-105 active:scale-95 text-xs font-semibold"
+            style={{
+              backgroundColor: 'var(--color-surface)',
+              borderColor: 'var(--color-border)',
+              color: 'var(--color-text)',
+            }}
+          >
+            <Globe className="w-3.5 h-3.5 text-emerald-500" />
+            <span className="hidden sm:inline">{currentLangObj.script}</span>
+            <span className="sm:hidden">{currentLangObj.flag}</span>
+            <ChevronDown className="w-3 h-3 opacity-60" />
+          </button>
+
+          {showLangMenu && (
+            <div
+              className="absolute right-0 mt-2 w-48 rounded-2xl shadow-2xl border p-2 text-xs z-50 animate-in fade-in slide-in-from-top-2 max-h-80 overflow-y-auto"
+              style={{
+                backgroundColor: 'var(--color-surface)',
+                borderColor: 'var(--color-border)',
+                color: 'var(--color-text)'
+              }}
+            >
+              <div className="px-2 py-1.5 font-bold text-[11px] opacity-60 border-b mb-1" style={{ borderColor: 'var(--color-border)' }}>
+                {t('languageSwitcherTitle') || 'Select Language'}
+              </div>
+              {SUPPORTED_LANGUAGES.map((lang) => {
+                const isSelected = language === lang.id;
+                return (
+                  <button
+                    key={lang.id}
+                    onClick={() => handleSelectLanguage(lang.id)}
+                    className={`w-full text-left px-2.5 py-2 rounded-xl flex items-center justify-between transition-colors ${
+                      isSelected 
+                        ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold'
+                        : 'hover:bg-black/5 dark:hover:bg-white/5 opacity-85'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span>{lang.flag}</span>
+                      <span>{lang.script} ({lang.name})</span>
+                    </div>
+                    {isSelected && <Check className="w-3.5 h-3.5 text-emerald-500" />}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Notification Bell Dropdown — ONLY for authenticated users */}
       {user && (
         <div className="relative" ref={dropdownRef}>
           <button
             onClick={() => setShowNotifications(!showNotifications)}
-            title="Notifications"
+            title={t('notifications')}
             className="relative p-2.5 rounded-xl border transition-all duration-200 shadow-sm hover:scale-105 active:scale-95 flex items-center justify-center"
             style={{
               backgroundColor: 'var(--color-surface)',
@@ -101,10 +189,10 @@ const TopBar = () => {
             >
               <div className="flex items-center justify-between pb-3 border-b" style={{ borderColor: 'var(--color-border)' }}>
                 <div className="flex items-center gap-2">
-                  <h4 className="font-bold text-sm">Notifications</h4>
+                  <h4 className="font-bold text-sm">{t('notifications')}</h4>
                   {unreadCount > 0 && (
                     <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-semibold">
-                      {unreadCount} new
+                      {unreadCount} {t('newBadge')}
                     </span>
                   )}
                 </div>
@@ -113,7 +201,7 @@ const TopBar = () => {
                     onClick={handleMarkAllRead}
                     className="text-xs text-emerald-500 hover:text-emerald-400 font-medium"
                   >
-                    Mark all read
+                    {t('markAllRead')}
                   </button>
                 )}
               </div>
@@ -121,8 +209,8 @@ const TopBar = () => {
               <div className="mt-3 max-h-72 overflow-y-auto space-y-2.5 pr-1">
                 {notifications.length === 0 ? (
                   <div className="text-center py-6 text-xs text-gray-400">
-                    <p>No notifications yet</p>
-                    <p className="text-[11px] mt-1 text-gray-500">Complete lessons to earn badges & updates!</p>
+                    <p>{t('noNotifications')}</p>
+                    <p className="text-[11px] mt-1 text-gray-500">{t('noNotificationsDesc')}</p>
                   </div>
                 ) : (
                   notifications.map((notif) => (
@@ -155,10 +243,10 @@ const TopBar = () => {
         </div>
       )}
 
-      {/* Theme Toggle Button */}
+      {/* Theme Toggle Button — Always visible (public + authenticated) */}
       <button
         onClick={toggleTheme}
-        title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+        title={isDark ? t('switchLight') : t('switchDark')}
         className="flex items-center gap-2 px-3 py-2 rounded-xl border transition-all duration-300 shadow-sm text-sm font-medium hover:scale-105 active:scale-95"
         style={{
           backgroundColor: 'var(--color-surface)',
@@ -169,12 +257,12 @@ const TopBar = () => {
         {isDark ? (
           <>
             <Sun className="w-4 h-4 text-yellow-400" />
-            <span className="hidden sm:inline text-xs">Light</span>
+            <span className="hidden sm:inline text-xs">{t('sidebarLightMode')}</span>
           </>
         ) : (
           <>
             <Moon className="w-4 h-4 text-indigo-500" />
-            <span className="hidden sm:inline text-xs">Dark</span>
+            <span className="hidden sm:inline text-xs">{t('sidebarDarkMode')}</span>
           </>
         )}
       </button>

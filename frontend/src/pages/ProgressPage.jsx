@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { progressService } from '../services/api';
+import { useLanguage } from '../context/LanguageContext';
 import AppLayout from '../layouts/AppLayout';
 import SkeletonLoader from '../components/SkeletonLoader';
 import { 
@@ -8,6 +9,7 @@ import {
 import { BarChart2, Flame, Trophy } from 'lucide-react';
 
 export default function ProgressPage() {
+  const { t } = useLanguage();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -28,6 +30,16 @@ export default function ProgressPage() {
     );
   }
 
+  const translatedSkillBreakdown = data.skill_breakdown?.map(item => {
+    let label = item.skill;
+    if (item.skill === 'Reading') label = t('skillReading');
+    else if (item.skill === 'Writing') label = t('skillWriting');
+    else if (item.skill === 'Vocabulary') label = t('skillVocabulary');
+    else if (item.skill === 'Listening') label = t('skillListening');
+    else if (item.skill === 'Speaking') label = t('skillSpeaking');
+    return { ...item, skill: label };
+  }) || [];
+
   return (
     <AppLayout>
       <div className="max-w-5xl mx-auto py-6 space-y-8">
@@ -35,29 +47,29 @@ export default function ProgressPage() {
         {/* Header */}
         <div className="text-center space-y-2">
           <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white">
-            Learning Analytics &amp; Progress Reports
+            {t('analyticsTitle')}
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400">
-            Track your literacy proficiency across reading, writing, listening, speaking, and quiz accuracy.
+            {t('analyticsSubtitle')}
           </p>
         </div>
 
         {/* Top Summary Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="p-5 rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200 dark:border-slate-800 shadow-sm text-center">
-            <p className="text-xs text-slate-500 font-semibold uppercase">Lessons Completed</p>
+            <p className="text-xs text-slate-500 font-semibold uppercase">{t('lessonsCompleted')}</p>
             <p className="text-3xl font-black text-emerald-600 dark:text-emerald-400 mt-1">{data.lessons_completed}</p>
           </div>
           <div className="p-5 rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200 dark:border-slate-800 shadow-sm text-center">
-            <p className="text-xs text-slate-500 font-semibold uppercase">Quizzes Attempted</p>
+            <p className="text-xs text-slate-500 font-semibold uppercase">{t('quizzesAttempted')}</p>
             <p className="text-3xl font-black text-teal-600 dark:text-teal-400 mt-1">{data.quizzes_taken}</p>
           </div>
           <div className="p-5 rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200 dark:border-slate-800 shadow-sm text-center">
-            <p className="text-xs text-slate-500 font-semibold uppercase">Avg Speaking Score</p>
+            <p className="text-xs text-slate-500 font-semibold uppercase">{t('avgSpeakingScore')}</p>
             <p className="text-3xl font-black text-emerald-600 dark:text-emerald-400 mt-1">{data.avg_speaking_score}%</p>
           </div>
           <div className="p-5 rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200 dark:border-slate-800 shadow-sm text-center">
-            <p className="text-xs text-slate-500 font-semibold uppercase">Total XP</p>
+            <p className="text-xs text-slate-500 font-semibold uppercase">{t('totalXP')}</p>
             <p className="text-3xl font-black text-amber-500 mt-1">{data.xp}</p>
           </div>
         </div>
@@ -69,12 +81,12 @@ export default function ProgressPage() {
           <div className="p-6 rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
             <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <BarChart2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-              Skill Proficiency Breakdown (%)
+              {t('skillBreakdownTitle')}
             </h3>
 
             <div className="h-64 w-full pt-4">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={data.skill_breakdown}>
+                <BarChart data={translatedSkillBreakdown}>
                   <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
                   <XAxis dataKey="skill" tick={{ fontSize: 11 }} />
                   <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
@@ -89,7 +101,7 @@ export default function ProgressPage() {
           <div className="p-6 rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
             <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Flame className="w-5 h-5 text-amber-500" />
-              Weekly XP Activity Trend
+              {t('weeklyActivityTrend')}
             </h3>
 
             <div className="h-64 w-full pt-4">
@@ -111,7 +123,7 @@ export default function ProgressPage() {
         <div className="p-6 rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
           <h3 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <Trophy className="w-5 h-5 text-amber-500" />
-            Platform Achievements
+            {t('platformAchievements')}
           </h3>
 
           <div className="grid sm:grid-cols-3 md:grid-cols-5 gap-4">

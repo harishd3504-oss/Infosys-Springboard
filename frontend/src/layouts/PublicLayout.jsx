@@ -2,8 +2,11 @@ import React from 'react';
 import { Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import TopBar from '../components/TopBar';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function PublicLayout({ children }) {
+  const { t } = useLanguage();
+
   return (
     <div 
       className="min-h-screen flex flex-col transition-colors duration-300 relative"
@@ -24,19 +27,19 @@ export default function PublicLayout({ children }) {
             Sahaayak
           </span>
         </Link>
-        <div className="flex items-center gap-3 pr-14">
+        <div className="flex items-center gap-3 pr-16 sm:pr-20">
           <Link 
             to="/login" 
             className="text-sm font-semibold hover:text-emerald-500 transition-colors"
             style={{ color: 'var(--color-text-muted)' }}
           >
-            Login
+            {t('loginBtn')}
           </Link>
           <Link 
             to="/register" 
             className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold transition-all shadow-md shadow-emerald-600/20"
           >
-            Get Started
+            {t('getStartedBtn')}
           </Link>
         </div>
       </header>
@@ -47,7 +50,7 @@ export default function PublicLayout({ children }) {
       </main>
 
       <footer className="text-center text-xs py-4" style={{ color: 'var(--color-text-muted)' }}>
-        © 2026 Sahaayak AI Literacy Platform
+        {t('publicCopyright')}
       </footer>
     </div>
   );
