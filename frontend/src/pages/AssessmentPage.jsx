@@ -8,7 +8,7 @@ import AppLayout from '../layouts/AppLayout';
 import AudioRecorder from '../components/AudioRecorder';
 import { 
   BookOpen, Edit3, Type, Volume2, Mic, CheckCircle2, ArrowRight, RefreshCw, Award,
-  Filter, Star, TrendingUp, VolumeX, Sparkles, Shield, Compass, ChevronRight
+  Filter, Star, TrendingUp, VolumeX, Sparkles, Shield, Compass, ChevronRight, Lock, AlertCircle
 } from 'lucide-react';
 
 const LANGUAGE_VOICE_MAP = {
@@ -867,6 +867,32 @@ export default function AssessmentPage() {
     speakingTarget: ''
   };
 
+  const readingCount = (content.readingQuestions || []).length || 5;
+  const readingAnswered = (content.readingQuestions || []).filter(q => readingAns[q.id]).length;
+  const isReadingComplete = readingAnswered >= readingCount;
+
+  const writingCount = (content.writingPrompts || []).length || 5;
+  const writingAnswered = (content.writingPrompts || []).filter((_, idx) => (writingResp[`w${idx + 1}`] || '').trim().length > 0).length;
+  const isWritingComplete = writingAnswered >= writingCount;
+
+  const vocabCount = (content.vocabQuestions || []).length || 5;
+  const vocabAnswered = (content.vocabQuestions || []).filter(q => vocabAns[q.id]).length;
+  const isVocabComplete = vocabAnswered >= vocabCount;
+
+  const listeningCount = (content.listeningPrompts || []).length || 5;
+  const listeningAnswered = (content.listeningPrompts || []).filter(q => listeningAns[q.id]).length;
+  const isListeningComplete = listeningAnswered >= listeningCount;
+
+  const isSpeakingComplete = Boolean(speakingTranscript || voiceFeedback || pronunciationScore > 0);
+
+  const sectionStatus = {
+    reading: { isComplete: isReadingComplete, isUnlocked: true, count: readingCount, answered: readingAnswered },
+    writing: { isComplete: isWritingComplete, isUnlocked: isReadingComplete, count: writingCount, answered: writingAnswered },
+    vocabulary: { isComplete: isVocabComplete, isUnlocked: isReadingComplete && isWritingComplete, count: vocabCount, answered: vocabAnswered },
+    listening: { isComplete: isListeningComplete, isUnlocked: isReadingComplete && isWritingComplete && isVocabComplete, count: listeningCount, answered: listeningAnswered },
+    speaking: { isComplete: isSpeakingComplete, isUnlocked: isReadingComplete && isWritingComplete && isVocabComplete && isListeningComplete, count: 1, answered: isSpeakingComplete ? 1 : 0 },
+  };
+
   const sections = [
     { id: 'reading', label: '1. Reading', icon: BookOpen },
     { id: 'writing', label: '2. Writing', icon: Edit3 },
@@ -1099,7 +1125,7 @@ export default function AssessmentPage() {
                   Level: {selectedLevel} ({selectedLevel === 'Beginner' ? '0–40' : selectedLevel === 'Intermediate' ? '41–75' : '76–100'})
                 </span>
                 <span className="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">
-                  Separate custom question set for {targetLang}
+                  Sequential Diagnostic ({targetLang})
                 </span>
               </div>
               <button
@@ -1110,23 +1136,36 @@ export default function AssessmentPage() {
               </button>
             </div>
 
-            {/* Section Tab Bar */}
+            {/* Section Tab Bar with Strict Locking */}
             <div className="flex overflow-x-auto gap-2 pb-2 border-b border-slate-200 dark:border-slate-800">
               {sections.map((sec) => {
                 const Icon = sec.icon;
                 const active = activeTab === sec.id;
+                const status = sectionStatus[sec.id];
+                const isUnlocked = status?.isUnlocked;
+                const isComplete = status?.isComplete;
+
                 return (
                   <button
                     key={sec.id}
-                    onClick={() => setActiveTab(sec.id)}
+                    disabled={!isUnlocked}
+                    onClick={() => {
+                      if (isUnlocked) setActiveTab(sec.id);
+                    }}
+                    title={!isUnlocked ? "Complete previous section to unlock" : sec.label}
                     className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
                       active
-                        ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+                        ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20 ring-2 ring-emerald-400'
+                        : isComplete
+                        ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
+                        : isUnlocked
+                        ? 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                        : 'bg-slate-100/50 dark:bg-slate-800/40 text-slate-400 dark:text-slate-600 cursor-not-allowed opacity-60'
                     }`}
                   >
-                    <Icon className="w-4 h-4" />
-                    {sec.label}
+                    {isComplete ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" /> : <Icon className="w-4 h-4" />}
+                    <span>{sec.label}</span>
+                    {!isUnlocked && <Lock className="w-3 h-3 ml-1 opacity-60" />}
                   </button>
                 );
               })}
@@ -1181,13 +1220,24 @@ export default function AssessmentPage() {
                   ))}
                 </div>
 
-                <button
-                  onClick={() => setActiveTab('writing')}
-                  className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center gap-2"
-                >
-                  Continue to Writing
-                  <ArrowRight className="w-4 h-4" />
-                </button>
+                <div className="pt-2 space-y-2">
+                  {!isReadingComplete && (
+                    <p className="text-xs text-amber-600 dark:text-amber-400 font-semibold flex items-center gap-1.5">
+                      <AlertCircle className="w-4 h-4" />
+                      Please answer all reading questions to continue ({readingAnswered}/{readingCount} answered).
+                    </p>
+                  )}
+                  <button
+                    onClick={() => {
+                      if (isReadingComplete) setActiveTab('writing');
+                    }}
+                    disabled={!isReadingComplete}
+                    className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95"
+                  >
+                    Continue to Writing ({readingAnswered}/{readingCount})
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
             )}
 
@@ -1218,13 +1268,24 @@ export default function AssessmentPage() {
                   ))}
                 </div>
 
-                <button
-                  onClick={() => setActiveTab('vocabulary')}
-                  className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center gap-2"
-                >
-                  Continue to Vocabulary
-                  <ArrowRight className="w-4 h-4" />
-                </button>
+                <div className="pt-2 space-y-2">
+                  {!isWritingComplete && (
+                    <p className="text-xs text-amber-600 dark:text-amber-400 font-semibold flex items-center gap-1.5">
+                      <AlertCircle className="w-4 h-4" />
+                      Please write responses for all prompts to continue ({writingAnswered}/{writingCount} written).
+                    </p>
+                  )}
+                  <button
+                    onClick={() => {
+                      if (isWritingComplete) setActiveTab('vocabulary');
+                    }}
+                    disabled={!isWritingComplete}
+                    className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95"
+                  >
+                    Continue to Vocabulary ({writingAnswered}/{writingCount})
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
             )}
 
@@ -1267,13 +1328,24 @@ export default function AssessmentPage() {
                   ))}
                 </div>
 
-                <button
-                  onClick={() => setActiveTab('listening')}
-                  className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center gap-2"
-                >
-                  Continue to Listening
-                  <ArrowRight className="w-4 h-4" />
-                </button>
+                <div className="pt-2 space-y-2">
+                  {!isVocabComplete && (
+                    <p className="text-xs text-amber-600 dark:text-amber-400 font-semibold flex items-center gap-1.5">
+                      <AlertCircle className="w-4 h-4" />
+                      Please answer all vocabulary questions to continue ({vocabAnswered}/{vocabCount} answered).
+                    </p>
+                  )}
+                  <button
+                    onClick={() => {
+                      if (isVocabComplete) setActiveTab('listening');
+                    }}
+                    disabled={!isVocabComplete}
+                    className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95"
+                  >
+                    Continue to Listening ({vocabAnswered}/{vocabCount})
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
             )}
 
@@ -1326,13 +1398,24 @@ export default function AssessmentPage() {
                   ))}
                 </div>
 
-                <button
-                  onClick={() => setActiveTab('speaking')}
-                  className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center gap-2"
-                >
-                  Continue to Speaking &amp; Voice
-                  <ArrowRight className="w-4 h-4" />
-                </button>
+                <div className="pt-2 space-y-2">
+                  {!isListeningComplete && (
+                    <p className="text-xs text-amber-600 dark:text-amber-400 font-semibold flex items-center gap-1.5">
+                      <AlertCircle className="w-4 h-4" />
+                      Please listen and answer all audio prompts to continue ({listeningAnswered}/{listeningCount} answered).
+                    </p>
+                  )}
+                  <button
+                    onClick={() => {
+                      if (isListeningComplete) setActiveTab('speaking');
+                    }}
+                    disabled={!isListeningComplete}
+                    className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95"
+                  >
+                    Continue to Speaking &amp; Voice ({listeningAnswered}/{listeningCount})
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
             )}
 
@@ -1380,23 +1463,31 @@ export default function AssessmentPage() {
                   )}
                 </div>
 
-                <button
-                  onClick={handleSubmitAssessment}
-                  disabled={submitting}
-                  className="w-full py-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-base shadow-xl shadow-emerald-600/30 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
-                >
-                  {submitting ? (
-                    <>
-                      <RefreshCw className="w-5 h-5 animate-spin" />
-                      Evaluating Assessment...
-                    </>
-                  ) : (
-                    <>
-                      <CheckCircle2 className="w-5 h-5" />
-                      Submit Assessment &amp; Generate Learning Path
-                    </>
+                <div className="pt-2 space-y-2">
+                  {!isSpeakingComplete && (
+                    <p className="text-xs text-amber-600 dark:text-amber-400 font-semibold flex items-center justify-center gap-1.5">
+                      <AlertCircle className="w-4 h-4" />
+                      Please record your voice using the microphone above before submitting.
+                    </p>
                   )}
-                </button>
+                  <button
+                    onClick={handleSubmitAssessment}
+                    disabled={submitting || !isSpeakingComplete}
+                    className="w-full py-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-base shadow-xl shadow-emerald-600/30 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95"
+                  >
+                    {submitting ? (
+                      <>
+                        <RefreshCw className="w-5 h-5 animate-spin" />
+                        Evaluating Assessment...
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle2 className="w-5 h-5" />
+                        Submit Assessment &amp; Generate Learning Path
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
             )}
 

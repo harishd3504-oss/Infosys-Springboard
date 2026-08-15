@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { progressService } from '../services/api';
@@ -7,14 +7,51 @@ import StatCard from '../components/StatCard';
 import SkeletonLoader from '../components/SkeletonLoader';
 import { useLanguage } from '../context/LanguageContext';
 import { 
-  BookOpen, Flame, Award, ArrowRight, Play, Sparkles, Clock, Trophy
+  BookOpen, Flame, Award, ArrowRight, Play, Sparkles, Clock, Trophy, Globe, ChevronDown, Check
 } from 'lucide-react';
 
+const SUPPORTED_LANGUAGES = [
+  { id: 'English', name: 'English', script: 'English', flag: '🇬🇧' },
+  { id: 'Hindi', name: 'Hindi', script: 'हिंदी', flag: '🇮🇳' },
+  { id: 'Tamil', name: 'Tamil', script: 'தமிழ்', flag: '🇮🇳' },
+  { id: 'Telugu', name: 'Telugu', script: 'తెలుగు', flag: '🇮🇳' },
+  { id: 'Kannada', name: 'Kannada', script: 'ಕನ್ನಡ', flag: '🇮🇳' },
+  { id: 'Malayalam', name: 'Malayalam', script: 'മലയാളം', flag: '🇮🇳' },
+  { id: 'Marathi', name: 'Marathi', script: 'मराठी', flag: '🇮🇳' },
+  { id: 'Gujarati', name: 'Gujarati', script: 'ગુજરાતી', flag: '🇮🇳' },
+  { id: 'Bengali', name: 'Bengali', script: 'বাংলা', flag: '🇮🇳' },
+  { id: 'Punjabi', name: 'Punjabi', script: 'ਪੰਜਾਬੀ', flag: '🇮🇳' },
+];
+
 export default function DashboardPage() {
-  const { user } = useAuth();
-  const { t, language } = useLanguage();
+  const { user, updateLanguage } = useAuth();
+  const { t, language, changeLanguage } = useLanguage();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [showDashLangMenu, setShowDashLangMenu] = useState(false);
+  const dashLangRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (dashLangRef.current && !dashLangRef.current.contains(e.target)) {
+        setShowDashLangMenu(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const handleDashChangeLanguage = async (newLang) => {
+    changeLanguage(newLang);
+    if (updateLanguage) {
+      try {
+        await updateLanguage(newLang);
+      } catch (err) {
+        console.warn("Language sync failed", err);
+      }
+    }
+    setShowDashLangMenu(false);
+  };
 
   useEffect(() => {
     setLoading(true);
@@ -24,6 +61,9 @@ export default function DashboardPage() {
       .catch(err => console.error(err))
       .finally(() => setLoading(false));
   }, [language, user?.learning_language]);
+
+  const activeLangId = language || user?.learning_language || 'English';
+  const currentLangObj = SUPPORTED_LANGUAGES.find(l => l.id === activeLangId) || SUPPORTED_LANGUAGES[0];
 
   if (loading) {
     return (
@@ -51,16 +91,62 @@ export default function DashboardPage() {
         
         {/* Welcome Banner */}
         <div className="p-6 sm:p-8 bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-800 text-white rounded-3xl relative overflow-hidden shadow-xl">
-          <div className="relative z-10 max-w-xl space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-xs font-medium text-emerald-100">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>{t('level')}: {currentLevelLabel}</span>
+          <div className="relative z-10 max-w-2xl space-y-4">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-xs font-medium text-emerald-100">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>{t('level')}: {currentLevelLabel}</span>
+              </div>
+
+              {/* Dashboard Language Selector (Synchronized with Global Language State) */}
+              <div className="relative inline-block" ref={dashLangRef}>
+                <button
+                  type="button"
+                  onClick={() => setShowDashLangMenu(!showDashLangMenu)}
+                  className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-md text-xs font-bold text-white border border-white/25 transition-all shadow-sm active:scale-95"
+                  title="Switch Active Language"
+                >
+                  <Globe className="w-3.5 h-3.5" />
+                  <span>{currentLangObj.flag} {currentLangObj.script} ({currentLangObj.name})</span>
+                  <ChevronDown className="w-3 h-3 opacity-80" />
+                </button>
+
+                {showDashLangMenu && (
+                  <div className="absolute left-0 mt-2 w-56 rounded-2xl shadow-2xl bg-white dark:bg-[#151F32] border border-slate-200 dark:border-slate-800 p-2 text-xs z-50 text-slate-800 dark:text-slate-100 max-h-72 overflow-y-auto animate-in fade-in">
+                    <div className="px-2.5 py-1 font-bold text-[11px] text-slate-400 border-b border-slate-100 dark:border-slate-800 mb-1">
+                      {t('languageSwitcherTitle') || 'Select Language'}
+                    </div>
+                    {SUPPORTED_LANGUAGES.map((lang) => {
+                      const isSelected = activeLangId === lang.id;
+                      return (
+                        <button
+                          key={lang.id}
+                          type="button"
+                          onClick={() => handleDashChangeLanguage(lang.id)}
+                          className={`w-full text-left px-3 py-2 rounded-xl flex items-center justify-between transition-colors ${
+                            isSelected
+                              ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold'
+                              : 'hover:bg-slate-100 dark:hover:bg-slate-800 opacity-90'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2">
+                            <span>{lang.flag}</span>
+                            <span>{lang.script} ({lang.name})</span>
+                          </div>
+                          {isSelected && <Check className="w-3.5 h-3.5 text-emerald-500" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             </div>
+
             <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
               {t('welcomeBack')}, {user?.full_name || t('learnerProfile')}!
             </h1>
             <p className="text-emerald-100 text-sm leading-relaxed">
-              {t('youAreLearning')} <strong>{data?.learning_language || language || user?.learning_language || 'English'}</strong>. {t('keepMomentum')}
+              {t('youAreLearning')} <strong>{currentLangObj.name} ({currentLangObj.script})</strong>. {t('keepMomentum')}
             </p>
           </div>
         </div>

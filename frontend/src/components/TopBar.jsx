@@ -192,16 +192,16 @@ const TopBar = ({ isEmbedded = false }) => {
                   <h4 className="font-bold text-sm">{t('notifications')}</h4>
                   {unreadCount > 0 && (
                     <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-semibold">
-                      {unreadCount} {t('newBadge')}
+                      {unreadCount} {t('newBadge') || 'new'}
                     </span>
                   )}
                 </div>
                 {unreadCount > 0 && (
                   <button
                     onClick={handleMarkAllRead}
-                    className="text-xs text-emerald-500 hover:text-emerald-400 font-medium"
+                    className="text-xs text-emerald-500 hover:text-emerald-400 font-bold px-2 py-1 rounded-lg hover:bg-emerald-500/10 transition-colors"
                   >
-                    {t('markAllRead')}
+                    {t('markAllRead') || 'Mark all as read'}
                   </button>
                 )}
               </div>
@@ -217,7 +217,7 @@ const TopBar = ({ isEmbedded = false }) => {
                     <div
                       key={notif.id}
                       onClick={() => !notif.is_read && handleMarkRead(notif.id)}
-                      className={`p-2.5 rounded-xl border transition-all cursor-pointer flex gap-3 items-start ${
+                      className={`p-3 rounded-xl border transition-all flex gap-3 items-start ${
                         notif.is_read 
                           ? 'opacity-60 bg-transparent' 
                           : 'bg-emerald-500/10 border-emerald-500/30'
@@ -228,12 +228,25 @@ const TopBar = ({ isEmbedded = false }) => {
                     >
                       <span className="text-lg leading-none shrink-0 mt-0.5">{notif.icon || '📢'}</span>
                       <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-xs leading-tight">{notif.title}</p>
-                        <p className="text-[11px] mt-0.5 text-gray-400 line-clamp-2">{notif.message}</p>
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="font-semibold text-xs leading-tight">{notif.title}</p>
+                          {!notif.is_read ? (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleMarkRead(notif.id);
+                              }}
+                              className="shrink-0 text-[10px] px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 font-bold transition-all"
+                            >
+                              {t('markAsRead') || 'Mark as Read'}
+                            </button>
+                          ) : (
+                            <span className="shrink-0 text-[10px] text-gray-400 font-medium">Read</span>
+                          )}
+                        </div>
+                        <p className="text-[11px] mt-1 text-gray-400 line-clamp-2">{notif.message}</p>
                       </div>
-                      {!notif.is_read && (
-                        <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0 mt-1.5" />
-                      )}
                     </div>
                   ))
                 )}
