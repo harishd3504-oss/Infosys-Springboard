@@ -6,8 +6,152 @@ import AppLayout from '../layouts/AppLayout';
 import AudioRecorder from '../components/AudioRecorder';
 import { 
   BookOpen, Edit3, Type, Volume2, Mic, CheckCircle2, ArrowRight, RefreshCw, Award,
-  Filter, Star, TrendingUp, Sparkles
+  Filter, Star, TrendingUp, VolumeX
 } from 'lucide-react';
+
+const LANGUAGE_VOICE_MAP = {
+  'English': 'en-US',
+  'Hindi': 'hi-IN',
+  'Tamil': 'ta-IN',
+  'Telugu': 'te-IN',
+  'Kannada': 'kn-IN',
+  'Malayalam': 'ml-IN',
+  'Marathi': 'mr-IN',
+  'Gujarati': 'gu-IN',
+  'Bengali': 'bn-IN',
+  'Punjabi': 'pa-IN'
+};
+
+const MULTI_LANG_ASSESSMENT_CONTENT = {
+  English: {
+    readingPassage: '"Aarav wakes up at 6:00 AM every morning. He drinks a warm glass of water, reads a daily news passage, and walks to his community workshop."',
+    readingQuestions: [
+      { id: 'q1', q: 'Why does Aarav wake up early?', opts: ["To read and walk", "To watch TV", "To travel", "To sleep"] },
+      { id: 'q2', q: 'What time does he wake up?', opts: ["6:00 AM", "7:00 AM", "5:00 AM", "8:00 AM"] },
+      { id: 'q3', q: 'What does he drink first?', opts: ["Warm water", "Coffee", "Tea", "Milk"] },
+      { id: 'q4', q: 'What does he read?', opts: ["News passage", "Comics", "Novels", "Recipes"] },
+      { id: 'q5', q: 'Where does he walk to?', opts: ["Community workshop", "School", "Hospital", "Park"] }
+    ],
+    writingPrompts: [
+      "Write 1 sentence introducing yourself in English.",
+      "Write about your favorite food.",
+      "Describe the weather today.",
+      "Write down a greeting to a friend.",
+      "Write a sentence about your family."
+    ],
+    vocabQuestions: [
+      { id: 'v1', q: 'Select the word that means "a bound set of printed pages for reading":', opts: ["Book", "Table", "Bicycle", "Water"] },
+      { id: 'v2', q: 'What do you call the meal eaten in the morning?', opts: ["Breakfast", "Lunch", "Dinner", "Snack"] },
+      { id: 'v3', q: 'Which word describes someone who is happy?', opts: ["Joyful", "Angry", "Sad", "Tired"] },
+      { id: 'v4', q: 'What is the opposite of "Hot"?', opts: ["Cold", "Warm", "Boiling", "Spicy"] },
+      { id: 'v5', q: 'A place where children go to learn:', opts: ["School", "Market", "Bank", "Hospital"] }
+    ],
+    listeningPrompts: [
+      { id: 'l1', prompt: "Welcome to Sahaayak AI Literacy Platform.", opts: ["Welcome to Sahaayak AI Literacy Platform.", "Goodbye from Sahaayak", "Where is Sahaayak?", "What is Sahaayak?"] },
+      { id: 'l2', prompt: "Good morning, let us start our lesson.", opts: ["Good morning, let us start our lesson.", "Good night, go to sleep.", "Good evening, dinner is ready.", "Good afternoon, time to play."] },
+      { id: 'l3', prompt: "Books open doors to new worlds.", opts: ["Books open doors to new worlds.", "Books are closed today.", "Doors are made of wood.", "New worlds are far away."] },
+      { id: 'l4', prompt: "Knowledge is power.", opts: ["Knowledge is power.", "Water is clear.", "Power is electrical.", "Books are heavy."] },
+      { id: 'l5', prompt: "Learning everyday makes you confident.", opts: ["Learning everyday makes you confident.", "Running everyday makes you fast.", "Sleeping everyday makes you lazy.", "Cooking everyday makes you hungry."] }
+    ],
+    speakingTarget: "I am excited to learn with Sahaayak."
+  },
+  Hindi: {
+    readingPassage: '"आरव हर सुबह 6:00 बजे उठता है। वह एक गिलास गुनगुना पानी पीता है, दैनिक समाचार पढ़ता है और कार्यशाला में जाता है।"',
+    readingQuestions: [
+      { id: 'q1', q: 'आरव सुबह जल्दी क्यों उठता है?', opts: ["पढ़ने और टहलने के लिए", "टीवी देखने के लिए", "यात्रा के लिए", "सोने के लिए"] },
+      { id: 'q2', q: 'वह कितने बजे उठता है?', opts: ["6:00 AM", "7:00 AM", "5:00 AM", "8:00 AM"] },
+      { id: 'q3', q: 'वह सबसे पहले क्या पीता है?', opts: ["गुनगुना पानी", "कॉफी", "चाय", "दूध"] },
+      { id: 'q4', q: 'वह क्या पढ़ता है?', opts: ["समाचार पत्र", "कॉमिक्स", "उपन्यास", "रेसिपी"] },
+      { id: 'q5', q: 'वह कहाँ जाता है?', opts: ["कार्यशाला", "स्कूल", "अस्पताल", "पार्क"] }
+    ],
+    writingPrompts: [
+      "हिंदी में अपना परिचय देने वाला 1 वाक्य लिखें।",
+      "अपने पसंदीदा भोजन के बारे में लिखें।",
+      "आज के मौसम का वर्णन करें।",
+      "मित्र को अभिवादन लिखें।",
+      "अपने परिवार के बारे में 1 वाक्य लिखें।"
+    ],
+    vocabQuestions: [
+      { id: 'v1', q: 'पढ़ने की पुस्तकों के संग्रह को क्या कहते हैं?', opts: ["किताब (Book)", "मेज (Table)", "साइकिल (Bicycle)", "पानी (Water)"] },
+      { id: 'v2', q: 'सुबह खाए जाने वाले भोजन को क्या कहते हैं?', opts: ["नाश्ता (Breakfast)", "दोपहर का खाना (Lunch)", "रात का खाना (Dinner)", "स्नैक (Snack)"] },
+      { id: 'v3', q: 'प्रसन्न व्यक्ति को क्या कहते हैं?', opts: ["आनंदित (Joyful)", "क्रोधित (Angry)", "उदास (Sad)", "थका (Tired)"] },
+      { id: 'v4', q: 'गरम का विलोम शब्द क्या है?', opts: ["ठंडा (Cold)", "गुनगुना (Warm)", "उबलता (Boiling)", "तीखा (Spicy)"] },
+      { id: 'v5', q: 'जहाँ बच्चे पढ़ने जाते हैं वह स्थान:', opts: ["स्कूल (School)", "बाज़ार (Market)", "बैंक (Bank)", "अस्पताल (Hospital)"] }
+    ],
+    listeningPrompts: [
+      { id: 'l1', prompt: "सहायक एआई साक्षरता मंच में आपका स्वागत है।", opts: ["सहायक एआई साक्षरता मंच में आपका स्वागत है।", "सहायक से अलविदा", "सहायक कहाँ है?", "सहायक क्या है?"] },
+      { id: 'l2', prompt: "सुप्रभात, आइए अपना पाठ शुरू करें।", opts: ["सुप्रभात, आइए अपना पाठ शुरू करें।", "शुभ रात्रि, सो जाओ।", "शुभ संध्या, खाना तैयार है।", "शुभ दोपहर, खेलने का समय।"] },
+      { id: 'l3', prompt: "किताबें ज्ञान के द्वार खोलती हैं।", opts: ["किताबें ज्ञान के द्वार खोलती हैं।", "किताबें आज बंद हैं।", "दरवाजे लकड़ी के हैं।", "नयी दुनिया दूर है।"] },
+      { id: 'l4', prompt: "ज्ञान ही शक्ति है।", opts: ["ज्ञान ही शक्ति है।", "पानी साफ़ है।", "बिजली तेज़ है।", "किताबें भारी हैं।"] },
+      { id: 'l5', prompt: "रोज़ सीखना आपको आत्मविश्वासी बनाता है।", opts: ["रोज़ सीखना आपको आत्मविश्वासी बनाता है।", "रोज़ दौड़ना तेज़ बनाता है।", "रोज़ सोना आलसी बनाता है।", "रोज़ खाना भूखा बनाता है।"] }
+    ],
+    speakingTarget: "मैं सहायक के साथ सीखने के लिए उत्साहित हूँ।"
+  },
+  Tamil: {
+    readingPassage: '"ஆரவ் தினமும் காலை 6:00 மணிக்கு எழுவார். அவர் ஒரு டம்ளர் வெதுவெதுப்பான நீர் அருந்தி, நாளிதழ் படித்துவிட்டு பட்டறைக்குச் செல்வார்."',
+    readingQuestions: [
+      { id: 'q1', q: 'ஆரவ் ஏன் அதிகாலையில் எழுகிறார்?', opts: ["படிக்கவும் நடைபயிற்சி செய்யவும்", "டிவி பார்க்க", "பயணம் செய்ய", "தூங்க"] },
+      { id: 'q2', q: 'அவர் எத்தனை மணிக்கு எழுகிறார்?', opts: ["காலை 6:00", "காலை 7:00", "காலை 5:00", "காலை 8:00"] },
+      { id: 'q3', q: 'அவர் முதலில் என்ன அருந்துகிறார்?', opts: ["வெதுவெதுப்பான நீர்", "காபி", "டீ", "பால்"] },
+      { id: 'q4', q: 'அவர் என்ன படிக்கிறார்?', opts: ["நாளிதழ்", "காமிக்ஸ்", "நாவல்", "சமையல் குறிப்பு"] },
+      { id: 'q5', q: 'அவர் எங்கு செல்கிறார்?', opts: ["பட்டறை (Workshop)", "பள்ளி", "மருத்துவமனை", "பூங்கா"] }
+    ],
+    writingPrompts: [
+      "தமிழில் உங்களை அறிமுகப்படுத்தும் 1 வாக்கியம் எழுதுங்கள்.",
+      "உங்களுக்கு பிடித்த உணவைப் பற்றி எழுதுங்கள்.",
+      "இன்றைய வானிலையை விவரியுங்கள்.",
+      "நண்பருக்கு ஒரு வாழ்த்து எழுதுங்கள்.",
+      "உங்கள் குடும்பத்தைப் பற்றி ஒரு வாக்கியம் எழுதுங்கள்."
+    ],
+    vocabQuestions: [
+      { id: 'v1', q: 'வாசிப்பதற்கான பக்கங்களின் தொகுப்பு எது?', opts: ["புத்தகம் (Book)", "மேஜை (Table)", "மிதிவண்டி (Bicycle)", "நீர் (Water)"] },
+      { id: 'v2', q: 'காலையில் உண்ணும் உணவு எது?', opts: ["காலை உணவு (Breakfast)", "மதிய உணவு (Lunch)", "இரவு உணவு (Dinner)", "சிற்றுண்டி (Snack)"] },
+      { id: 'v3', q: 'மகிழ்ச்சியாக இருக்கும் நபரை குறிக்கும் சொல்:', opts: ["மகிழ்ச்சியானவர் (Joyful)", "கோபமானவர் (Angry)", "வருத்தமானவர் (Sad)", "சோர்வானவர் (Tired)"] },
+      { id: 'v4', q: 'சூடு என்பதன் எதிர்ச்சொல் எது?', opts: ["குளிர் (Cold)", "மிதமான சூடு (Warm)", "கொதிக்கும் (Boiling)", "காரமான (Spicy)"] },
+      { id: 'v5', q: 'குழந்தைகள் கற்க செல்லும் இடம் எது?', opts: ["பள்ளி (School)", "சந்தை (Market)", "வங்கி (Bank)", "மருத்துவமனை (Hospital)"] }
+    ],
+    listeningPrompts: [
+      { id: 'l1', prompt: "சஹாயக் ஏஐ கற்றல் தளத்திற்கு நல்வரவு.", opts: ["சஹாயக் ஏஐ கற்றல் தளத்திற்கு நல்வரவு.", "சஹாயக் விடைபெறுகிறது", "சஹாயக் எங்கே?", "சஹாயக் என்றால் என்ன?"] },
+      { id: 'l2', prompt: "காலை வணக்கம், பாடத்தைத் தொடங்குவோம்.", opts: ["காலை வணக்கம், பாடத்தைத் தொடங்குவோம்.", "இரவு வணக்கம், தூங்கச் செல்லுங்கள்.", "மாலை வணக்கம், உணவு தயார்.", "மதிய வணக்கம், விளையாட நேரம்."] },
+      { id: 'l3', prompt: "புத்தகங்கள் புதிய உலகத்தின் கதவுகளைத் திறக்கின்றன.", opts: ["புத்தகங்கள் புதிய உலகத்தின் கதவுகளைத் திறக்கின்றன.", "புத்தகங்கள் மூடப்பட்டுள்ளன.", "கதவுகள் மரத்தால் ஆனவை.", "புதிய உலகம் தொலைவில் உள்ளது."] },
+      { id: 'l4', prompt: "அறிவே ஆற்றல்.", opts: ["அறிவே ஆற்றல்.", "நீர் தெளிவானது.", "மின்சாரம் வேகமானது.", "புத்தகங்கள் கனமானவை."] },
+      { id: 'l5', prompt: "தினமும் கற்பது நம்பிக்கையைத் தரும்.", opts: ["தினமும் கற்பது நம்பிக்கையைத் தரும்.", "தினமும் ஓடுவது வேகத்தைத் தரும்.", "தினமும் தூங்குவது சோம்பலைத் தரும்.", "தினமும் சமைப்பது பசியைத் தரும்."] }
+    ],
+    speakingTarget: "நான் சஹாயக் உடன் கற்க ஆர்வமாக உள்ளேன்."
+  },
+  Telugu: {
+    readingPassage: '"ఆరవ్ ప్రతి రోజూ ఉదయం 6:00 గంటలకు నిద్రలేస్తాడు. అతను గోరువెచ్చని నీరు తాగి, దినపత్రిక చదివి వర్క్‌షాప్‌కి వెళ్తాడు."',
+    readingQuestions: [
+      { id: 'q1', q: 'ఆరవ్ ఉదయమే ఎందుకు లేస్తాడు?', opts: ["చదవడానికి మరియు నడవడానికి", "టీవీ చూడటానికి", "ప్రయాణానికి", "నిద్రపోవడానికి"] },
+      { id: 'q2', q: 'అతను ఏ సమయానికి నిద్రలేస్తాడు?', opts: ["ఉదయం 6:00", "ఉదయం 7:00", "ఉదయం 5:00", "ఉదయం 8:00"] },
+      { id: 'q3', q: 'అతను మొదట ఏమి తాగుతాడు?', opts: ["గోరువెచ్చని నీరు", "కాఫీ", "టీ", "పాలు"] },
+      { id: 'q4', q: 'అతను ఏమి చదువుతాడు?', opts: ["దినపత్రిక", "కామిక్స్", "నవలలు", "వంటకాల పుస్తకం"] },
+      { id: 'q5', q: 'అతను ఎక్కడికి వెళ్తాడు?', opts: ["వర్క్‌షాప్", "పాఠశాల", "ఆసుపత్రి", "పార్క్"] }
+    ],
+    writingPrompts: [
+      "తెలుగులో మీ గురించి 1 వాక్యం రాయండి.",
+      "మీకు ఇష్టమైన ఆహారం గురించి రాయండి.",
+      "ఈరోజు వాతావరణం గురించి రాయండి.",
+      "స్నేహితుడికి శుభాకాంక్షలు రాయండి.",
+      "మీ కుటుంబం గురించి 1 వాక్యం రాయండి."
+    ],
+    vocabQuestions: [
+      { id: 'v1', q: 'చదవడానికి ఉపయోగించే పుస్తకాన్ని ఏమంటారు?', opts: ["పుస్తకం (Book)", "బల్ల (Table)", "సైకిల్ (Bicycle)", "నీరు (Water)"] },
+      { id: 'v2', q: 'ఉదయం తినే ఆహారాన్ని ఏమంటారు?', opts: ["అల్పాహారం (Breakfast)", "మధ్యాహ్న భోజనం (Lunch)", "రాత్రి భోజనం (Dinner)", "స్నాక్స్ (Snack)"] },
+      { id: 'v3', q: 'సంతోషంగా ఉన్న వ్యక్తిని ఏమంటారు?', opts: ["ఆనందంగా (Joyful)", "కోపంగా (Angry)", "బాధగా (Sad)", "అలసిపోయి (Tired)"] },
+      { id: 'v4', q: 'వేడి కి వ్యతిరేక పదం ఏమిటి?', opts: ["చల్లని (Cold)", "గోరువెచ్చని (Warm)", "మరుగుతున్న (Boiling)", "కారంగా (Spicy)"] },
+      { id: 'v5', q: 'పిల్లలు చదువుకోవడానికి వెళ్లే ప్రదేశం:', opts: ["పాఠశాల (School)", "మార్కెట్ (Market)", "బ్యాంక్ (Bank)", "ఆసుపత్రి (Hospital)"] }
+    ],
+    listeningPrompts: [
+      { id: 'l1', prompt: "సహాయక్ ఏఐ అభ్యాస వేదికకు స్వాగతం.", opts: ["సహాయక్ ఏఐ అభ్యాస వేదికకు స్వాగతం.", "సహాయక్ నుండి సెలవు", "సహాయక్ ఎక్కడ ఉంది?", "సహాయక్ అంటే ఏమిటి?"] },
+      { id: 'l2', prompt: "శుభోదయం, మన పాఠం ప్రారంభిద్దాం.", opts: ["శుభోదయం, మన పాఠం ప్రారంభిద్దాం.", "శుభరాత్రి, నిద్రపోండి.", "శుభ సాయంత్రం, భోజనం సిద్ధం.", "శుభ మధ్యాహ్నం, ఆట సమయం."] },
+      { id: 'l3', prompt: "పుస్తకాలు కొత్త ప్రపంచానికి ద్వారాలు తెరుస్తాయి.", opts: ["పుస్తకాలు కొత్త ప్రపంచానికి ద్వారాలు తెరుస్తాయి.", "పుస్తకాలు మూసివేసారు.", "తలుపులు చెక్కతో చేసినవి.", "కొత్త ప్రపంచం దూరంగా ఉంది."] },
+      { id: 'l4', prompt: "జ్ఞానమే మహా నిధి.", opts: ["జ్ఞానమే మహా నిధి.", "నీరు స్వచ్ఛమైనది.", "విద్యుత్ వేగవంతమైనది.", "పుస్తకాలు బరువుగా ఉన్నాయి."] },
+      { id: 'l5', prompt: "రోజూ నేర్చుకోవడం ఆత్మవిశ్వాసాన్ని ఇస్తుంది.", opts: ["రోజూ నేర్చుకోవడం ఆత్మవిశ్వాసాన్ని ఇస్తుంది.", "రోజూ పరిగెత్తడం వేగం ఇస్తుంది.", "రోజూ నిద్రపోవడం బద్ధకం ఇస్తుంది.", "రోజూ వండడం ఆకలి వేస్తుంది."] }
+    ],
+    speakingTarget: "నేను సహాయక్‌తో నేర్చుకోవడానికి ఉత్సాహంగా ఉన్నాను."
+  }
+};
 
 export default function AssessmentPage() {
   const { user, markOnboarded } = useAuth();
@@ -19,7 +163,6 @@ export default function AssessmentPage() {
   const [voiceFeedback, setVoiceFeedback] = useState(null);
   const [result, setResult] = useState(null);
 
-  // Form State for 5 questions each
   const [readingAns, setReadingAns] = useState({});
   const [writingResp, setWritingResp] = useState({});
   const [vocabAns, setVocabAns] = useState({});
@@ -29,6 +172,9 @@ export default function AssessmentPage() {
 
   const targetLang = user?.learning_language || 'English';
 
+  // Get active multi-language content set or default to English
+  const content = MULTI_LANG_ASSESSMENT_CONTENT[targetLang] || MULTI_LANG_ASSESSMENT_CONTENT['English'];
+
   const sections = [
     { id: 'reading', label: '1. Reading', icon: BookOpen },
     { id: 'writing', label: '2. Writing', icon: Edit3 },
@@ -36,6 +182,15 @@ export default function AssessmentPage() {
     { id: 'listening', label: '4. Listening', icon: Volume2 },
     { id: 'speaking', label: '5. Speaking & Voice', icon: Mic },
   ];
+
+  const speakPrompt = (text) => {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = LANGUAGE_VOICE_MAP[targetLang] || 'en-US';
+      window.speechSynthesis.speak(utterance);
+    }
+  };
 
   const handleVoiceRecorded = async (targetText, base64Audio, liveTranscript) => {
     setSpeakingTranscript(liveTranscript || targetText);
@@ -64,7 +219,7 @@ export default function AssessmentPage() {
         writing_response: writingResp,
         vocabulary_answers: vocabAns,
         listening_answers: listeningAns,
-        speaking_transcript: speakingTranscript || "I am excited to learn with Sahaayak.",
+        speaking_transcript: speakingTranscript || content.speakingTarget,
         pronunciation_score_input: pronunciationScore
       };
 
@@ -73,7 +228,7 @@ export default function AssessmentPage() {
       
       const normalizedResult = {
         ...raw,
-        overallScore: Math.round(raw.total_score ?? raw.overallScore ?? 75),
+        overallScore: Math.round(raw.total_score ?? raw.overallScore ?? 80),
         assigned_level: raw.assigned_level ?? 'Beginner',
         scores: {
           reading: Math.round(raw.reading_score ?? raw.scores?.reading ?? 80),
@@ -90,7 +245,6 @@ export default function AssessmentPage() {
       }
     } catch (err) {
       console.error("Assessment submission error:", err);
-      // Fallback local scoring if server error
       const normalizedResult = {
         overallScore: 80,
         assigned_level: 'Beginner',
@@ -154,20 +308,14 @@ export default function AssessmentPage() {
             {activeTab === 'reading' && (
               <div className="space-y-6 animate-in fade-in">
                 <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-2">
-                  <p className="text-xs uppercase font-semibold text-emerald-600 dark:text-emerald-400">Reading Passage</p>
+                  <p className="text-xs uppercase font-semibold text-emerald-600 dark:text-emerald-400">Reading Passage ({targetLang})</p>
                   <p className="text-base font-medium text-slate-800 dark:text-slate-200 leading-relaxed">
-                    "Aarav wakes up at 6:00 AM every morning. He drinks a warm glass of water, reads a daily news passage, and walks to his community workshop."
+                    {content.readingPassage}
                   </p>
                 </div>
 
                 <div className="space-y-6">
-                  {[
-                    { id: 'q1', q: 'Why does Aarav wake up early?', opts: ["To read and walk", "To watch TV", "To travel", "To sleep"] },
-                    { id: 'q2', q: 'What time does he wake up?', opts: ["6:00 AM", "7:00 AM", "5:00 AM", "8:00 AM"] },
-                    { id: 'q3', q: 'What does he drink first?', opts: ["Warm water", "Coffee", "Tea", "Milk"] },
-                    { id: 'q4', q: 'What does he read?', opts: ["News passage", "Comics", "Novels", "Recipes"] },
-                    { id: 'q5', q: 'Where does he walk to?', opts: ["Community workshop", "School", "Hospital", "Park"] }
-                  ].map((item, qIdx) => (
+                  {content.readingQuestions.map((item, qIdx) => (
                     <div key={item.id} className="space-y-3">
                       <label className="block text-sm font-semibold text-slate-900 dark:text-white">
                         {qIdx + 1}. {item.q}
@@ -204,22 +352,16 @@ export default function AssessmentPage() {
             {activeTab === 'writing' && (
               <div className="space-y-6 animate-in fade-in">
                 <div className="space-y-4">
-                  {[
-                    { id: 'w1', label: `Write 1 simple sentence introducing yourself in ${targetLang}.` },
-                    { id: 'w2', label: 'Write about your favorite food.' },
-                    { id: 'w3', label: 'Describe the weather today.' },
-                    { id: 'w4', label: 'Write down a greeting to a friend.' },
-                    { id: 'w5', label: 'Write a sentence about your family.' }
-                  ].map((item, idx) => (
-                    <div key={item.id} className="space-y-2">
+                  {content.writingPrompts.map((promptText, idx) => (
+                    <div key={`w${idx + 1}`} className="space-y-2">
                       <label className="block text-sm font-semibold text-slate-900 dark:text-white">
-                        {idx + 1}. {item.label}
+                        {idx + 1}. {promptText}
                       </label>
                       <input
                         type="text"
-                        value={writingResp[item.id] || ''}
-                        onChange={(e) => setWritingResp({ ...writingResp, [item.id]: e.target.value })}
-                        placeholder="Type your sentence here..."
+                        value={writingResp[`w${idx + 1}`] || ''}
+                        onChange={(e) => setWritingResp({ ...writingResp, [`w${idx + 1}`]: e.target.value })}
+                        placeholder={`Type in ${targetLang}...`}
                         className="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:ring-2 focus:ring-emerald-500 text-slate-900 dark:text-white"
                       />
                     </div>
@@ -239,13 +381,7 @@ export default function AssessmentPage() {
             {activeTab === 'vocabulary' && (
               <div className="space-y-6 animate-in fade-in">
                 <div className="space-y-6">
-                  {[
-                    { id: 'v1', q: 'Select the word that means "a bound set of printed pages for reading":', opts: ["Book", "Table", "Bicycle", "Water"] },
-                    { id: 'v2', q: 'What do you call the meal eaten in the morning?', opts: ["Breakfast", "Lunch", "Dinner", "Snack"] },
-                    { id: 'v3', q: 'Which word describes someone who is happy?', opts: ["Joyful", "Angry", "Sad", "Tired"] },
-                    { id: 'v4', q: 'What is the opposite of "Hot"?', opts: ["Cold", "Warm", "Boiling", "Spicy"] },
-                    { id: 'v5', q: 'A place where children go to learn:', opts: ["School", "Market", "Bank", "Hospital"] }
-                  ].map((item, qIdx) => (
+                  {content.vocabQuestions.map((item, qIdx) => (
                     <div key={item.id} className="space-y-3">
                       <label className="block text-sm font-semibold text-slate-900 dark:text-white">
                         {qIdx + 1}. {item.q}
@@ -281,19 +417,21 @@ export default function AssessmentPage() {
             {/* SECTION 4: LISTENING */}
             {activeTab === 'listening' && (
               <div className="space-y-6 animate-in fade-in">
-                <p className="text-xs text-slate-500">Listen to each prompt or read the spoken clue and select the correct matching statement.</p>
+                <p className="text-xs text-slate-500">Click the 🔊 audio button to listen to each prompt spoken in {targetLang}, then select the matching phrase.</p>
                 <div className="space-y-6">
-                  {[
-                    { id: 'l1', prompt: "Spoken Phrase: 'Welcome to Sahaayak'", opts: ["Welcome to Sahaayak", "Goodbye from Sahaayak", "Where is Sahaayak?", "What is Sahaayak?"] },
-                    { id: 'l2', prompt: "Spoken Phrase: 'Good morning, let us start our lesson.'", opts: ["Good morning, let us start our lesson.", "Good night, go to sleep.", "Good evening, dinner is ready.", "Good afternoon, time to play."] },
-                    { id: 'l3', prompt: "Spoken Phrase: 'Books open doors to new worlds.'", opts: ["Books open doors to new worlds.", "Books are closed today.", "Doors are made of wood.", "New worlds are far away."] },
-                    { id: 'l4', prompt: "Spoken Phrase: 'Knowledge is power.'", opts: ["Knowledge is power.", "Water is clear.", "Power is electrical.", "Books are heavy."] },
-                    { id: 'l5', prompt: "Spoken Phrase: 'Learning everyday makes you confident.'", opts: ["Learning everyday makes you confident.", "Running everyday makes you fast.", "Sleeping everyday makes you lazy.", "Cooking everyday makes you hungry."] }
-                  ].map((item, qIdx) => (
+                  {content.listeningPrompts.map((item, qIdx) => (
                     <div key={item.id} className="space-y-3">
-                      <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-900/40 flex items-center gap-3">
-                        <Volume2 className="w-5 h-5 text-amber-600 shrink-0" />
-                        <span className="text-sm font-semibold text-amber-900 dark:text-amber-300">{item.prompt}</span>
+                      <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-900/40 flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <Volume2 className="w-5 h-5 text-amber-600 shrink-0" />
+                          <span className="text-sm font-semibold text-amber-900 dark:text-amber-300">"{item.prompt}"</span>
+                        </div>
+                        <button
+                          onClick={() => speakPrompt(item.prompt)}
+                          className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-semibold text-xs transition-all shadow-sm flex items-center gap-1 shrink-0"
+                        >
+                          🔊 Play Audio
+                        </button>
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         {item.opts.map((opt, i) => (
@@ -327,13 +465,19 @@ export default function AssessmentPage() {
             {activeTab === 'speaking' && (
               <div className="space-y-6 animate-in fade-in text-center">
                 <div className="p-6 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-4">
-                  <p className="text-xs uppercase font-bold text-slate-400">Read out loud (Max 30s)</p>
+                  <p className="text-xs uppercase font-bold text-slate-400">Read out loud in {targetLang} (Max 30s)</p>
                   <p className="text-xl font-extrabold text-emerald-600 dark:text-emerald-400">
-                    "I am excited to learn with Sahaayak."
+                    "{content.speakingTarget}"
                   </p>
+                  <button
+                    onClick={() => speakPrompt(content.speakingTarget)}
+                    className="inline-flex items-center gap-2 px-4 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-300 transition-all"
+                  >
+                    🔊 Listen to Sample Pronunciation
+                  </button>
                   <AudioRecorder
-                    targetText="I am excited to learn with Sahaayak."
-                    onRecordingComplete={handleVoiceRecorded}
+                    targetText={content.speakingTarget}
+                    onComplete={handleVoiceRecorded}
                   />
                   {evaluatingVoice && (
                     <p className="text-xs text-slate-400 animate-pulse">Evaluating pronunciation score...</p>

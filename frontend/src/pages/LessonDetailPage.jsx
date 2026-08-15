@@ -11,6 +11,7 @@ import {
 export default function LessonDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   const [lesson, setLesson] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -51,7 +52,12 @@ export default function LessonDetailPage() {
       window.speechSynthesis.cancel();
       const cleanText = text.replace(/🔊/g, '').replace(/Listen to the sound/g, '').trim();
       const utterance = new SpeechSynthesisUtterance(cleanText || "A");
-      utterance.lang = 'en-US';
+      const langMap = {
+        'English': 'en-US', 'Hindi': 'hi-IN', 'Tamil': 'ta-IN', 'Telugu': 'te-IN',
+        'Kannada': 'kn-IN', 'Malayalam': 'ml-IN', 'Marathi': 'mr-IN', 'Gujarati': 'gu-IN',
+        'Bengali': 'bn-IN', 'Punjabi': 'pa-IN'
+      };
+      utterance.lang = langMap[user?.learning_language || 'English'] || 'en-US';
       utterance.rate = 0.9;
       window.speechSynthesis.speak(utterance);
     }

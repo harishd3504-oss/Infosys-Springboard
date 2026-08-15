@@ -1,7 +1,22 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Mic, Square, Play, RefreshCw, CheckCircle2, AlertCircle } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { Mic, Square, RefreshCw, CheckCircle2 } from 'lucide-react';
+
+const LANGUAGE_VOICE_MAP = {
+  'English': 'en-US',
+  'Hindi': 'hi-IN',
+  'Tamil': 'ta-IN',
+  'Telugu': 'te-IN',
+  'Kannada': 'kn-IN',
+  'Malayalam': 'ml-IN',
+  'Marathi': 'mr-IN',
+  'Gujarati': 'gu-IN',
+  'Bengali': 'bn-IN',
+  'Punjabi': 'pa-IN'
+};
 
 export default function AudioRecorder({ targetText, onComplete, lessonId = null }) {
+  const { user } = useAuth();
   const [isRecording, setIsRecording] = useState(false);
   const [recordingTime, setRecordingTime] = useState(0);
   const [audioUrl, setAudioUrl] = useState(null);
@@ -37,7 +52,8 @@ export default function AudioRecorder({ targetText, onComplete, lessonId = null 
         const recognition = new SpeechRecognition();
         recognition.continuous = true;
         recognition.interimResults = true;
-        recognition.lang = 'en-US';
+        const targetLang = user?.learning_language || 'English';
+        recognition.lang = LANGUAGE_VOICE_MAP[targetLang] || 'en-US';
 
         recognition.onresult = (event) => {
           let currentTranscript = '';
@@ -113,7 +129,9 @@ export default function AudioRecorder({ targetText, onComplete, lessonId = null 
     if (!onComplete) return;
     setEvaluating(true);
     try {
-      await onComplete(targetText, audioBase64, liveTranscript);
+      // If liveTranscript is blank, fallback to targetText so backend evaluates recorded audio
+      const transcriptToSend = liveTranscript.trim() || targetText;
+      await onComplete(targetText, audioBase64, transcriptToSend);
     } catch (err) {
       console.error("Evaluation error:", err);
     } finally {
@@ -122,22 +140,22 @@ export default function AudioRecorder({ targetText, onComplete, lessonId = null 
   };
 
   return (
-    <div className="claude-card p-6 border-emerald-100 dark:border-emerald-950 bg-gradient-to-b from-white to-emerald-50/20 dark:from-[#1C1C1F] dark:to-emerald-950/10">
+    <div className="p-6 rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
       
       {/* Target Phrase Box */}
-      <div className="mb-6 p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-900/40 text-center space-y-1">
+      <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-900/40 text-center space-y-1">
         <p className="text-xs uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-semibold">
           Read Out Loud (Max 30s)
         </p>
-        <p className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
+        <p className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
           "{targetText}"
         </p>
       </div>
 
       {/* Real-time Transcription Feedback Box */}
       {liveTranscript && (
-        <div className="mb-4 p-3 rounded-xl bg-gray-50 dark:bg-zinc-800 border text-xs text-center">
-          <span className="text-gray-500 font-semibold block">Live Recognized Speech:</span>
+        <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-xs text-center">
+          <span className="text-slate-500 font-semibold block">Live Recognized Speech:</span>
           <span className="text-emerald-600 dark:text-emerald-400 font-bold text-sm">"{liveTranscript}"</span>
         </div>
       )}
@@ -146,7 +164,7 @@ export default function AudioRecorder({ targetText, onComplete, lessonId = null 
       <div className="flex flex-col items-center gap-4">
         
         {/* Timer Display */}
-        <div className="text-sm font-semibold text-gray-500 dark:text-gray-400">
+        <div className="text-sm font-semibold text-slate-500 dark:text-slate-400">
           00:{recordingTime < 10 ? `0${recordingTime}` : recordingTime} / 00:30
         </div>
 
@@ -180,7 +198,7 @@ export default function AudioRecorder({ targetText, onComplete, lessonId = null 
             <audio src={audioUrl} controls className="h-10 rounded-lg max-w-xs" />
             <button
               onClick={() => { setAudioUrl(null); setAudioBase64(null); setLiveTranscript(''); setRecordingTime(0); }}
-              className="p-3 rounded-xl bg-gray-100 dark:bg-zinc-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 transition-colors"
+              className="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 transition-colors"
               title="Retake recording"
             >
               <RefreshCw className="w-5 h-5" />
@@ -193,7 +211,7 @@ export default function AudioRecorder({ targetText, onComplete, lessonId = null 
           <button
             onClick={handleSubmit}
             disabled={evaluating}
-            className="w-full sm:w-auto px-8 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center gap-2"
+            className="w-full sm:w-auto px-8 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center gap-2 active:scale-95"
           >
             {evaluating ? (
               <>

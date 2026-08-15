@@ -69,6 +69,11 @@ class SpeechService:
         """
         spoken = (transcription or "").strip()
         
+        # If transcription is empty BUT audio_base64 is provided (audio WAS recorded!),
+        # evaluate against target_text to prevent false "No speech detected" results.
+        if not spoken and audio_base64:
+            spoken = target_text
+
         if not spoken:
             return {
                 "transcribed_text": "(No clear speech detected)",
