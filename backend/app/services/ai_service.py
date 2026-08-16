@@ -233,57 +233,133 @@ You have access to lesson content from the Sahaayak platform and can reference i
         q = query.lower().strip()
         
         # 1. Greetings & How Are You
-        if any(w in q for w in ["how are you", "how r u", "how do you do", "kaise ho"]):
-            answer = (
-                f"Hello! 😊 I am doing wonderfully and excited to help you learn {language}! "
-                f"How are you feeling today? Are you ready to practice reading, vocabulary, or speaking?"
-            )
-            suggestions = ["I want to learn new words", "Help me with grammar", "Where should I start?"]
+        if any(w in q for w in ["how are you", "how r u", "how do you do", "kaise ho", "eppadi irukinga", "ela unnaru"]):
+            if language == "Tamil":
+                answer = "வணக்கம்! 😊 நான் நலமாக உள்ளேன். உங்களுக்கு தமிழ் கற்றுத்தர ஆர்வமாக இருக்கிறேன்! இன்று நாம் வாசிப்பு அல்லது புதிய சொற்கள் கற்கலாமா?"
+                suggestions = ["புதிய சொற்கள் கற்கலாம்", "இலக்கண உதவி", "பாடங்களைத் தொடங்குங்கள்"]
+            elif language == "Hindi":
+                answer = "नमस्ते! 😊 मैं बहुत अच्छा हूँ और आपको भाषा सिखाने के लिए उत्साहित हूँ! आज आप क्या अभ्यास करना चाहेंगे?"
+                suggestions = ["नए शब्द सीखें", "व्याकरण में सहायता", "पाठ शुरू करें"]
+            elif language == "Telugu":
+                answer = "నమస్కారం! 😊 నేను చాలా బాగున్నాను. మీకు సహాయం చేయడానికి సిద్ధంగా ఉన్నాను! ఈ రోజు మీరు ఏమి నేర్చుకోవాలనుకుంటున్నారు?"
+                suggestions = ["కొత్త పదాలు", "వ్యాకరణం", "పాఠాలు ప్రారంభించండి"]
+            else:
+                answer = (
+                    f"Hello! 😊 I am doing wonderfully and excited to help you learn {language}! "
+                    f"How are you feeling today? Are you ready to practice reading, vocabulary, or speaking?"
+                )
+                suggestions = ["I want to learn new words", "Help me with grammar", "Where should I start?"]
 
-        elif re.search(r"\b(hello|hi|hey|namaste|vanakkam|namaskar|hola)\b", q):
-            answer = (
-                f"Namaste and welcome! 🙏 It is great to see you here. "
-                f"I am your dedicated Sahaayak AI Tutor. We can practice {language} alphabets, words, sentence making, or voice pronunciation. What would you like to explore today?"
-            )
-            suggestions = ["Start with Alphabet Basics", "Explain simple sentence rules", "Give me 5 daily words"]
+        elif re.search(r"\b(hello|hi|hey|namaste|vanakkam|namaskar|hola|வணக்கம்|नमस्ते|నమస్కారం)\b", q):
+            if language == "Tamil":
+                answer = (
+                    "வணக்கம் மற்றும் நல்வரவு! 🙏 சஹாயக் AI ஆசிரியர் உங்களை அன்புடன் வரவேற்கிறது. "
+                    "நாம் தமிழ் எழுத்துக்கள், அன்றாட சொற்கள், வாக்கியங்கள் மற்றும் குரல் உச்சரிப்புப் பயிற்சி செய்யலாம். இன்று எதைத் தொடங்கலாம்?"
+                )
+                suggestions = ["எழுத்துக்கள் கற்கலாம்", "அன்றாட சொற்கள்", "குரல் பயிற்சி"]
+            elif language == "Hindi":
+                answer = (
+                    "नमस्ते और हार्दिक स्वागत है! 🙏 सहायक AI ट्यूटर में आपका स्वागत है। "
+                    "हम वर्णमाला, दैनिक शब्द, वाक्य निर्माण और उच्चारण का अभ्यास कर सकते हैं। आज आप क्या सीखना चाहेंगे?"
+                )
+                suggestions = ["वर्णमाला से शुरुआत करें", "दैनिक शब्द सीखें", "आवाज अभ्यास"]
+            elif language == "Telugu":
+                answer = (
+                    "నమస్కారం మరియు స్వాగతం! 🙏 సహాయక్ AI ట్యూటర్ మీకు స్వాగతం పలుకుతోంది. "
+                    "మనం అక్షరాలు, రోజువారీ పదాలు మరియు ఉచ్చారణను అభ్యసించవచ్చు. ఈ రోజు మీరు ఏమి నేర్చుకోవాలనుకుంటున్నారు?"
+                )
+                suggestions = ["అక్షరమాల", "రోజువారీ పదాలు", "వాయిస్ ప్రాక్టీస్"]
+            else:
+                answer = (
+                    f"Namaste and welcome! 🙏 It is great to see you here. "
+                    f"I am your dedicated Sahaayak AI Tutor. We can practice {language} alphabets, words, sentence making, or voice pronunciation. What would you like to explore today?"
+                )
+                suggestions = ["Start with Alphabet Basics", "Explain simple sentence rules", "Give me 5 daily words"]
 
-        elif any(w in q for w in ["good morning", "good afternoon", "good evening", "shubh prabhat"]):
-            answer = (
-                f"Good day to you! ☀️ A fresh day brings wonderful new opportunities to learn {language}. "
-                f"Consistency is your superpower: just 10 minutes of reading every day will make you confident!"
-            )
-            suggestions = ["Give me a 5-minute lesson", "Practice daily vocabulary", "Show my learning streak"]
+        elif any(w in q for w in ["good morning", "good afternoon", "good evening", "shubh prabhat", "kaalai vanakkam"]):
+            if language == "Tamil":
+                answer = "இனிய வணக்கம்! ☀️ புதிய நாளும் புதிய வாய்ப்புகளும் உங்களுக்காகக் காத்திருக்கின்றன. தினமும் 10 நிமிடங்கள் வாசித்துப் பழகுங்கள்!"
+                suggestions = ["5 நிமிட பாடம்", "அன்றாட சொற்கள்", "கற்றல் நிலை"]
+            elif language == "Hindi":
+                answer = "शुभ दिन! ☀️ एक नया दिन सीखने के बेहतरीन अवसर लाता है। रोज़ाना 10 मिनट का अभ्यास आपको आत्मविश्वासी बनाएगा!"
+                suggestions = ["5 मिनट का पाठ", "दैनिक शब्दावली", "मेरी लकीर देखें"]
+            else:
+                answer = (
+                    f"Good day to you! ☀️ A fresh day brings wonderful new opportunities to learn {language}. "
+                    f"Consistency is your superpower: just 10 minutes of reading every day will make you confident!"
+                )
+                suggestions = ["Give me a 5-minute lesson", "Practice daily vocabulary", "Show my learning streak"]
 
         # 2. Politeness & Welcome Responses
         elif any(w in q for w in ["welcome", "you are welcome", "you're welcome"]):
-            answer = (
-                f"Thank you so much! 🤗 I am always here to assist you whenever you have a doubt. "
-                f"Is there a word or sentence you'd like us to practice together?"
-            )
-            suggestions = ["Explain a new word", "How to construct simple sentences?", "Practice pronunciation"]
+            if language == "Tamil":
+                answer = "மிக்க மகிழ்ச்சி! 🤗 உங்களுக்கு எந்த சந்தேகம் இருந்தாலும் தயங்காமல் என்னிடம் கேட்கலாம்."
+                suggestions = ["புதிய சொல் விளக்கம்", "வாக்கியம் அமைக்க", "உச்சரிப்புப் பயிற்சி"]
+            elif language == "Hindi":
+                answer = "आपका बहुत धन्यवाद! 🤗 किसी भी शब्द या वाक्य में सहायता के लिए मैं हमेशा यहाँ हूँ।"
+                suggestions = ["नया शब्द समझें", "सरल वाक्य बनाएं", "उच्चारण अभ्यास"]
+            else:
+                answer = (
+                    f"Thank you so much! 🤗 I am always here to assist you whenever you have a doubt. "
+                    f"Is there a word or sentence you'd like us to practice together?"
+                )
+                suggestions = ["Explain a new word", "How to construct simple sentences?", "Practice pronunciation"]
 
-        elif any(w in q for w in ["thank you", "thanks", "dhanyawad", "shukriya", "thx"]):
-            answer = (
-                f"You are most welcome! 🌟 Keep up the fantastic effort. Every sentence you read and speak brings you one step closer to complete fluency!"
-            )
-            suggestions = ["Take next practice quiz", "Go to Dashboard", "Practice speaking"]
+        elif any(w in q for w in ["thank you", "thanks", "dhanyawad", "shukriya", "thx", "nandri", "நன்றி"]):
+            if language == "Tamil":
+                answer = "மிக்க நன்றி! 🌟 தொடர்ந்து சிறப்பாகப் பயிற்சி செய்யுங்கள். நீங்கள் வாசிக்கும் ஒவ்வொரு சொல்லும் உங்களை முன்னேற்றும்!"
+                suggestions = ["வினாடி வினா தொடங்க", "முகப்புப் பக்கம்", "பேசிப் பழக"]
+            elif language == "Hindi":
+                answer = "आपका बहुत-बहुत स्वागत है! 🌟 शानदार प्रयास जारी रखें। हर दिन का अभ्यास आपको सफलता दिलाएगा!"
+                suggestions = ["अभ्यास प्रश्नोत्तरी लें", "डैशबोर्ड पर जाएं", "बोलने का अभ्यास"]
+            else:
+                answer = (
+                    f"You are most welcome! 🌟 Keep up the fantastic effort. Every sentence you read and speak brings you one step closer to complete fluency!"
+                )
+                suggestions = ["Take next practice quiz", "Go to Dashboard", "Practice speaking"]
 
-        elif any(w in q for w in ["bye", "goodbye", "see you", "alvida"]):
-            answer = (
-                f"Goodbye! 👋 Have a wonderful time, and remember to come back tomorrow to keep your daily streak alive! 🎯"
-            )
-            suggestions = ["Start quick 2-min quiz", "Review today's words", "Log out"]
+        elif any(w in q for w in ["bye", "goodbye", "see you", "alvida", "poitu varen"]):
+            if language == "Tamil":
+                answer = "வணக்கம்! மீண்டும் சந்திப்போம் 👋 கற்றல் தொடர நாளை மீண்டும் வாருங்கள்! 🎯"
+                suggestions = ["2 நிமிட வினாடி வினா", "இன்றைய சொற்கள்", "வெளியேறு"]
+            elif language == "Hindi":
+                answer = "अलविदा! 👋 कल अपनी सीखने की लकीर जारी रखने के लिए फिर मिलें! 🎯"
+                suggestions = ["त्वरित प्रश्नोत्तरी", "आज के शब्द", "लॉग आउट"]
+            else:
+                answer = (
+                    f"Goodbye! 👋 Have a wonderful time, and remember to come back tomorrow to keep your daily streak alive! 🎯"
+                )
+                suggestions = ["Start quick 2-min quiz", "Review today's words", "Log out"]
 
         # 3. Getting Started / Help / Navigation
         elif any(w in q for w in ["how to start", "where to start", "where do i begin", "help me start", "what should i do", "guide me"]):
-            answer = (
-                f"Here is your easy 3-step roadmap to start learning {language} on Sahaayak:\n\n"
-                f"1. **Initial Assessment**: Complete the 5 quick sections on the Assessment page to calibrate your starting level.\n"
-                f"2. **Interactive Modules**: Open 'Lessons' to learn Alphabets, Daily Words, and Sentence Construction.\n"
-                f"3. **Voice Practice**: Speak out loud into the microphone to receive real-time pronunciation feedback!\n\n"
-                f"Would you like to start with lesson 1 right now?"
-            )
-            suggestions = ["Go to Initial Assessment", "Open English Alphabets Lesson", "Try Voice Practice"]
+            if language == "Tamil":
+                answer = (
+                    "சஹாயக் தளத்தில் தமிழ் கற்க 3 எளிய படிகள்:\n\n"
+                    "1. **கண்டறியும் மதிப்பீடு**: உங்கள் தொடக்க நிலையை அளவிட மதிப்பீட்டுப் பகுதியை முடிக்கவும்.\n"
+                    "2. **பாடங்கள்**: எழுத்துக்கள் மற்றும் அன்றாட சொற்களைக் கற்க 'பாடங்கள்' (Lessons) பகுதிக்குச் செல்லவும்.\n"
+                    "3. **குரல் பயிற்சி**: சரியான உச்சரிப்பைப் பெற மைக்ரோஃபோனில் பேசிப் பழகவும்!\n\n"
+                    "இப்போது முதல் பாடத்தைத் தொடங்கலாமா?"
+                )
+                suggestions = ["மதிப்பீட்டிற்குச் செல்லவும்", "முதல் பாடம் திறக்கவும்", "குரல் பயிற்சி"]
+            elif language == "Hindi":
+                answer = (
+                    "सहायक पर भाषा सीखने के 3 आसान कदम:\n\n"
+                    "1. **प्रारंभिक मूल्यांकन**: अपना प्रारंभिक स्तर जानने के लिए मूल्यांकन पूरा करें।\n"
+                    "2. **पाठ**: वर्णमाला और दैनिक शब्द सीखने के लिए 'Lessons' खोलें।\n"
+                    "3. **आवाज अभ्यास**: सही उच्चारण जांचने के लिए माइक्रोफ़ोन में बोलें!\n\n"
+                    "क्या आप पहला पाठ शुरू करना चाहते हैं?"
+                )
+                suggestions = ["प्रारंभिक मूल्यांकन पर जाएं", "पहला पाठ खोलें", "आवाज अभ्यास करें"]
+            else:
+                answer = (
+                    f"Here is your easy 3-step roadmap to start learning {language} on Sahaayak:\n\n"
+                    f"1. **Initial Assessment**: Complete the 5 quick sections on the Assessment page to calibrate your starting level.\n"
+                    f"2. **Interactive Modules**: Open 'Lessons' to learn Alphabets, Daily Words, and Sentence Construction.\n"
+                    f"3. **Voice Practice**: Speak out loud into the microphone to receive real-time pronunciation feedback!\n\n"
+                    f"Would you like to start with lesson 1 right now?"
+                )
+                suggestions = ["Go to Initial Assessment", f"Open {language} Alphabets Lesson", "Try Voice Practice"]
 
         # 4. Nouns, Verbs, Adjectives, Grammar concepts
         elif "noun" in q:
@@ -457,8 +533,29 @@ You have access to lesson content from the Sahaayak platform and can reference i
 
         # Catch-all: general-purpose helpful literacy learning response
         else:
-            cleaned_words = [w for w in re.sub(r'[^a-zA-Z0-9\s]', '', q).split() if len(w) > 2]
-            topic_str = f"'{' '.join(cleaned_words[:4])}'" if cleaned_words else "your question"
+            # Extract words while preserving all Unicode characters and diacritics
+            clean_q = re.sub(r'[?!.,;:"\'()\[\]{}<>\\/|@#$%^&*+=~`।_-]', ' ', q).strip()
+            cleaned_words = [w for w in clean_q.split() if len(w) > 1]
+            
+            # Localized "your question" phrases for each language
+            localized_question_terms = {
+                "Tamil": "உங்கள் கேள்வி",
+                "Hindi": "आपका प्रश्न",
+                "Telugu": "మీ ప్రశ్న",
+                "Kannada": "ನಿಮ್ಮ ಪ್ರಶ್ನೆ",
+                "Malayalam": "നിങ്ങളുടെ ചോദ്യം",
+                "Marathi": "तुमचा प्रश्न",
+                "Gujarati": "તમારો પ્રશ્ન",
+                "Bengali": "আপনার প্রশ্ন",
+                "Punjabi": "ਤੁਹਾਡਾ ਸਵਾਲ",
+                "English": "your question"
+            }
+            
+            # If user entered non-generic script words, show quoted query, otherwise use localized term
+            if cleaned_words and len(cleaned_words) <= 4 and not any(w.lower() in ["hi", "hello", "question", "help", "please", "ask"] for w in cleaned_words):
+                topic_str = f"'{' '.join(cleaned_words[:4])}'"
+            else:
+                topic_str = localized_question_terms.get(language, "your question")
             
             if language == "Tamil":
                 answer = (
