@@ -835,13 +835,29 @@ const ASSESSMENT_LEVEL_CONTENT = {
   }
 };
 
+const ALL_ASSESSMENT_LANGUAGES = [
+  { id: 'English', name: 'English', script: 'English', flag: '🇬🇧' },
+  { id: 'Hindi', name: 'Hindi', script: 'हिंदी', flag: '🇮🇳' },
+  { id: 'Tamil', name: 'Tamil', script: 'தமிழ்', flag: '🇮🇳' },
+  { id: 'Telugu', name: 'Telugu', script: 'తెలుగు', flag: '🇮🇳' },
+  { id: 'Kannada', name: 'Kannada', script: 'ಕನ್ನಡ', flag: '🇮🇳' },
+  { id: 'Malayalam', name: 'Malayalam', script: 'മലയാളം', flag: '🇮🇳' },
+  { id: 'Marathi', name: 'Marathi', script: 'मराठी', flag: '🇮🇳' },
+  { id: 'Gujarati', name: 'Gujarati', script: 'ગુજરાતી', flag: '🇮🇳' },
+  { id: 'Bengali', name: 'Bengali', script: 'বাংলা', flag: '🇮🇳' },
+  { id: 'Punjabi', name: 'Punjabi', script: 'ਪੰਜਾਬੀ', flag: '🇮🇳' },
+];
+
 export default function AssessmentPage() {
   const { user, markOnboarded, updateLevel } = useAuth();
   const { t, language, lockLanguage, unlockLanguage, isLanguageLocked } = useLanguage();
   const navigate = useNavigate();
 
-  // 3 Selectable Levels state
-  const [selectedLevel, setSelectedLevel] = useState(user?.current_level || null); // 'Beginner' | 'Intermediate' | 'Advanced'
+  // Pre-assessment selection state
+  const [assessmentLang, setAssessmentLang] = useState(language || user?.learning_language || 'English');
+  const [selectedLevel, setSelectedLevel] = useState(user?.current_level || 'Beginner'); // 'Beginner' | 'Intermediate' | 'Advanced'
+  const [isStarted, setIsStarted] = useState(false);
+
   const [activeTab, setActiveTab] = useState('reading');
   const [submitting, setSubmitting] = useState(false);
   const [evaluatingVoice, setEvaluatingVoice] = useState(false);
@@ -855,17 +871,22 @@ export default function AssessmentPage() {
   const [speakingTranscript, setSpeakingTranscript] = useState('');
   const [pronunciationScore, setPronunciationScore] = useState(85.0);
 
-  const targetLang = language || user?.learning_language || 'English';
+  const targetLang = assessmentLang;
 
-  // Automatically lock selected language during active assessment session
+  // Lock selected language ONLY after user clicks "Start Assessment"
   useEffect(() => {
-    if (!result) {
+    if (isStarted && !result) {
       lockLanguage(targetLang, "Initial Diagnostic Assessment");
     }
     return () => {
       unlockLanguage();
     };
-  }, [targetLang, result]);
+  }, [isStarted, targetLang, result]);
+
+  const handleStartAssessment = () => {
+    lockLanguage(assessmentLang, "Active Assessment Session");
+    setIsStarted(true);
+  };
 
 
 
@@ -1050,16 +1071,16 @@ export default function AssessmentPage() {
       <div className="max-w-4xl mx-auto py-6 space-y-6">
         
         {/* Active Assessment Language Lock Banner */}
-        {!result && (
-          <div className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-semibold shadow-sm animate-in fade-in">
-            <div className="flex items-center gap-2">
-              <Lock className="w-4 h-4 text-amber-500 shrink-0" />
+        {isStarted && !result && (
+          <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-amber-900 dark:text-amber-200 text-xs font-semibold shadow-sm animate-in fade-in">
+            <div className="flex items-center gap-2.5">
+              <Lock className="w-4 h-4 text-amber-500 shrink-0 animate-pulse" />
               <span>
-                {t('assessmentLanguageLockedNotice') || `Assessment Session Active: Language is locked to ${targetLang} until submitted.`}
+                {t('assessmentLanguageLockedNotice') || `Assessment in progress: Language is strictly locked to ${targetLang}. Language changes and profile edits are disabled until submitted.`}
               </span>
             </div>
-            <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 uppercase font-extrabold tracking-wider">
-              {t('languageLockedBadge') || 'Locked'}
+            <span className="text-[10px] px-2.5 py-1 rounded-full bg-amber-500/25 text-amber-800 dark:text-amber-300 uppercase font-extrabold tracking-wider flex items-center gap-1">
+              <Lock className="w-3 h-3" /> {t('languageLockedBadge') || 'Locked'}
             </span>
           </div>
         )}
@@ -1068,81 +1089,156 @@ export default function AssessmentPage() {
         <div className="text-center space-y-2">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/60 text-emerald-700 dark:text-emerald-400 text-xs font-semibold">
             <span>Target Language: {targetLang}</span>
-            {selectedLevel && <span>• Selected Level: {selectedLevel}</span>}
+            <span>• Level: {selectedLevel}</span>
           </div>
           <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white">
-            Initial Literacy Assessment ({targetLang})
+            Literacy Assessment ({targetLang})
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400">
-            Select your starting proficiency level to load customized diagnostic questions.
+            {isStarted 
+              ? 'Complete all 5 diagnostic sections below to evaluate your literacy level.' 
+              : 'Select your assessment language and starting proficiency level before entering the assessment.'}
           </p>
         </div>
 
 
-        {/* STEP 1: SELECT LEVEL BEFORE STARTING (OR SWITCH LEVEL) */}
-        {!selectedLevel && !result && (
-          <div className="space-y-6 animate-in fade-in">
-            <div className="text-center space-y-1">
-              <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-                Choose Your Assessment Difficulty Level
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Each level features a completely distinct set of easy, medium, or hard questions.
-              </p>
+        {/* STEP 1: PRE-ASSESSMENT SETUP (SELECT LANGUAGE & DIFFICULTY LEVEL) */}
+        {!isStarted && !result && (
+          <div className="space-y-8 animate-in fade-in">
+            
+            {/* 1. Language Selection */}
+            <div className="p-6 rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <Globe className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                    1. Select Assessment Language
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    Choose the language you wish to be tested in. Language will be locked once you start.
+                  </p>
+                </div>
+                <span className="text-xs px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 font-bold">
+                  {assessmentLang}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 pt-2">
+                {ALL_ASSESSMENT_LANGUAGES.map((lang) => {
+                  const isSelected = assessmentLang === lang.id;
+                  return (
+                    <button
+                      key={lang.id}
+                      type="button"
+                      onClick={() => setAssessmentLang(lang.id)}
+                      className={`p-3 rounded-xl border text-left transition-all flex items-center justify-between ${
+                        isSelected 
+                          ? 'border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold ring-2 ring-emerald-500/20 shadow-sm scale-105' 
+                          : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-900/50 text-slate-700 dark:text-slate-300'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="text-lg">{lang.flag}</span>
+                        <div>
+                          <p className="text-xs font-semibold leading-none">{lang.name}</p>
+                          <p className="text-[10px] opacity-75 mt-0.5">{lang.script}</p>
+                        </div>
+                      </div>
+                      {isSelected && <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            <div className="grid md:grid-cols-3 gap-5">
-              {levels.map((lvl) => {
-                const Icon = lvl.icon;
-                return (
-                  <div
-                    key={lvl.id}
-                    onClick={() => handleSelectLevel(lvl.id)}
-                    className={`p-6 rounded-2xl bg-white dark:bg-[#151F32] border-2 border-slate-200 dark:border-slate-800 transition-all duration-300 cursor-pointer flex flex-col justify-between group shadow-sm hover:shadow-xl ${lvl.borderHover}`}
-                  >
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between">
-                        <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-200 group-hover:scale-110 transition-transform">
-                          <Icon className="w-6 h-6" />
-                        </div>
-                        <span className={`px-2.5 py-1 rounded-lg text-xs font-bold ${lvl.badgeColor}`}>
-                          {lvl.range}
-                        </span>
-                      </div>
+            {/* 2. Difficulty Level Selection */}
+            <div className="space-y-4">
+              <div>
+                <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <Award className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                  2. Select Proficiency Level
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  Each level features distinct questions tailored to foundational, functional, or advanced literacy.
+                </p>
+              </div>
 
-                      <div>
-                        <span className="text-[11px] uppercase tracking-wider font-semibold text-emerald-600 dark:text-emerald-400">
-                          {lvl.difficulty}
-                        </span>
-                        <h3 className="text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">
-                          {lvl.name}
-                        </h3>
-                        <p className="text-xs font-medium text-slate-700 dark:text-slate-300 mt-1">
-                          {lvl.tagline}
+              <div className="grid md:grid-cols-3 gap-5">
+                {levels.map((lvl) => {
+                  const Icon = lvl.icon;
+                  const isSelected = selectedLevel === lvl.id;
+                  return (
+                    <div
+                      key={lvl.id}
+                      onClick={() => setSelectedLevel(lvl.id)}
+                      className={`p-6 rounded-2xl bg-white dark:bg-[#151F32] border-2 transition-all duration-300 cursor-pointer flex flex-col justify-between group shadow-sm hover:shadow-xl ${
+                        isSelected 
+                          ? 'border-emerald-500 ring-2 ring-emerald-500/20 shadow-emerald-500/10' 
+                          : 'border-slate-200 dark:border-slate-800'
+                      } ${lvl.borderHover}`}
+                    >
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between">
+                          <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-200 group-hover:scale-110 transition-transform">
+                            <Icon className="w-6 h-6" />
+                          </div>
+                          <span className={`px-2.5 py-1 rounded-lg text-xs font-bold ${lvl.badgeColor}`}>
+                            {lvl.range}
+                          </span>
+                        </div>
+
+                        <div>
+                          <span className="text-[11px] uppercase tracking-wider font-semibold text-emerald-600 dark:text-emerald-400">
+                            {lvl.difficulty}
+                          </span>
+                          <h3 className="text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">
+                            {lvl.name}
+                          </h3>
+                          <p className="text-xs font-medium text-slate-700 dark:text-slate-300 mt-1">
+                            {lvl.tagline}
+                          </p>
+                        </div>
+
+                        <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                          {lvl.desc}
                         </p>
                       </div>
 
-                      <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                        {lvl.desc}
-                      </p>
+                      <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                        <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+                          {isSelected ? '✓ Selected Level' : 'Click to Select'}
+                        </span>
+                        {isSelected && <CheckCircle2 className="w-4 h-4 text-emerald-500" />}
+                      </div>
                     </div>
-
-                    <button
-                      onClick={() => handleSelectLevel(lvl.id)}
-                      className="mt-6 w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 group-hover:bg-emerald-600 text-slate-800 dark:text-slate-200 group-hover:text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5 shadow-sm"
-                    >
-                      Start {lvl.name} Assessment
-                      <ChevronRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
+
+            {/* 3. Lock & Start CTA Button */}
+            <div className="p-6 rounded-2xl bg-gradient-to-r from-emerald-950/40 via-slate-900/40 to-emerald-950/40 border border-emerald-500/30 text-center space-y-4 shadow-lg">
+              <div className="flex items-center justify-center gap-2 text-amber-400 text-xs font-bold">
+                <Lock className="w-4 h-4" />
+                <span>Notice: Entering the assessment will lock language selection and profile editing across the platform.</span>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleStartAssessment}
+                className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-xl shadow-emerald-600/30 transition-all flex items-center justify-center gap-2 mx-auto hover:scale-105 active:scale-95"
+              >
+                <Lock className="w-4 h-4" />
+                Lock Language ({assessmentLang}) & Begin Assessment
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+
           </div>
         )}
 
         {/* STEP 2: ACTIVE ASSESSMENT SECTIONS */}
-        {selectedLevel && !result && (
+        {isStarted && !result && (
           <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200 dark:border-slate-800 shadow-sm space-y-8 animate-in fade-in">
             
             {/* Level Indicator & Switch Pill */}
@@ -1155,16 +1251,10 @@ export default function AssessmentPage() {
                 }`}>
                   Level: {selectedLevel} ({selectedLevel === 'Beginner' ? '0–40' : selectedLevel === 'Intermediate' ? '41–75' : '76–100'})
                 </span>
-                <span className="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">
-                  Sequential Diagnostic ({targetLang})
+                <span className="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline flex items-center gap-1">
+                  <Lock className="w-3 h-3 text-amber-500" /> Language: <strong>{targetLang}</strong> (Locked)
                 </span>
               </div>
-              <button
-                onClick={() => setSelectedLevel(null)}
-                className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
-              >
-                Change Level
-              </button>
             </div>
 
             {/* Section Tab Bar with Strict Locking */}

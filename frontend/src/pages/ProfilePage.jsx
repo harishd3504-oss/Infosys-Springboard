@@ -214,17 +214,43 @@ export default function ProfilePage() {
 
         {/* Account Details Card */}
         <div className="p-6 rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+          
+          {/* Assessment Lock Notice Banner inside Profile */}
+          {isLanguageLocked && (
+            <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs flex items-center justify-between gap-3 animate-in fade-in">
+              <div className="flex items-center gap-2">
+                <Lock className="w-4 h-4 text-amber-500 shrink-0 animate-pulse" />
+                <span>
+                  {t('profileEditLockedNotice') || `Assessment Active: Profile edits are locked to ${lockedLanguage || user?.learning_language}. Complete or submit your assessment to unlock.`}
+                </span>
+              </div>
+              <span className="text-[10px] uppercase tracking-wider font-extrabold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 shrink-0">
+                {t('languageLockedBadge') || 'Locked'}
+              </span>
+            </div>
+          )}
+
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <User className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
               {t('accountDetails') || 'Account Details'}
             </h3>
-            <button
-              onClick={() => setEditing(e => !e)}
-              className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
-            >
-              {editing ? (t('cancel') || 'Cancel') : (t('edit') || 'Edit')}
-            </button>
+            {isLanguageLocked ? (
+              <span 
+                title={t('languageLockedTooltip') || 'Profile edits are locked during an active assessment session.'}
+                className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 flex items-center gap-1 cursor-not-allowed"
+              >
+                <Lock className="w-3.5 h-3.5" />
+                {t('editLocked') || 'Edit Locked'}
+              </span>
+            ) : (
+              <button
+                onClick={() => setEditing(e => !e)}
+                className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
+              >
+                {editing ? (t('cancel') || 'Cancel') : (t('edit') || 'Edit')}
+              </button>
+            )}
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4">
