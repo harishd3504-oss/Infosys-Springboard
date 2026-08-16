@@ -115,6 +115,10 @@ class LearningPathOut(BaseModel):
     assigned_level: str
     modules: List[Any]
     current_module_index: int
+    today_study_targets: Optional[List[Dict[str, Any]]] = []
+    recommended_study_schedule: Optional[List[Dict[str, Any]]] = []
+    progress_summary: Optional[Dict[str, Any]] = None
+    next_recommended_lesson: Optional[Dict[str, Any]] = None
 
     class Config:
         from_attributes = True
