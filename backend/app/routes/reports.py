@@ -171,9 +171,7 @@ def get_user_performance_report(
                 f"{lang}. Complete your initial lessons and daily voice exercises to build foundational reading and speaking skills."
             )
 
-    from datetime import timezone, timedelta
-    ist_tz = timezone(timedelta(hours=5, minutes=30))
-    now_ist = datetime.now(ist_tz)
+    now_local = datetime.now()
     now_utc = datetime.utcnow()
     # Update progress report timestamp in DB if present
     progress = db.query(ProgressReport).filter(ProgressReport.user_id == current_user.id).first()
@@ -184,6 +182,7 @@ def get_user_performance_report(
         except Exception:
             db.rollback()
 
+    formatted_dt = now_local.strftime("%d %B %Y at %I:%M:%S %p IST")
     return {
         "user_id": current_user.id,
         "learner_name": current_user.full_name,
@@ -201,7 +200,7 @@ def get_user_performance_report(
         "overall_score": overall_score,
         "skill_breakdown": skill_breakdown,
         "tutor_remarks": tutor_remarks,
-        "generated_at": now_ist.isoformat(),
-        "date_time_generated": now_ist.strftime("%B %d, %Y at %I:%M:%S %p IST"),
-        "date_generated": now_ist.strftime("%B %d, %Y at %I:%M:%S %p IST")
+        "generated_at": now_local.isoformat(),
+        "date_time_generated": formatted_dt,
+        "date_generated": formatted_dt
     }

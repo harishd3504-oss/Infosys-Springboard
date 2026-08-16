@@ -57,37 +57,25 @@ export default function ReportsPage() {
     window.print();
   };
 
-  // Helper to format exact date and time in IST (Asia/Kolkata)
+  // Helper to format exact date and time in IST
   const formatExactDateTime = (isoDateStr, fallbackDate) => {
-    let dateObj;
-    if (isoDateStr) {
-      dateObj = new Date(isoDateStr);
-      if (isNaN(dateObj.getTime())) {
-        dateObj = fallbackDate || new Date();
-      }
-    } else if (fallbackDate) {
-      dateObj = fallbackDate;
-    } else {
-      dateObj = new Date();
+    if (data?.date_time_generated) {
+      return data.date_time_generated;
     }
-
+    const dateObj = fallbackDate || (isoDateStr ? new Date(isoDateStr) : new Date());
     try {
-      const datePart = dateObj.toLocaleDateString('en-IN', {
-        timeZone: 'Asia/Kolkata',
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-      });
+      const day = dateObj.getDate();
+      const month = dateObj.toLocaleString('en-IN', { month: 'long' });
+      const year = dateObj.getFullYear();
       const timePart = dateObj.toLocaleTimeString('en-IN', {
-        timeZone: 'Asia/Kolkata',
         hour: '2-digit',
         minute: '2-digit',
         second: '2-digit',
         hour12: true
       });
-      return `${datePart} at ${timePart} IST`;
+      return `${day} ${month} ${year} at ${timePart} IST`;
     } catch (e) {
-      return dateObj.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) + ' IST';
+      return dateObj.toLocaleString() + ' IST';
     }
   };
 
