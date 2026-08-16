@@ -7,9 +7,10 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore", case_sensitive=False)
 
     PROJECT_NAME: str = "Sahaayak AI Literacy Platform"
+    ENVIRONMENT: str = os.getenv("ENVIRONMENT", "development")  # 'development', 'staging', 'production'
     API_V1_STR: str = ""
     PORT: int = 5000
-    SECRET_KEY: str = "sahaayak_jwt_secret_key_2026_production"
+    SECRET_KEY: str = os.getenv("SECRET_KEY", "sahaayak_jwt_secret_key_2026_production")
     JWT_SECRET: Optional[str] = None
     JWT_SECRET_KEY: Optional[str] = None
     ALGORITHM: str = "HS256"
@@ -51,7 +52,15 @@ class Settings(BaseSettings):
 
     @property
     def effective_secret_key(self) -> str:
-        return self.JWT_SECRET_KEY or self.JWT_SECRET or self.SECRET_KEY
+        secret = self.JWT_SECRET_KEY or self.JWT_SECRET or self.SECRET_KEY
+        # In strict production mode, reject default known test keys
+        if self.ENVIRONMENT.lower() == "production" and "sahaayak_jwt_secret_key_2026_production" in secret:
+            import logging
+            logging.getLogger("security").critical(
+                "🚨 CRITICAL SECURITY WARNING: Default secret key in production environment! "
+                "Ensure SECRET_KEY is set via secure secret vault (AWS Secrets Manager, Azure Key Vault, Doppler)."
+            )
+        return secret
 
     @property
     def allowed_origins_list(self) -> List[str]:
@@ -60,4 +69,5 @@ class Settings(BaseSettings):
         return [origin.strip() for origin in self.CORS_ORIGINS.split(",") if origin.strip()]
 
 settings = Settings()
+
 

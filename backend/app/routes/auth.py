@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Body, Request
+from fastapi import APIRouter, Depends, HTTPException, status, Body, Request, Response
 from sqlalchemy.orm import Session
 from typing import Dict, Any, Optional
 from app.database import get_db
@@ -14,7 +14,7 @@ from app.config import settings
 from pydantic import BaseModel
 
 class TokenRefreshRequest(BaseModel):
-    refresh_token: str
+    refresh_token: Optional[str] = None
 
 class LogoutRequest(BaseModel):
     refresh_token: Optional[str] = None
@@ -29,8 +29,26 @@ def sanitize_input(text: Optional[str], max_len: int = 255) -> str:
     cleaned = re.sub(r'<[^>]+>', '', text.strip())
     return cleaned[:max_len]
 
+def set_refresh_cookie(response: Response, refresh_token: str):
+    """Set HttpOnly, Secure, SameSite cookie for refresh token."""
+    is_prod = settings.ENVIRONMENT.lower() == "production"
+    response.set_cookie(
+        key="refresh_token",
+        value=refresh_token,
+        httponly=True,
+        secure=is_prod,
+        samesite="strict" if is_prod else "lax",
+        max_age=settings.REFRESH_TOKEN_EXPIRE_DAYS * 24 * 3600,
+        path="/"
+    )
+
+def clear_refresh_cookie(response: Response):
+    """Clear HttpOnly refresh token cookie on logout."""
+    response.delete_cookie(key="refresh_token", path="/")
+    response.delete_cookie(key="refresh_token", path="/api/auth")
+
 @router.post("/register")
-def register(user_data: UserRegister, db: Session = Depends(get_db)):
+def register(user_data: UserRegister, response: Response, db: Session = Depends(get_db)):
     # Sanitize user inputs
     name = sanitize_input(user_data.full_name or user_data.fullName or "Learner", 100)
     email = sanitize_input(user_data.email.lower(), 255)
@@ -72,6 +90,9 @@ def register(user_data: UserRegister, db: Session = Depends(get_db)):
     access_token = create_access_token({"sub": str(new_user.id), "role": new_user.role, "email": new_user.email})
     refresh_token = create_refresh_token(db, new_user.id)
     
+    # Store refresh token in HttpOnly Cookie
+    set_refresh_cookie(response, refresh_token)
+    
     return {
         "token": access_token,
         "access_token": access_token,
@@ -93,7 +114,7 @@ def register(user_data: UserRegister, db: Session = Depends(get_db)):
     }
 
 @router.post("/login")
-def login(login_data: UserLogin, db: Session = Depends(get_db)):
+def login(login_data: UserLogin, response: Response, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.email == login_data.email).first()
     if not user or not verify_password(login_data.password, user.hashed_password):
         raise HTTPException(
@@ -104,6 +125,9 @@ def login(login_data: UserLogin, db: Session = Depends(get_db)):
     # Generate short-lived access token (15 mins) and cryptographic refresh token (7 days)
     access_token = create_access_token({"sub": str(user.id), "role": user.role, "email": user.email})
     refresh_token = create_refresh_token(db, user.id)
+
+    # Store refresh token in HttpOnly Cookie
+    set_refresh_cookie(response, refresh_token)
 
     return {
         "token": access_token,
@@ -126,9 +150,28 @@ def login(login_data: UserLogin, db: Session = Depends(get_db)):
     }
 
 @router.post("/refresh")
-def refresh_token(payload: TokenRefreshRequest, db: Session = Depends(get_db)):
-    """Perform refresh token rotation: in-flight rotation revokes old token and issues fresh pair."""
-    new_access, new_refresh, user = rotate_refresh_token(db, payload.refresh_token)
+def refresh_token(
+    request: Request,
+    response: Response,
+    payload: Optional[TokenRefreshRequest] = None,
+    db: Session = Depends(get_db)
+):
+    """Perform refresh token rotation: accepts token from HttpOnly cookie or request body."""
+    token_str = None
+    if payload and payload.refresh_token:
+        token_str = payload.refresh_token
+    elif request.cookies.get("refresh_token"):
+        token_str = request.cookies.get("refresh_token")
+
+    if not token_str:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Missing refresh token in cookie or request body."
+        )
+
+    new_access, new_refresh, user = rotate_refresh_token(db, token_str)
+    set_refresh_cookie(response, new_refresh)
+
     return {
         "token": new_access,
         "access_token": new_access,
@@ -152,17 +195,26 @@ def refresh_token(payload: TokenRefreshRequest, db: Session = Depends(get_db)):
 @router.post("/logout")
 def logout(
     request: Request,
+    response: Response,
     payload: Optional[LogoutRequest] = None, 
     db: Session = Depends(get_db)
 ):
-    """Revoke both access token (via JTI denylist) and refresh token upon logout."""
+    """Revoke both access token (via JTI denylist) and refresh token upon logout, clearing HttpOnly cookies."""
     auth_header = request.headers.get("authorization")
     if auth_header and auth_header.startswith("Bearer "):
         access_token = auth_header.split(" ", 1)[1].strip()
         revoke_access_token(db, access_token)
 
+    token_to_revoke = None
     if payload and payload.refresh_token:
-        revoke_refresh_token(db, payload.refresh_token)
+        token_to_revoke = payload.refresh_token
+    elif request.cookies.get("refresh_token"):
+        token_to_revoke = request.cookies.get("refresh_token")
+
+    if token_to_revoke:
+        revoke_refresh_token(db, token_to_revoke)
+
+    clear_refresh_cookie(response)
         
     return {"message": "Successfully logged out and revoked tokens"}
 
