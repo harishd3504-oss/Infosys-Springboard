@@ -23,9 +23,24 @@ except Exception as e:
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
+def init_db():
+    try:
+        from app.models import models
+        Base.metadata.create_all(bind=engine)
+        from seed_data import seed_initial_data
+        db = SessionLocal()
+        seed_initial_data(db)
+        db.close()
+    except Exception as e:
+        logger.warning(f"Database table initialization notice: {e}")
+
+# Automatically initialize tables
+init_db()
+
 def get_db():
     db = SessionLocal()
     try:
         yield db
     finally:
         db.close()
+

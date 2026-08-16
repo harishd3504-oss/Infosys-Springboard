@@ -242,7 +242,7 @@ const TopBar = ({ isEmbedded = false }) => {
                               {t('markAsRead') || 'Mark as Read'}
                             </button>
                           ) : (
-                            <span className="shrink-0 text-[10px] text-gray-400 font-medium">Read</span>
+                            <span className="shrink-0 text-[10px] text-gray-400 font-medium">{t('readStatus') || 'Read'}</span>
                           )}
                         </div>
                         <p className="text-[11px] mt-1 text-gray-400 line-clamp-2">{notif.message}</p>

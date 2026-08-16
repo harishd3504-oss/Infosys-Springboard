@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Body
 from sqlalchemy.orm import Session
-from typing import Dict, Any
+from typing import Dict, Any, Optional
 from app.database import get_db
 from app.models.models import User, ProgressReport
 from app.schemas.schemas import UserRegister, UserLogin, Token, UserOut, UserUpdateLanguage, MarkOnboarded
@@ -9,10 +9,24 @@ from app.middleware.auth_middleware import get_current_user
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
+import re
+
+def sanitize_input(text: Optional[str], max_len: int = 255) -> str:
+    if not text:
+        return ""
+    cleaned = re.sub(r'<[^>]+>', '', text.strip())
+    return cleaned[:max_len]
+
 @router.post("/register")
 def register(user_data: UserRegister, db: Session = Depends(get_db)):
+    # Sanitize user inputs
+    name = sanitize_input(user_data.full_name or user_data.fullName or "Learner", 100)
+    email = sanitize_input(user_data.email.lower(), 255)
+    native_lang = sanitize_input(user_data.native_language or "Hindi", 50)
+    learning_lang = sanitize_input(user_data.learning_language or "English", 50)
+
     # Check if user with email already exists
-    existing = db.query(User).filter(User.email == user_data.email).first()
+    existing = db.query(User).filter(User.email == email).first()
     if existing:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -22,11 +36,11 @@ def register(user_data: UserRegister, db: Session = Depends(get_db)):
     # Hash password and create user
     hashed_pwd = get_password_hash(user_data.password)
     new_user = User(
-        full_name=user_data.full_name,
-        email=user_data.email,
+        full_name=name,
+        email=email,
         hashed_password=hashed_pwd,
-        native_language=user_data.native_language or "Hindi",
-        learning_language=user_data.learning_language or "English",
+        native_language=native_lang,
+        learning_language=learning_lang,
         role="Learner",
         current_level="Beginner",
         is_onboarded=False,

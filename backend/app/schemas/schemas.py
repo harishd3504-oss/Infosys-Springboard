@@ -254,8 +254,8 @@ class RecommendationOut(BaseModel):
 class LessonAttemptAnswer(BaseModel):
     quiz_id: Optional[int] = None
     question_text: Optional[str] = None
-    user_answer: str
-    correct_answer: str
+    user_answer: str = ""
+    correct_answer: Optional[str] = ""
 
 class LessonAttemptSubmit(BaseModel):
     answers: List[LessonAttemptAnswer]

@@ -114,7 +114,7 @@ export default function Navbar() {
                 >
                   {user?.profile_photo ? (
                     <img 
-                      src={`http://localhost:5000${user.profile_photo}`} 
+                      src={user.profile_photo.startsWith('http') ? user.profile_photo : `http://localhost:8000${user.profile_photo}`} 
                       alt="Profile" 
                       className="w-8 h-8 rounded-lg object-cover"
                     />

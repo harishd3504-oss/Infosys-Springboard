@@ -1,17 +1,17 @@
-"""
-test_language_and_completion.py
-Verifies:
-1. Pure unmixed language content across all 10 languages (zero Hindi in English lessons).
-2. Completed lesson progress state persistence, dashboard updates, and accurate course status.
-"""
-import requests
+import os
+import sys
+import time
 
-BASE_URL = "http://localhost:8000/api"
+sys.path.insert(0, os.path.abspath(os.path.dirname(__file__)))
+
+from fastapi.testclient import TestClient
+from app.main import app
+
+client = TestClient(app)
 
 def test_language_purity():
     print("\n--- 1. Testing Multilingual Lesson Purity Across 10 Languages ---")
-    # Login as admin to test
-    login_res = requests.post(f"{BASE_URL}/auth/login", json={"email": "admin@sahaayak.org", "password": "admin123"})
+    login_res = client.post("/api/auth/login", json={"email": "admin@sahaayak.org", "password": "admin123"})
     assert login_res.status_code == 200, f"Login failed: {login_res.text}"
     token = login_res.json()["token"]
     headers = {"Authorization": f"Bearer {token}"}
@@ -19,7 +19,7 @@ def test_language_purity():
     languages = ["English", "Hindi", "Tamil", "Telugu", "Kannada", "Malayalam", "Marathi", "Gujarati", "Bengali", "Punjabi"]
 
     for lang in languages:
-        res = requests.get(f"{BASE_URL}/lessons?language={lang}", headers=headers)
+        res = client.get(f"/api/lessons?language={lang}", headers=headers)
         assert res.status_code == 200, f"Failed fetching {lang} lessons: {res.text}"
         lessons = res.json()
         assert len(lessons) > 0, f"No lessons found for {lang}!"
@@ -27,7 +27,7 @@ def test_language_purity():
 
         # Check detail of Lesson 1
         les1_id = lessons[0]["id"]
-        detail_res = requests.get(f"{BASE_URL}/lessons/{les1_id}", headers=headers)
+        detail_res = client.get(f"/api/lessons/{les1_id}", headers=headers)
         assert detail_res.status_code == 200
         detail = detail_res.json()
 
@@ -48,27 +48,25 @@ def test_language_purity():
 
 def test_course_completion_flow():
     print("\n--- 2. Testing Lesson Completion & Dashboard State ---")
-    # Register a new dedicated test learner
-    import time
-    test_email = f"learner_{int(time.time())}@test.com"
-    reg_res = requests.post(f"{BASE_URL}/auth/register", json={
+    test_email = f"learner_{int(time.time() * 1000)}@test.com"
+    reg_res = client.post("/api/auth/register", json={
         "full_name": "Test Learner",
         "email": test_email,
         "password": "Password123!",
         "native_language": "English"
     })
-    assert reg_res.status_code == 200
+    assert reg_res.status_code == 200, f"Registration failed: {reg_res.text}"
     token = reg_res.json()["token"]
     headers = {"Authorization": f"Bearer {token}"}
 
     # 1. Fetch lessons
-    lessons_res = requests.get(f"{BASE_URL}/lessons?language=English", headers=headers)
+    lessons_res = client.get("/api/lessons?language=English", headers=headers)
     lessons = lessons_res.json()
     assert len(lessons) >= 6
     les1, les2 = lessons[0], lessons[1]
 
     # Initial dashboard check
-    dash_res = requests.get(f"{BASE_URL}/dashboard?language=English", headers=headers)
+    dash_res = client.get("/api/dashboard?language=English", headers=headers)
     assert dash_res.status_code == 200
     dash_data = dash_res.json()
     assert dash_data["continue_lesson"]["id"] == les1["id"]
@@ -76,12 +74,12 @@ def test_course_completion_flow():
     print(f"[OK] Initial Dashboard shows Continue Lesson = {les1['title']}")
 
     # 2. Complete Lesson 1
-    comp_res = requests.post(f"{BASE_URL}/lessons/{les1['id']}/complete", headers=headers, json={"score": 100.0})
+    comp_res = client.post(f"/api/lessons/{les1['id']}/complete", headers=headers, json={"score": 100.0})
     assert comp_res.status_code == 200
     print(f"[OK] Lesson 1 ({les1['title']}) marked as completed.")
 
     # 3. Check Dashboard after Lesson 1 completion
-    dash_res2 = requests.get(f"{BASE_URL}/dashboard?language=English", headers=headers)
+    dash_res2 = client.get("/api/dashboard?language=English", headers=headers)
     dash_data2 = dash_res2.json()
     assert dash_data2["continue_lesson"]["id"] == les2["id"], f"Expected next continue lesson to be Lesson 2, got {dash_data2['continue_lesson']}"
     assert dash_data2["completed_lessons_count"] == 1
@@ -89,7 +87,7 @@ def test_course_completion_flow():
     print(f"[OK] Dashboard updated: Continue Lesson is now correctly Lesson 2 ({les2['title']})!")
 
     # 4. Verify Lesson 1 shows is_completed=True in /lessons list
-    lessons_res2 = requests.get(f"{BASE_URL}/lessons?language=English", headers=headers)
+    lessons_res2 = client.get("/api/lessons?language=English", headers=headers)
     updated_lessons = lessons_res2.json()
     assert updated_lessons[0]["is_completed"] is True
     assert updated_lessons[0]["status"] == "completed"
@@ -98,10 +96,10 @@ def test_course_completion_flow():
 
     # 5. Complete all remaining lessons
     for l in lessons[1:]:
-        requests.post(f"{BASE_URL}/lessons/{l['id']}/complete", headers=headers, json={"score": 100.0})
+        client.post(f"/api/lessons/{l['id']}/complete", headers=headers, json={"score": 100.0})
 
     # 6. Check Dashboard when all lessons completed
-    dash_res3 = requests.get(f"{BASE_URL}/dashboard?language=English", headers=headers)
+    dash_res3 = client.get("/api/dashboard?language=English", headers=headers)
     dash_data3 = dash_res3.json()
     assert dash_data3["all_completed"] is True
     assert dash_data3["completed_lessons_count"] == len(lessons)

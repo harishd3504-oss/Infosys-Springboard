@@ -57,7 +57,7 @@ export default function ReportsPage() {
     window.print();
   };
 
-  // Helper to format exact date and time with hours, minutes, seconds & AM/PM
+  // Helper to format exact date and time in IST (Asia/Kolkata)
   const formatExactDateTime = (isoDateStr, fallbackDate) => {
     let dateObj;
     if (isoDateStr) {
@@ -72,20 +72,22 @@ export default function ReportsPage() {
     }
 
     try {
-      const datePart = dateObj.toLocaleDateString(undefined, {
+      const datePart = dateObj.toLocaleDateString('en-IN', {
+        timeZone: 'Asia/Kolkata',
         year: 'numeric',
         month: 'long',
         day: 'numeric'
       });
-      const timePart = dateObj.toLocaleTimeString(undefined, {
+      const timePart = dateObj.toLocaleTimeString('en-IN', {
+        timeZone: 'Asia/Kolkata',
         hour: '2-digit',
         minute: '2-digit',
         second: '2-digit',
         hour12: true
       });
-      return `${datePart} at ${timePart}`;
+      return `${datePart} at ${timePart} IST`;
     } catch (e) {
-      return dateObj.toLocaleString();
+      return dateObj.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) + ' IST';
     }
   };
 
@@ -305,7 +307,7 @@ export default function ReportsPage() {
           <div className="mt-12 pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
             <p>{t('reportFooter1') || 'Verified by Sahaayak AI Literacy Framework.'}</p>
             <p className="font-mono text-[11px] text-slate-500">
-              Report Generated: {exactFormattedDateTime}
+              {t('dateGenerated') || 'Date Generated'}: {exactFormattedDateTime}
             </p>
           </div>
 

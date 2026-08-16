@@ -227,7 +227,12 @@ def submit_lesson_attempt(
 
     # Calculate scores
     for item in payload.answers:
-        is_correct = (item.user_answer.strip().lower() == item.correct_answer.strip().lower())
+        correct_ans = (item.correct_answer or "").strip()
+        if not correct_ans and item.quiz_id:
+            q_row = db.query(Quiz).filter(Quiz.id == item.quiz_id).first()
+            if q_row:
+                correct_ans = (q_row.correct_answer or "").strip()
+        is_correct = bool(correct_ans and (item.user_answer.strip().lower() == correct_ans.lower()))
         if is_correct:
             correct_count += 1
         else:
@@ -237,7 +242,7 @@ def submit_lesson_attempt(
             "quiz_id": item.quiz_id,
             "question": item.question_text,
             "user_answer": item.user_answer,
-            "correct_answer": item.correct_answer,
+            "correct_answer": correct_ans,
             "is_correct": is_correct
         })
 
