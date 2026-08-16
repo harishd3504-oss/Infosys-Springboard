@@ -13,6 +13,9 @@ export const initializeDb = async () => {
       ADD COLUMN IF NOT EXISTS current_level VARCHAR(50) DEFAULT 'Beginner',
       ADD COLUMN IF NOT EXISTS preferred_language VARCHAR(50) DEFAULT 'English',
       ADD COLUMN IF NOT EXISTS learning_language VARCHAR(50) DEFAULT 'English',
+      ADD COLUMN IF NOT EXISTS native_language VARCHAR(50) DEFAULT 'English',
+      ADD COLUMN IF NOT EXISTS age INT DEFAULT 20,
+      ADD COLUMN IF NOT EXISTS hashed_password VARCHAR(255),
       ADD COLUMN IF NOT EXISTS profile_photo VARCHAR(255);
     `);
 

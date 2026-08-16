@@ -1,6 +1,33 @@
+import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { query } from '../db/index.js';
+
+export function hashPassword(password) {
+  const salt = crypto.randomBytes(16);
+  const hash = crypto.pbkdf2Sync(password, salt, 100000, 32, 'sha256');
+  return `${salt.toString('hex')}:${hash.toString('hex')}`;
+}
+
+export function verifyPassword(plainPassword, storedHash) {
+  if (!storedHash) return false;
+  try {
+    if (storedHash.includes(':')) {
+      const [saltHex, hashHex] = storedHash.split(':');
+      const salt = Buffer.from(saltHex, 'hex');
+      const expectedHash = Buffer.from(hashHex.replace(/^\$/, ''), 'hex');
+      const actualHash = crypto.pbkdf2Sync(plainPassword, salt, 100000, expectedHash.length, 'sha256');
+      return crypto.timingSafeEqual(actualHash, expectedHash);
+    }
+    if (storedHash.startsWith('$2a$') || storedHash.startsWith('$2b$')) {
+      return bcrypt.compareSync(plainPassword, storedHash);
+    }
+    return plainPassword === storedHash;
+  } catch (e) {
+    console.error('Password verification error:', e);
+    return false;
+  }
+}
 
 export const register = async (req, res) => {
   try {
@@ -21,12 +48,11 @@ export const register = async (req, res) => {
       return res.status(400).json({ error: 'Email already registered.' });
     }
 
-    const salt = await bcrypt.genSalt(10);
-    const passwordHash = await bcrypt.hash(password, salt);
+    const passwordHash = hashPassword(password);
 
     await query(
-      `INSERT INTO users (full_name, email, password_hash, age, preferred_language) 
-       VALUES ($1, $2, $3, $4, $5)`,
+      `INSERT INTO users (full_name, email, hashed_password, age, preferred_language, native_language, learning_language, role) 
+       VALUES ($1, $2, $3, $4, $5, $5, 'English', 'Learner')`,
       [fullName, email, passwordHash, age, preferredLanguage]
     );
 
@@ -45,20 +71,20 @@ export const login = async (req, res) => {
       return res.status(400).json({ error: 'Email and password are required.' });
     }
 
-    const result = await query('SELECT * FROM users WHERE email = $1', [email]);
-    const userResult = await query('SELECT * FROM users WHERE email = $1', [email]);
+    const userResult = await query('SELECT * FROM users WHERE LOWER(email) = LOWER($1)', [email.trim()]);
     const user = userResult.rows[0];
 
     if (!user) {
       return res.status(400).json({ error: 'Invalid email or password.' });
     }
 
-    const isMatch = await bcrypt.compare(password, user.password_hash);
+    const storedHash = user.hashed_password || user.password_hash;
+    const isMatch = verifyPassword(password, storedHash);
     if (!isMatch) {
       return res.status(401).json({ error: 'Invalid email or password.' });
     }
 
-    const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, { expiresIn: '7d' });
+    const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET || 'sahaayak-secret-key-123', { expiresIn: '7d' });
 
     res.json({
       token,
@@ -66,15 +92,15 @@ export const login = async (req, res) => {
         id: user.id,
         fullName: user.full_name,
         email: user.email,
-        role: user.role,
+        role: user.role || 'Learner',
         age: user.age,
-        preferredLanguage: user.preferred_language,
-        learningLanguage: user.learning_language,
-        currentLevel: user.current_level,
-        isOnboarded: user.is_onboarded,
-        xp: user.xp,
-        streakDays: user.streak_days,
-        profile_photo: user.profile_photo,
+        preferredLanguage: user.preferred_language || user.native_language || 'English',
+        learningLanguage: user.learning_language || 'English',
+        currentLevel: user.current_level || 'Beginner',
+        isOnboarded: user.is_onboarded || false,
+        xp: user.xp || 0,
+        streakDays: user.streak_days || 1,
+        profile_photo: user.profile_photo || user.profile_picture,
       },
     });
   } catch (error) {
