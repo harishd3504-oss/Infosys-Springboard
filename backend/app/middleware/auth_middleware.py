@@ -8,7 +8,7 @@ from app.models.models import User
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
 
 def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> User:
-    payload = decode_token(token)
+    payload = decode_token(token, db=db)
     user_id = payload.get("sub")
     if not user_id:
         raise HTTPException(

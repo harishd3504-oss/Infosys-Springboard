@@ -33,8 +33,10 @@ class User(Base):
     lesson_attempts = relationship("LessonAttempt", back_populates="user", cascade="all, delete-orphan")
     ai_conversations = relationship("AIConversation", back_populates="user", cascade="all, delete-orphan")
     learning_plans = relationship("LearningPlan", back_populates="user", cascade="all, delete-orphan")
+    refresh_tokens = relationship("RefreshToken", back_populates="user", cascade="all, delete-orphan")
 
 class Admin(Base):
+
     __tablename__ = "admins"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -322,3 +324,30 @@ class AIMessage(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
     conversation = relationship("AIConversation", back_populates="messages")
+ 
+class RefreshToken(Base):
+    """Persisted refresh tokens with cryptographic hash and revocation status."""
+    __tablename__ = "refresh_tokens"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    token_hash = Column(String, unique=True, index=True, nullable=False)
+    expires_at = Column(DateTime, nullable=False)
+    revoked = Column(Boolean, default=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    user = relationship("User", back_populates="refresh_tokens")
+
+
+class RevokedToken(Base):
+    """Denylist / Blocklist of revoked JWT tokens and JTIs (e.g. after explicit logout)."""
+    __tablename__ = "revoked_tokens"
+
+    id = Column(Integer, primary_key=True, index=True)
+    jti = Column(String, unique=True, index=True, nullable=False)
+    token_hash = Column(String, unique=True, index=True, nullable=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    revoked_at = Column(DateTime, default=datetime.utcnow)
+    expires_at = Column(DateTime, nullable=False)
+
+

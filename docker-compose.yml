@@ -15,6 +15,15 @@ services:
       - postgres_data:/var/lib/postgresql/data
       - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
 
+  redis:
+    image: redis:7-alpine
+    container_name: sahaayak_redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
   backend:
     build:
       context: .
@@ -23,6 +32,7 @@ services:
     restart: always
     environment:
       - DATABASE_URL=postgresql://postgres:postgrespassword@db:5432/sahaayak_db
+      - REDIS_URL=redis://redis:6379/0
       - SECRET_KEY=prod_sahaayak_secret_key_change_me
       - SARVAM_API_KEY=${SARVAM_API_KEY}
       - GROK_API_KEY=${GROK_API_KEY}
@@ -30,6 +40,7 @@ services:
       - "8000:8000"
     depends_on:
       - db
+      - redis
 
   frontend:
     build:
@@ -44,3 +55,5 @@ services:
 
 volumes:
   postgres_data:
+  redis_data:
+

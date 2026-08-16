@@ -109,12 +109,12 @@ export default function LearningPathPage() {
                     {modIdx + 1}
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold text-slate-900 dark:text-white">{mod.title}</h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">{mod.description}</p>
+                    <h3 className="text-xl font-bold text-slate-900 dark:text-white">{t(mod.title)}</h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{t(mod.description)}</p>
                   </div>
                 </div>
                 <span className="text-xs px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 font-semibold">
-                  {mod.category}
+                  {t(`cat${mod.category}`) || t(mod.category)}
                 </span>
               </div>
 
@@ -138,7 +138,7 @@ export default function LearningPathPage() {
                         {les.is_completed ? <CheckCircle2 className="w-4 h-4" /> : lesIdx + 1}
                       </div>
                       <div>
-                        <h4 className="font-bold text-sm text-slate-900 dark:text-white">{les.title}</h4>
+                        <h4 className="font-bold text-sm text-slate-900 dark:text-white">{t(les.title)}</h4>
                         <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">
                           +{les.xp_reward || 20} XP
                         </span>

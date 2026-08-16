@@ -161,12 +161,6 @@ export default function LoginPage() {
             </button>
           </form>
 
-          {/* Quick Demo Credentials note */}
-          <div className="p-3 rounded-xl bg-gray-50 dark:bg-zinc-800/60 border border-gray-200/60 dark:border-zinc-700/60 text-xs text-gray-600 dark:text-gray-400 space-y-1">
-            <p className="font-semibold text-gray-900 dark:text-white">{t('demoCredentialsTitle')}</p>
-            <p>{t('adminRole')}: <code className="bg-gray-200 dark:bg-zinc-700 px-1 rounded">admin@sahaayak.org</code> / <code className="bg-gray-200 dark:bg-zinc-700 px-1 rounded">admin123</code></p>
-          </div>
-
           <p className="text-center text-sm text-gray-600 dark:text-gray-400 pt-2">
             {t('noAccountYet')}{' '}
             <Link to="/register" className="font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">

@@ -36,7 +36,9 @@ export const AuthProvider = ({ children }) => {
   const login = async (email, password) => {
     const res = await api.post('/auth/login', { email, password });
     const token = res.data.token || res.data.access_token;
-    localStorage.setItem('token', token);
+    const refreshToken = res.data.refresh_token;
+    if (token) localStorage.setItem('token', token);
+    if (refreshToken) localStorage.setItem('refreshToken', refreshToken);
     setUser(res.data.user);
     const lang = res.data.user?.learning_language || res.data.user?.preferredLanguage || res.data.user?.native_language;
     if (lang) {
@@ -54,17 +56,25 @@ export const AuthProvider = ({ children }) => {
     };
     const res = await api.post('/auth/register', payload);
     const token = res.data.token || res.data.access_token;
+    const refreshToken = res.data.refresh_token;
+    if (token) localStorage.setItem('token', token);
+    if (refreshToken) localStorage.setItem('refreshToken', refreshToken);
     if (token) {
-      localStorage.setItem('token', token);
       setUser(res.data.user);
     }
     return res.data;
   };
 
   const logout = () => {
+    const refreshToken = localStorage.getItem('refreshToken');
+    if (refreshToken) {
+      api.post('/auth/logout', { refresh_token: refreshToken }).catch(() => {});
+    }
     localStorage.removeItem('token');
+    localStorage.removeItem('refreshToken');
     setUser(null);
   };
+
 
   const updateLanguage = async (language) => {
     await api.post('/auth/update-language', { language });

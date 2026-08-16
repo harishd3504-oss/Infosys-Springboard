@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Sun, Moon, Bell, Globe, ChevronDown, Check } from 'lucide-react';
+import { Sun, Moon, Bell, Globe, ChevronDown, Check, Lock } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { notificationService } from '../services/api';
+
 
 const SUPPORTED_LANGUAGES = [
   { id: 'English', name: 'English', script: 'English', flag: '🇬🇧' },
@@ -21,12 +22,13 @@ const SUPPORTED_LANGUAGES = [
 const TopBar = ({ isEmbedded = false }) => {
   const { isDark, toggleTheme } = useTheme();
   const { user, updateLanguage } = useAuth();
-  const { language, changeLanguage, t } = useLanguage();
+  const { language, changeLanguage, isLanguageLocked, lockedLanguage, lockReason, t } = useLanguage();
 
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [showNotifications, setShowNotifications] = useState(false);
   const [showLangMenu, setShowLangMenu] = useState(false);
+  const [lockAlertToast, setLockAlertToast] = useState(false);
 
   const dropdownRef = useRef(null);
   const langDropdownRef = useRef(null);
@@ -46,6 +48,7 @@ const TopBar = ({ isEmbedded = false }) => {
       }
       if (langDropdownRef.current && !langDropdownRef.current.contains(event.target)) {
         setShowLangMenu(false);
+        setLockAlertToast(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -88,11 +91,23 @@ const TopBar = ({ isEmbedded = false }) => {
   };
 
   const handleSelectLanguage = (langId) => {
+    if (isLanguageLocked) {
+      return;
+    }
     changeLanguage(langId);
     if (user && updateLanguage) {
       updateLanguage(langId).catch(() => {});
     }
     setShowLangMenu(false);
+  };
+
+  const toggleLanguageDropdown = () => {
+    if (isLanguageLocked) {
+      setLockAlertToast(true);
+      setTimeout(() => setLockAlertToast(false), 3500);
+      return;
+    }
+    setShowLangMenu(!showLangMenu);
   };
 
   const currentLangObj = SUPPORTED_LANGUAGES.find(l => l.id === language) || SUPPORTED_LANGUAGES[0];
@@ -104,22 +119,57 @@ const TopBar = ({ isEmbedded = false }) => {
       {user && (
         <div className="relative" ref={langDropdownRef}>
           <button
-            onClick={() => setShowLangMenu(!showLangMenu)}
-            title={t('languageSwitcherTitle') || 'Language'}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl border transition-all duration-200 shadow-sm hover:scale-105 active:scale-95 text-xs font-semibold"
-            style={{
+            onClick={toggleLanguageDropdown}
+            title={
+              isLanguageLocked 
+                ? (t('languageLockedTooltip') || `Language is locked to ${lockedLanguage || language} during active session`) 
+                : (t('languageSwitcherTitle') || 'Language')
+            }
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border transition-all duration-200 shadow-sm text-xs font-semibold ${
+              isLanguageLocked
+                ? 'border-amber-500/50 bg-amber-500/10 text-amber-600 dark:text-amber-400 cursor-not-allowed'
+                : 'hover:scale-105 active:scale-95'
+            }`}
+            style={!isLanguageLocked ? {
               backgroundColor: 'var(--color-surface)',
               borderColor: 'var(--color-border)',
               color: 'var(--color-text)',
-            }}
+            } : undefined}
           >
-            <Globe className="w-3.5 h-3.5 text-emerald-500" />
+            {isLanguageLocked ? (
+              <Lock className="w-3.5 h-3.5 text-amber-500 animate-pulse" />
+            ) : (
+              <Globe className="w-3.5 h-3.5 text-emerald-500" />
+            )}
             <span className="hidden sm:inline">{currentLangObj.script}</span>
             <span className="sm:hidden">{currentLangObj.flag}</span>
-            <ChevronDown className="w-3 h-3 opacity-60" />
+            {isLanguageLocked ? (
+              <span className="text-[10px] uppercase tracking-wider font-extrabold px-1.5 py-0.2 bg-amber-500/20 text-amber-500 rounded">
+                {t('languageLockedBadge') || 'Locked'}
+              </span>
+            ) : (
+              <ChevronDown className="w-3 h-3 opacity-60" />
+            )}
           </button>
 
-          {showLangMenu && (
+          {/* Locked Notice Toast */}
+          {lockAlertToast && (
+            <div className="absolute right-0 mt-2 w-64 p-3 rounded-2xl bg-amber-950/90 text-amber-200 border border-amber-500/50 shadow-2xl text-xs z-50 animate-in fade-in slide-in-from-top-2">
+              <div className="flex items-start gap-2">
+                <Lock className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-bold text-amber-300">
+                    {t('languageLockedTitle') || 'Language Locked'}
+                  </p>
+                  <p className="text-[11px] text-amber-200/90 mt-0.5">
+                    {t('languageLockedTooltip') || `Language switching is locked to ${lockedLanguage || language} until you finish or submit your current assessment/assignment.`}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {!isLanguageLocked && showLangMenu && (
             <div
               className="absolute right-0 mt-2 w-48 rounded-2xl shadow-2xl border p-2 text-xs z-50 animate-in fade-in slide-in-from-top-2 max-h-80 overflow-y-auto"
               style={{
@@ -155,6 +205,7 @@ const TopBar = ({ isEmbedded = false }) => {
           )}
         </div>
       )}
+
 
       {/* Notification Bell Dropdown — ONLY for authenticated users */}
       {user && (

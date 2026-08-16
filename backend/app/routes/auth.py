@@ -1,11 +1,23 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Body
+from fastapi import APIRouter, Depends, HTTPException, status, Body, Request
 from sqlalchemy.orm import Session
 from typing import Dict, Any, Optional
 from app.database import get_db
 from app.models.models import User, ProgressReport
 from app.schemas.schemas import UserRegister, UserLogin, Token, UserOut, UserUpdateLanguage, MarkOnboarded
-from app.auth import get_password_hash, verify_password, create_access_token
+from app.auth import (
+    get_password_hash, verify_password, create_access_token, 
+    create_refresh_token, rotate_refresh_token, revoke_refresh_token,
+    revoke_access_token
+)
 from app.middleware.auth_middleware import get_current_user
+from app.config import settings
+from pydantic import BaseModel
+
+class TokenRefreshRequest(BaseModel):
+    refresh_token: str
+
+class LogoutRequest(BaseModel):
+    refresh_token: Optional[str] = None
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -56,13 +68,16 @@ def register(user_data: UserRegister, db: Session = Depends(get_db)):
     db.add(progress)
     db.commit()
 
-    # Generate JWT token
-    token = create_access_token({"sub": str(new_user.id), "role": new_user.role})
+    # Generate JWT access token (15 mins) and rotating refresh token (7 days)
+    access_token = create_access_token({"sub": str(new_user.id), "role": new_user.role, "email": new_user.email})
+    refresh_token = create_refresh_token(db, new_user.id)
     
     return {
-        "token": token,
-        "access_token": token,
+        "token": access_token,
+        "access_token": access_token,
+        "refresh_token": refresh_token,
         "token_type": "bearer",
+        "expires_in": settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
         "user": {
             "id": new_user.id,
             "full_name": new_user.full_name,
@@ -86,11 +101,16 @@ def login(login_data: UserLogin, db: Session = Depends(get_db)):
             detail="Invalid email or password"
         )
 
-    token = create_access_token({"sub": str(user.id), "role": user.role})
+    # Generate short-lived access token (15 mins) and cryptographic refresh token (7 days)
+    access_token = create_access_token({"sub": str(user.id), "role": user.role, "email": user.email})
+    refresh_token = create_refresh_token(db, user.id)
+
     return {
-        "token": token,
-        "access_token": token,
+        "token": access_token,
+        "access_token": access_token,
+        "refresh_token": refresh_token,
         "token_type": "bearer",
+        "expires_in": settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
         "user": {
             "id": user.id,
             "full_name": user.full_name,
@@ -104,6 +124,48 @@ def login(login_data: UserLogin, db: Session = Depends(get_db)):
             "streak_days": user.streak_days
         }
     }
+
+@router.post("/refresh")
+def refresh_token(payload: TokenRefreshRequest, db: Session = Depends(get_db)):
+    """Perform refresh token rotation: in-flight rotation revokes old token and issues fresh pair."""
+    new_access, new_refresh, user = rotate_refresh_token(db, payload.refresh_token)
+    return {
+        "token": new_access,
+        "access_token": new_access,
+        "refresh_token": new_refresh,
+        "token_type": "bearer",
+        "expires_in": settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+        "user": {
+            "id": user.id,
+            "full_name": user.full_name,
+            "email": user.email,
+            "native_language": user.native_language,
+            "learning_language": user.learning_language,
+            "role": user.role,
+            "current_level": user.current_level,
+            "is_onboarded": user.is_onboarded,
+            "xp": user.xp,
+            "streak_days": user.streak_days
+        }
+    }
+
+@router.post("/logout")
+def logout(
+    request: Request,
+    payload: Optional[LogoutRequest] = None, 
+    db: Session = Depends(get_db)
+):
+    """Revoke both access token (via JTI denylist) and refresh token upon logout."""
+    auth_header = request.headers.get("authorization")
+    if auth_header and auth_header.startswith("Bearer "):
+        access_token = auth_header.split(" ", 1)[1].strip()
+        revoke_access_token(db, access_token)
+
+    if payload and payload.refresh_token:
+        revoke_refresh_token(db, payload.refresh_token)
+        
+    return {"message": "Successfully logged out and revoked tokens"}
+
 
 @router.get("/me", response_model=UserOut)
 @router.get("/profile", response_model=UserOut)

@@ -7,7 +7,27 @@ from app.schemas.schemas import TutorQuery, TutorResponse, AIChatRequest, AIChat
 from app.middleware.auth_middleware import get_current_user
 from app.services.ai_service import ai_service
 
+import re
+
+PROMPT_INJECTION_PATTERNS = [
+    r"ignore\s+(all\s+)?(previous|prior)\s+instructions",
+    r"disregard\s+(all\s+)?(previous|prior)\s+rules",
+    r"system\s*prompt",
+    r"you\s+are\s+now\s+dan",
+    r"reveal\s+(your\s+)?instructions",
+    r"jailbreak",
+    r"bypass\s+safety"
+]
+
+def check_prompt_injection(text: str) -> bool:
+    lowered = text.lower()
+    for pattern in PROMPT_INJECTION_PATTERNS:
+        if re.search(pattern, lowered):
+            return True
+    return False
+
 router = APIRouter(prefix="/tutor", tags=["AI Tutor"])
+
 
 @router.post("", response_model=TutorResponse)
 @router.post("/ask", response_model=TutorResponse)
@@ -29,6 +49,13 @@ def ask_ai_tutor(
     if len(message_text) > 3000:
         raise HTTPException(status_code=400, detail="Message is too long (max 3000 characters)")
 
+    # Prompt injection guardrail
+    if check_prompt_injection(message_text):
+        return {
+            "answer": "I am Sahaayak AI, your dedicated literacy assistant. I am here to help you learn and practice reading, writing, and speaking! Please ask any question about literacy, vocabulary, or lesson concepts.",
+            "suggestions": ["Show today's vocabulary", "Practice reading", "Start lesson 1"],
+            "source": "Sahaayak AI (Safety Guardrail)"
+        }
 
     # Fetch lesson context if lesson_id provided
     lesson_context = ""

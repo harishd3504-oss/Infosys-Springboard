@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+
 import { assessmentService, voiceService } from '../services/api';
 import { speakText } from '../utils/tts';
 import AppLayout from '../layouts/AppLayout';
@@ -836,7 +837,7 @@ const ASSESSMENT_LEVEL_CONTENT = {
 
 export default function AssessmentPage() {
   const { user, markOnboarded, updateLevel } = useAuth();
-  const { t, language } = useLanguage();
+  const { t, language, lockLanguage, unlockLanguage, isLanguageLocked } = useLanguage();
   const navigate = useNavigate();
 
   // 3 Selectable Levels state
@@ -855,6 +856,18 @@ export default function AssessmentPage() {
   const [pronunciationScore, setPronunciationScore] = useState(85.0);
 
   const targetLang = language || user?.learning_language || 'English';
+
+  // Automatically lock selected language during active assessment session
+  useEffect(() => {
+    if (!result) {
+      lockLanguage(targetLang, "Initial Diagnostic Assessment");
+    }
+    return () => {
+      unlockLanguage();
+    };
+  }, [targetLang, result]);
+
+
 
   // Get active question set based on selected level and target language
   const levelData = (selectedLevel && ASSESSMENT_LEVEL_CONTENT[selectedLevel]) || ASSESSMENT_LEVEL_CONTENT['Beginner'] || {};
@@ -998,6 +1011,7 @@ export default function AssessmentPage() {
       };
 
       setResult(normalizedResult);
+      unlockLanguage();
       if (updateLevel) {
         await updateLevel(normalizedResult.assigned_level);
       }
@@ -1019,6 +1033,7 @@ export default function AssessmentPage() {
         }
       };
       setResult(normalizedResult);
+      unlockLanguage();
       if (updateLevel) {
         await updateLevel(selectedLevel || 'Beginner');
       }
@@ -1034,6 +1049,21 @@ export default function AssessmentPage() {
     <AppLayout>
       <div className="max-w-4xl mx-auto py-6 space-y-6">
         
+        {/* Active Assessment Language Lock Banner */}
+        {!result && (
+          <div className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-semibold shadow-sm animate-in fade-in">
+            <div className="flex items-center gap-2">
+              <Lock className="w-4 h-4 text-amber-500 shrink-0" />
+              <span>
+                {t('assessmentLanguageLockedNotice') || `Assessment Session Active: Language is locked to ${targetLang} until submitted.`}
+              </span>
+            </div>
+            <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 uppercase font-extrabold tracking-wider">
+              {t('languageLockedBadge') || 'Locked'}
+            </span>
+          </div>
+        )}
+
         {/* Title Banner */}
         <div className="text-center space-y-2">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/60 text-emerald-700 dark:text-emerald-400 text-xs font-semibold">
@@ -1047,6 +1077,7 @@ export default function AssessmentPage() {
             Select your starting proficiency level to load customized diagnostic questions.
           </p>
         </div>
+
 
         {/* STEP 1: SELECT LEVEL BEFORE STARTING (OR SWITCH LEVEL) */}
         {!selectedLevel && !result && (

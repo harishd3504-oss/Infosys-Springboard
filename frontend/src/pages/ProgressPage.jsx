@@ -137,8 +137,12 @@ export default function ProgressPage() {
                 }`}
               >
                 <span className="text-3xl block">{ach.icon}</span>
-                <h4 className="font-bold text-xs text-slate-900 dark:text-white">{ach.name}</h4>
-                <p className="text-[10px] text-slate-500 dark:text-slate-400 line-clamp-2">{ach.description}</p>
+                <h4 className="font-bold text-xs text-slate-900 dark:text-white">
+                  {t(`badge_${ach.code}_name`) || t(ach.name) || ach.name}
+                </h4>
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 line-clamp-2">
+                  {t(`badge_${ach.code}_desc`) || t(ach.description) || ach.description}
+                </p>
                 <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 block">+{ach.xp_reward} XP</span>
               </div>
             ))}

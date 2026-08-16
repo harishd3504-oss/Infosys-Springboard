@@ -13,7 +13,17 @@ class Settings(BaseSettings):
     JWT_SECRET: Optional[str] = None
     JWT_SECRET_KEY: Optional[str] = None
     ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24  # 24 hours
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 15  # 15 minutes short-lived access token
+    REFRESH_TOKEN_EXPIRE_DAYS: int = 7  # 7 days rotating refresh token
+
+    # Redis Configuration for Distributed Rate Limiter & Token Caching
+    REDIS_URL: Optional[str] = os.getenv("REDIS_URL", "redis://localhost:6379/0")
+    REDIS_HOST: str = os.getenv("REDIS_HOST", "localhost")
+    REDIS_PORT: int = int(os.getenv("REDIS_PORT", "6379"))
+    ENABLE_REDIS_RATE_LIMIT: bool = True
+    RATE_LIMIT_WINDOW_SECONDS: int = 60
+    RATE_LIMIT_AUTH_MAX: int = 20
+    RATE_LIMIT_GENERAL_MAX: int = 180
 
     # CORS Allowed Origins
     CORS_ORIGINS: str = "http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173,http://127.0.0.1:3000"

@@ -5,8 +5,9 @@ import { progressService } from '../services/api';
 import AppLayout from '../layouts/AppLayout';
 import { 
   User, Mail, Globe, Award, Flame, BookOpen, Sparkles, CheckCircle2, 
-  AlertCircle, Camera, Loader2, Trophy, ShieldCheck 
+  AlertCircle, Camera, Loader2, Trophy, ShieldCheck, Lock 
 } from 'lucide-react';
+
 
 const ALLOWED_IMAGE_TYPES = [
   'image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml'
@@ -15,10 +16,11 @@ const MAX_AVATAR_SIZE = 5 * 1024 * 1024; // 5 MB
 
 export default function ProfilePage() {
   const { user, updateLanguage, updateLevel, uploadPhoto } = useAuth();
-  const { t, changeLanguage } = useLanguage();
+  const { t, changeLanguage, isLanguageLocked, lockedLanguage } = useLanguage();
   const [editing, setEditing] = useState(false);
   const [selectedLearningLang, setSelectedLearningLang] = useState(user?.learning_language || 'English');
   const [selectedLevel, setSelectedLevel] = useState(user?.current_level || 'Beginner');
+
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadSuccess, setUploadSuccess] = useState('');
@@ -237,21 +239,39 @@ export default function ProfilePage() {
             </div>
 
             <div className="space-y-1">
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{t('learningLanguage') || 'Target Language'}</p>
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                {t('learningLanguage') || 'Target Language'}
+                {isLanguageLocked && (
+                  <span className="text-[10px] text-amber-500 font-bold bg-amber-500/10 px-1.5 py-0.5 rounded flex items-center gap-1">
+                    <Lock className="w-3 h-3" /> {t('languageLockedBadge') || 'Locked'}
+                  </span>
+                )}
+              </p>
               {editing ? (
-                <select
-                  value={selectedLearningLang}
-                  onChange={(e) => setSelectedLearningLang(e.target.value)}
-                  className="w-full p-2 rounded-lg text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500"
-                >
-                  {allLanguages.map((l) => (
-                    <option key={l} value={l}>{l}</option>
-                  ))}
-                </select>
+                <div>
+                  <select
+                    value={selectedLearningLang}
+                    disabled={isLanguageLocked}
+                    onChange={(e) => setSelectedLearningLang(e.target.value)}
+                    className={`w-full p-2 rounded-lg text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 ${
+                      isLanguageLocked ? 'opacity-60 cursor-not-allowed' : ''
+                    }`}
+                  >
+                    {allLanguages.map((l) => (
+                      <option key={l} value={l}>{l}</option>
+                    ))}
+                  </select>
+                  {isLanguageLocked && (
+                    <p className="text-[11px] text-amber-600 dark:text-amber-400 mt-1">
+                      {t('languageLockedTooltip') || `Language is locked to ${lockedLanguage || user?.learning_language} during an active assessment.`}
+                    </p>
+                  )}
+                </div>
               ) : (
                 <p className="text-sm font-semibold text-slate-900 dark:text-white">{user?.learning_language || 'English'}</p>
               )}
             </div>
+
 
             <div className="space-y-1">
               <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{t('proficiency') || 'Assigned Level'}</p>

@@ -8,18 +8,19 @@ import AppLayout from '../layouts/AppLayout';
 import AudioRecorder from '../components/AudioRecorder';
 import SkeletonLoader from '../components/SkeletonLoader';
 import { 
-  BookOpen, Layers, Type, CheckCircle2, Award, ArrowRight, Play, RefreshCw, Volume2, Sparkles, Check, X
+  BookOpen, Layers, Type, CheckCircle2, Award, ArrowRight, Play, RefreshCw, Volume2, Sparkles, Check, X, Lock
 } from 'lucide-react';
 
 export default function LessonDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { t, language } = useLanguage();
+  const { t, language, lockLanguage, unlockLanguage, isLanguageLocked, lockedLanguage } = useLanguage();
 
   const [lesson, setLesson] = useState(null);
   const [loading, setLoading] = useState(true);
   const [currentStep, setCurrentStep] = useState(1); // 1: Reading, 2: Examples, 3: Vocab, 4: Quiz, 5: Voice, 6: Completed
+
 
   // Quiz State
   const [currentQuestionIdx, setCurrentQuestionIdx] = useState(0);
@@ -40,6 +41,18 @@ export default function LessonDetailPage() {
       .catch(err => console.error(err))
       .finally(() => setLoading(false));
   }, [id]);
+
+  // Lock language while actively progressing through interactive lesson/quiz steps
+  useEffect(() => {
+    if (lesson && currentStep < 6 && !lesson.is_completed) {
+      const lessonLang = lesson.language || user?.learning_language || language || 'English';
+      lockLanguage(lessonLang, `Active Lesson & Quiz: ${lesson.title}`);
+    }
+    return () => {
+      unlockLanguage();
+    };
+  }, [lesson, currentStep]);
+
 
   if (loading || !lesson) {
     return (
@@ -109,9 +122,11 @@ export default function LessonDetailPage() {
     try {
       await lessonService.completeLesson(lesson.id);
       setLesson(prev => prev ? { ...prev, is_completed: true, status: 'completed' } : prev);
+      unlockLanguage();
       setCurrentStep(6);
     } catch (err) {
       console.error(err);
+      unlockLanguage();
       setCurrentStep(6);
     }
   };
@@ -120,6 +135,21 @@ export default function LessonDetailPage() {
     <AppLayout>
       <div className="max-w-3xl mx-auto py-6 space-y-6">
         
+        {/* Active Lesson Language Lock Banner */}
+        {currentStep < 6 && !lesson.is_completed && (
+          <div className="flex items-center justify-between gap-3 px-4 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-semibold shadow-sm animate-in fade-in">
+            <div className="flex items-center gap-2">
+              <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+              <span>
+                {t('lessonLanguageLockedNotice') || `Active Lesson Session: Language is locked to ${lesson.language || language} until completed.`}
+              </span>
+            </div>
+            <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 uppercase font-extrabold tracking-wider">
+              {t('languageLockedBadge') || 'Locked'}
+            </span>
+          </div>
+        )}
+
         {/* Lesson Header Banner */}
         <div className="p-6 rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -134,13 +164,14 @@ export default function LessonDetailPage() {
                 </span>
               )}
             </div>
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white mt-1.5">{lesson.title}</h1>
+            <h1 className="text-2xl font-bold text-slate-900 dark:text-white mt-1.5">{t(lesson.title)}</h1>
           </div>
           <div className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 font-bold text-xs border border-amber-200 dark:border-amber-800/40">
             <Award className="w-4 h-4 text-amber-500" />
             <span>+{lesson.xp_reward} XP</span>
           </div>
         </div>
+
 
         {/* Step Flow Progress Bar */}
         <div className="flex items-center justify-between gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
