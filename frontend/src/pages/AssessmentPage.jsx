@@ -9,7 +9,7 @@ import AppLayout from '../layouts/AppLayout';
 import AudioRecorder from '../components/AudioRecorder';
 import { 
   BookOpen, Edit3, Type, Volume2, Mic, CheckCircle2, ArrowRight, RefreshCw, Award,
-  Filter, Star, TrendingUp, VolumeX, Sparkles, Shield, Compass, ChevronRight, Lock, AlertCircle
+  Filter, Star, TrendingUp, VolumeX, Sparkles, Shield, Compass, ChevronRight, Lock, AlertCircle, Globe
 } from 'lucide-react';
 
 const LANGUAGE_VOICE_MAP = {
