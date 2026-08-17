@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { lessonService } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import AppLayout from '../layouts/AppLayout';
@@ -10,9 +10,12 @@ import { Play, Award, Sparkles, BookMarked, CheckCircle2, BookOpen } from 'lucid
 export default function LessonsPage() {
   const { user } = useAuth();
   const { t, language } = useLanguage();
+  const [searchParams] = useSearchParams();
+  const initialCategory = searchParams.get('category') || 'All';
+
   const [lessons, setLessons] = useState([]);
   const [allLessons, setAllLessons] = useState([]);
-  const [selectedCategory, setSelectedCategory] = useState('All');
+  const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [loading, setLoading] = useState(true);
 
   const categories = ["All", "Alphabet", "Words", "Sentences", "Reading", "Conversation", "Grammar", "Vocabulary"];
@@ -35,6 +38,13 @@ export default function LessonsPage() {
   };
 
   useEffect(() => {
+    const catFromUrl = searchParams.get('category');
+    if (catFromUrl) {
+      setSelectedCategory(catFromUrl);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
     setLoading(true);
     const activeLang = language || user?.learning_language || 'English';
     lessonService.getLessons(null, activeLang)
@@ -50,7 +60,15 @@ export default function LessonsPage() {
     if (selectedCategory === 'All') {
       setLessons(allLessons);
     } else {
-      setLessons(allLessons.filter(l => l.category === selectedCategory));
+      const filtered = allLessons.filter(l => {
+        const cat = (l.category || '').toLowerCase();
+        const sel = selectedCategory.toLowerCase();
+        if (cat === sel) return true;
+        if (sel === 'words' && (cat === 'words' || cat === 'vocabulary')) return true;
+        if (sel === 'vocabulary' && (cat === 'vocabulary' || cat === 'words' || (l.vocabulary_cards && l.vocabulary_cards.length > 0))) return true;
+        return false;
+      });
+      setLessons(filtered);
     }
   }, [selectedCategory, allLessons]);
 
