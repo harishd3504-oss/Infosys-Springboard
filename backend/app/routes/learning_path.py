@@ -316,16 +316,23 @@ def get_learning_path(
     quiz_attempts = db.query(QuizAttempt).filter(QuizAttempt.user_id == current_user.id).all()
     lesson_attempts = db.query(LessonAttempt).filter(LessonAttempt.user_id == current_user.id).all()
 
-    # Query all lessons for the active target language
-    all_lessons = db.query(Lesson).filter(
-        Lesson.target_language == user_lang
+    # Query lessons matching active target language and user level
+    level_lessons = db.query(Lesson).filter(
+        Lesson.target_language == user_lang,
+        Lesson.level.ilike(f"%{user_level}%")
     ).order_by(Lesson.order_index).all()
 
-    # If no lessons exist for this language, fallback to English lessons
-    if not all_lessons:
-        all_lessons = db.query(Lesson).filter(
+    if not level_lessons:
+        level_lessons = db.query(Lesson).filter(
+            Lesson.target_language == user_lang
+        ).order_by(Lesson.order_index).all()
+
+    if not level_lessons:
+        level_lessons = db.query(Lesson).filter(
             Lesson.target_language == "English"
         ).order_by(Lesson.order_index).all()
+
+    all_lessons = level_lessons
 
     # Retrieve or generate/update LearningPath record in DB
     path = db.query(LearningPath).filter(LearningPath.user_id == current_user.id).first()

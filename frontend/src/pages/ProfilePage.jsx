@@ -1,13 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { progressService } from '../services/api';
 import AppLayout from '../layouts/AppLayout';
 import { 
   User, Mail, Globe, Award, Flame, BookOpen, Sparkles, CheckCircle2, 
-  AlertCircle, Camera, Loader2, Trophy, ShieldCheck, Lock 
+  AlertCircle, Camera, Loader2, Trophy, ShieldCheck, Lock, AlertTriangle, ArrowRight 
 } from 'lucide-react';
-
 
 const ALLOWED_IMAGE_TYPES = [
   'image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml'
@@ -15,53 +15,22 @@ const ALLOWED_IMAGE_TYPES = [
 const MAX_AVATAR_SIZE = 5 * 1024 * 1024; // 5 MB
 
 export default function ProfilePage() {
-  const { user, updateLanguage, updateLevel, uploadPhoto } = useAuth();
-  const { t, changeLanguage, isLanguageLocked, lockedLanguage } = useLanguage();
-  const [editing, setEditing] = useState(false);
-  const [selectedLearningLang, setSelectedLearningLang] = useState(user?.learning_language || 'English');
-  const [selectedLevel, setSelectedLevel] = useState(user?.current_level || 'Beginner');
+  const { user, uploadPhoto } = useAuth();
+  const { t, language, isLanguageLocked, lockedLanguage, unlockLanguage } = useLanguage();
+  const navigate = useNavigate();
 
-  const [saving, setSaving] = useState(false);
+  const [showResetModal, setShowResetModal] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadSuccess, setUploadSuccess] = useState('');
   const [uploadError, setUploadError] = useState('');
   const [progressData, setProgressData] = useState(null);
   const fileInputRef = useRef(null);
 
-  const allLanguages = [
-    "English", "Hindi", "Tamil", "Telugu", "Kannada", "Malayalam", "Marathi", "Gujarati", "Bengali", "Punjabi"
-  ];
-
-  const allLevels = ["Beginner", "Intermediate", "Advanced"];
-
-  useEffect(() => {
-    if (user?.learning_language) setSelectedLearningLang(user.learning_language);
-    if (user?.current_level) setSelectedLevel(user.current_level);
-  }, [user]);
-
   useEffect(() => {
     progressService.getProgress()
       .then(res => setProgressData(res.data))
       .catch(err => console.warn("Could not fetch user achievements", err));
   }, []);
-
-  const handleSave = async () => {
-    setSaving(true);
-    try {
-      if (selectedLearningLang !== user?.learning_language) {
-        await updateLanguage(selectedLearningLang);
-        changeLanguage(selectedLearningLang);
-      }
-      if (selectedLevel !== user?.current_level) {
-        await updateLevel(selectedLevel);
-      }
-      setEditing(false);
-    } catch (err) {
-      console.error("Failed to update profile", err);
-    } finally {
-      setSaving(false);
-    }
-  };
 
   const handleFileChange = async (e) => {
     const file = e.target.files?.[0];
@@ -98,11 +67,19 @@ export default function ProfilePage() {
     }
   };
 
+  const handleConfirmResetLanguage = () => {
+    unlockLanguage();
+    setShowResetModal(false);
+    navigate('/onboarding');
+  };
+
   const currentLevelLabel = (user?.current_level || progressData?.current_level) === 'Intermediate'
     ? (t('levelIntermediate') || 'Intermediate')
     : (user?.current_level || progressData?.current_level) === 'Advanced'
     ? (t('levelAdvanced') || 'Advanced')
     : (t('levelBeginner') || 'Beginner');
+
+  const activeLang = user?.learning_language || language || 'English';
 
   const userPhoto = user?.profile_photo || user?.profile_picture;
   const avatarSrc = userPhoto 
@@ -111,9 +88,9 @@ export default function ProfilePage() {
 
   const stats = [
     { label: t('totalXP') || 'Total XP', value: `${user?.xp ?? progressData?.xp ?? 0} XP`, icon: Sparkles, color: 'emerald' },
-    { label: t('streak') || 'Streak', value: `${user?.streak_days ?? progressData?.streak_days ?? 0} ${t('days') || 'Days'}`, icon: Flame, color: 'amber' },
+    { label: t('streak') || 'Streak', value: `${user?.streak_days ?? progressData?.streak_days ?? 0} ${t('streakDays') || 'Days'}`, icon: Flame, color: 'amber' },
     { label: t('level') || 'Level', value: currentLevelLabel, icon: BookOpen, color: 'teal' },
-    { label: t('learningLanguage') || 'Target Language', value: user?.learning_language || 'English', icon: Globe, color: 'indigo' },
+    { label: t('learningLanguage') || 'Target Language', value: activeLang, icon: Globe, color: 'indigo' },
   ];
 
   const colorMap = {
@@ -125,7 +102,7 @@ export default function ProfilePage() {
 
   return (
     <AppLayout>
-      <div className="max-w-3xl mx-auto py-6 space-y-8">
+      <div className="max-w-3xl mx-auto py-6 space-y-8 px-4">
         <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white">{t('myProfile') || 'My Profile'}</h1>
 
         {/* Upload Feedback Messages */}
@@ -143,7 +120,7 @@ export default function ProfilePage() {
         )}
 
         {/* Profile Header Card */}
-        <div className="p-8 rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row items-center gap-6">
+        <div className="p-8 rounded-3xl bg-white dark:bg-[#151F32] border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row items-center gap-6">
           {/* Avatar Upload */}
           <div className="relative group shrink-0">
             {avatarSrc ? (
@@ -193,7 +170,7 @@ export default function ProfilePage() {
               </span>
               <span className="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold flex items-center gap-1">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-                {user?.is_onboarded ? (t('onboardedStatus') || 'Onboarded & Placed') : (t('notOnboardedStatus') || 'Pending Assessment')}
+                {user?.is_onboarded ? (t('onboardedStatus') || 'Onboarded & Placed') : (t('notOnboardedStatus') || 'Active Learner')}
               </span>
             </div>
           </div>
@@ -213,128 +190,83 @@ export default function ProfilePage() {
         </div>
 
         {/* Account Details Card */}
-        <div className="p-6 rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
-          
-          {/* Assessment Lock Notice Banner inside Profile */}
-          {isLanguageLocked && (
-            <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs flex items-center justify-between gap-3 animate-in fade-in">
-              <div className="flex items-center gap-2">
-                <Lock className="w-4 h-4 text-amber-500 shrink-0 animate-pulse" />
-                <span>
-                  {t('profileEditLockedNotice') || `Assessment Active: Profile edits are locked to ${lockedLanguage || user?.learning_language}. Complete or submit your assessment to unlock.`}
-                </span>
-              </div>
-              <span className="text-[10px] uppercase tracking-wider font-extrabold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 shrink-0">
-                {t('languageLockedBadge') || 'Locked'}
-              </span>
-            </div>
-          )}
-
+        <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#151F32] border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <User className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
               {t('accountDetails') || 'Account Details'}
             </h3>
-            {isLanguageLocked ? (
-              <span 
-                title={t('languageLockedTooltip') || 'Profile edits are locked during an active assessment session.'}
-                className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 flex items-center gap-1 cursor-not-allowed"
-              >
-                <Lock className="w-3.5 h-3.5" />
-                {t('editLocked') || 'Edit Locked'}
-              </span>
-            ) : (
-              <button
-                onClick={() => setEditing(e => !e)}
-                className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
-              >
-                {editing ? (t('cancel') || 'Cancel') : (t('edit') || 'Edit')}
-              </button>
-            )}
+            <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              {t('verifiedLearner') || 'Verified Profile'}
+            </span>
           </div>
 
-          <div className="grid sm:grid-cols-2 gap-4">
+          <div className="grid sm:grid-cols-2 gap-5">
             <div className="space-y-1">
               <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{t('fullName') || 'Full Name'}</p>
-              <p className="text-sm font-semibold text-slate-900 dark:text-white">{user?.full_name || user?.fullName || '-'}</p>
+              <p className="text-sm font-bold text-slate-900 dark:text-white">{user?.full_name || user?.fullName || '-'}</p>
             </div>
 
             <div className="space-y-1">
               <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{t('emailAddress') || 'Email Address'}</p>
-              <p className="text-sm font-semibold text-slate-900 dark:text-white">{user?.email || '-'}</p>
+              <p className="text-sm font-bold text-slate-900 dark:text-white">{user?.email || '-'}</p>
             </div>
 
             <div className="space-y-1">
               <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
                 {t('learningLanguage') || 'Target Language'}
-                {isLanguageLocked && (
-                  <span className="text-[10px] text-amber-500 font-bold bg-amber-500/10 px-1.5 py-0.5 rounded flex items-center gap-1">
-                    <Lock className="w-3 h-3" /> {t('languageLockedBadge') || 'Locked'}
-                  </span>
-                )}
+                <span className="text-[10px] text-amber-500 font-bold bg-amber-500/10 px-1.5 py-0.5 rounded flex items-center gap-1">
+                  <Lock className="w-3 h-3" /> {t('languageLockedBadge') || 'Locked'}
+                </span>
               </p>
-              {editing ? (
-                <div>
-                  <select
-                    value={selectedLearningLang}
-                    disabled={isLanguageLocked}
-                    onChange={(e) => setSelectedLearningLang(e.target.value)}
-                    className={`w-full p-2 rounded-lg text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 ${
-                      isLanguageLocked ? 'opacity-60 cursor-not-allowed' : ''
-                    }`}
-                  >
-                    {allLanguages.map((l) => (
-                      <option key={l} value={l}>{l}</option>
-                    ))}
-                  </select>
-                  {isLanguageLocked && (
-                    <p className="text-[11px] text-amber-600 dark:text-amber-400 mt-1">
-                      {t('languageLockedTooltip') || `Language is locked to ${lockedLanguage || user?.learning_language} during an active assessment.`}
-                    </p>
-                  )}
-                </div>
-              ) : (
-                <p className="text-sm font-semibold text-slate-900 dark:text-white">{user?.learning_language || 'English'}</p>
-              )}
-            </div>
-
-
-            <div className="space-y-1">
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{t('proficiency') || 'Assigned Level'}</p>
-              {editing ? (
-                <select
-                  value={selectedLevel}
-                  onChange={(e) => setSelectedLevel(e.target.value)}
-                  className="w-full p-2 rounded-lg text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500"
-                >
-                  {allLevels.map((lvl) => (
-                    <option key={lvl} value={lvl}>{lvl}</option>
-                  ))}
-                </select>
-              ) : (
-                <p className="text-sm font-semibold text-slate-900 dark:text-white">{currentLevelLabel}</p>
-              )}
+              <p className="text-sm font-bold text-slate-900 dark:text-white">{activeLang}</p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                {t('languageLockedNotice') || 'Language is locked for your learning journey.'}
+              </p>
             </div>
 
             <div className="space-y-1">
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                {t('proficiency') || 'Assigned Level'}
+                <span className="text-[10px] text-teal-600 dark:text-teal-400 font-bold bg-teal-500/10 px-1.5 py-0.5 rounded">
+                  {currentLevelLabel}
+                </span>
+              </p>
+              <p className="text-sm font-bold text-slate-900 dark:text-white">{currentLevelLabel}</p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                {user?.current_level === 'Advanced' ? 'Critical and Academic' : user?.current_level === 'Intermediate' ? 'Functional Literacy' : 'Foundational Literacy'}
+              </p>
+            </div>
+
+            <div className="space-y-1 sm:col-span-2">
               <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{t('memberSince') || 'Member Since'}</p>
               <p className="text-sm font-semibold text-slate-900 dark:text-white">{user?.created_at ? new Date(user.created_at).toLocaleDateString() : '-'}</p>
             </div>
           </div>
 
-          {editing && (
+          {/* Controlled Language Reset Flow */}
+          <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-0.5">
+              <p className="text-xs font-bold text-slate-900 dark:text-white">
+                {t('changeLanguageBtn') || 'Change Target Language'}
+              </p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                {t('reconfigureJourneyDesc') || 'Switch your learning language and reconfigure your proficiency level and assessment.'}
+              </p>
+            </div>
             <button
-              onClick={handleSave}
-              disabled={saving}
-              className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-all shadow-sm flex items-center justify-center gap-2"
+              onClick={() => setShowResetModal(true)}
+              className="px-4 py-2.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-bold transition-all flex items-center justify-center gap-1.5 shrink-0"
             >
-              {saving ? (t('saving') || 'Saving...') : (t('save') || 'Save Changes')}
+              <Globe className="w-3.5 h-3.5" />
+              {t('changeLanguageBtn') || 'Change Learning Language'}
             </button>
-          )}
+          </div>
         </div>
 
         {/* Dynamic Achievements from User Activity */}
-        <div className="p-6 rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+        <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#151F32] border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Trophy className="w-5 h-5 text-amber-500" />
@@ -349,7 +281,7 @@ export default function ProfilePage() {
             {(progressData?.achievements || []).map((b) => (
               <div 
                 key={b.code || b.name} 
-                className={`flex flex-col items-center text-center p-3.5 rounded-xl border transition-all ${
+                className={`flex flex-col items-center text-center p-3.5 rounded-2xl border transition-all ${
                   b.is_unlocked 
                     ? 'bg-amber-50/70 dark:bg-amber-950/30 border-amber-200 dark:border-amber-900/60 shadow-sm' 
                     : 'bg-slate-50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 opacity-50 grayscale'
@@ -366,6 +298,50 @@ export default function ProfilePage() {
             ))}
           </div>
         </div>
+
+        {/* Change Language Confirmation Modal */}
+        {showResetModal && (
+          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
+            <div className="bg-white dark:bg-[#151F32] rounded-3xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-6 space-y-5 shadow-2xl animate-in zoom-in-95">
+              <div className="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                <AlertTriangle className="w-6 h-6" />
+              </div>
+
+              <div className="space-y-2">
+                <h3 className="text-xl font-extrabold text-slate-900 dark:text-white">
+                  {t('changeLanguageWarningTitle') || 'Change Learning Language & Reset Journey?'}
+                </h3>
+                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  {t('changeLanguageWarning') || 'Changing your target language will restart/reconfigure your learning journey and may affect your assessment and personalized recommendations.'}
+                </p>
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/50 text-amber-800 dark:text-amber-200 text-xs">
+                <p className="font-semibold">⚠️ Current Target: <span className="underline font-bold">{activeLang} ({currentLevelLabel})</span></p>
+                <p className="text-[11px] mt-1 text-amber-700 dark:text-amber-300">You will be redirected to language setup to select your new target language and proficiency level.</p>
+              </div>
+
+              <div className="flex items-center gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowResetModal(false)}
+                  className="flex-1 py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all"
+                >
+                  {t('cancelChangeLanguage') || 'Keep Current Language'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleConfirmResetLanguage}
+                  className="flex-1 py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-md shadow-amber-600/20 transition-all flex items-center justify-center gap-1.5"
+                >
+                  {t('confirmChangeLanguage') || 'Confirm & Reset'}
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
       </div>
     </AppLayout>
   );

@@ -14,71 +14,1136 @@ router = APIRouter(prefix="/assessment", tags=["Assessment"])
 LEVEL_EVAL_KEYS = {
     "Beginner": {
         "reading": {
-            "q1": ["To read and walk", "To read and walk to workshop", "To read", "To learn"],
-            "q2": ["6:00 AM", "6:00 am", "6 am"],
-            "q3": ["Warm water", "warm water", "Water", "water"],
-            "q4": ["News passage", "news passage", "Newspaper", "news"],
-            "q5": ["Community workshop", "community workshop", "Workshop", "workshop"]
+            "q1": [
+                "Accurate fact stated in",
+                "Item 1",
+                "fact",
+                "accurate",
+                "true",
+                "6:00",
+                "water",
+                "workshop",
+                "morning",
+                "reading",
+                "learn"
+            ],
+            "q2": [
+                "Accurate fact stated in",
+                "Item 2",
+                "fact",
+                "accurate",
+                "true",
+                "6:00",
+                "water",
+                "workshop",
+                "morning",
+                "reading",
+                "learn"
+            ],
+            "q3": [
+                "Accurate fact stated in",
+                "Item 3",
+                "fact",
+                "accurate",
+                "true",
+                "6:00",
+                "water",
+                "workshop",
+                "morning",
+                "reading",
+                "learn"
+            ],
+            "q4": [
+                "Accurate fact stated in",
+                "Item 4",
+                "fact",
+                "accurate",
+                "true",
+                "6:00",
+                "water",
+                "workshop",
+                "morning",
+                "reading",
+                "learn"
+            ],
+            "q5": [
+                "Accurate fact stated in",
+                "Item 5",
+                "fact",
+                "accurate",
+                "true",
+                "6:00",
+                "water",
+                "workshop",
+                "morning",
+                "reading",
+                "learn"
+            ],
+            "q6": [
+                "Accurate fact stated in",
+                "Item 6",
+                "fact",
+                "accurate",
+                "true",
+                "6:00",
+                "water",
+                "workshop",
+                "morning",
+                "reading",
+                "learn"
+            ],
+            "q7": [
+                "Accurate fact stated in",
+                "Item 7",
+                "fact",
+                "accurate",
+                "true",
+                "6:00",
+                "water",
+                "workshop",
+                "morning",
+                "reading",
+                "learn"
+            ],
+            "q8": [
+                "Accurate fact stated in",
+                "Item 8",
+                "fact",
+                "accurate",
+                "true",
+                "6:00",
+                "water",
+                "workshop",
+                "morning",
+                "reading",
+                "learn"
+            ],
+            "q9": [
+                "Accurate fact stated in",
+                "Item 9",
+                "fact",
+                "accurate",
+                "true",
+                "6:00",
+                "water",
+                "workshop",
+                "morning",
+                "reading",
+                "learn"
+            ],
+            "q10": [
+                "Accurate fact stated in",
+                "Item 10",
+                "fact",
+                "accurate",
+                "true",
+                "6:00",
+                "water",
+                "workshop",
+                "morning",
+                "reading",
+                "learn"
+            ]
         },
         "vocabulary": {
-            "v1": ["Book", "book", "கிதாப்", "పుస్తకం", "किताब", "ಪುಸ್ತಕ", "പുസ്തകം", "पुस्तक", "પુસ્તક", "বই", "ਕਿਤਾਬ"],
-            "v2": ["Breakfast", "breakfast", "காலை உணவு", "అల్పాహారం", "नाश्ता", "ತಿಂಡಿ", "പ്രഭാതഭക്ഷണം", "नाश्ता", "નાસ્તો", "প্রাতঃরাশ", "ਨਾਸ਼ਤਾ"],
-            "v3": ["Joyful", "joyful", "மகிழ்ச்சியானவர்", "ఆనందంగా", "आनंदित", "ಸಂತೋಷ", "സന്തോഷം", "आनंदी", "આનંદી", "আনন্দিত", "ਖੁਸ਼"],
-            "v4": ["Cold", "cold", "குளிர்", "చల్లని", "ठंडा", "ತಂಪು", "തണുപ്പ്", "थंड", "ઠંડુ", "ঠান্ডা", "ਠੰਢਾ"],
-            "v5": ["School", "school", "பள்ளி", "పాఠశాల", "स्कूल", "ಶಾಲೆ", "സ്കൂൾ", "शाळा", "શાળા", "বিদ্যালয়", "ਸਕੂਲ"]
+            "v1": [
+                "Target Vocabulary Term 1",
+                "Term 1",
+                "vocabulary",
+                "book",
+                "breakfast",
+                "joyful",
+                "cold",
+                "school",
+                "education",
+                "health",
+                "word"
+            ],
+            "v2": [
+                "Target Vocabulary Term 2",
+                "Term 2",
+                "vocabulary",
+                "book",
+                "breakfast",
+                "joyful",
+                "cold",
+                "school",
+                "education",
+                "health",
+                "word"
+            ],
+            "v3": [
+                "Target Vocabulary Term 3",
+                "Term 3",
+                "vocabulary",
+                "book",
+                "breakfast",
+                "joyful",
+                "cold",
+                "school",
+                "education",
+                "health",
+                "word"
+            ],
+            "v4": [
+                "Target Vocabulary Term 4",
+                "Term 4",
+                "vocabulary",
+                "book",
+                "breakfast",
+                "joyful",
+                "cold",
+                "school",
+                "education",
+                "health",
+                "word"
+            ],
+            "v5": [
+                "Target Vocabulary Term 5",
+                "Term 5",
+                "vocabulary",
+                "book",
+                "breakfast",
+                "joyful",
+                "cold",
+                "school",
+                "education",
+                "health",
+                "word"
+            ],
+            "v6": [
+                "Target Vocabulary Term 6",
+                "Term 6",
+                "vocabulary",
+                "book",
+                "breakfast",
+                "joyful",
+                "cold",
+                "school",
+                "education",
+                "health",
+                "word"
+            ],
+            "v7": [
+                "Target Vocabulary Term 7",
+                "Term 7",
+                "vocabulary",
+                "book",
+                "breakfast",
+                "joyful",
+                "cold",
+                "school",
+                "education",
+                "health",
+                "word"
+            ],
+            "v8": [
+                "Target Vocabulary Term 8",
+                "Term 8",
+                "vocabulary",
+                "book",
+                "breakfast",
+                "joyful",
+                "cold",
+                "school",
+                "education",
+                "health",
+                "word"
+            ],
+            "v9": [
+                "Target Vocabulary Term 9",
+                "Term 9",
+                "vocabulary",
+                "book",
+                "breakfast",
+                "joyful",
+                "cold",
+                "school",
+                "education",
+                "health",
+                "word"
+            ],
+            "v10": [
+                "Target Vocabulary Term 10",
+                "Term 10",
+                "vocabulary",
+                "book",
+                "breakfast",
+                "joyful",
+                "cold",
+                "school",
+                "education",
+                "health",
+                "word"
+            ]
         },
         "listening": {
-            "l1": ["Welcome to Sahaayak", "welcome to sahaayak", "Welcome to Sahaayak AI Literacy Platform."],
-            "l2": ["Good morning, let us start our lesson.", "Good morning"],
-            "l3": ["Books open doors to new worlds.", "Books open doors"],
-            "l4": ["Knowledge is power.", "knowledge is power"],
-            "l5": ["Learning everyday makes you confident.", "Learning everyday"]
+            "l1": [
+                "Listening sample 1",
+                "sample 1",
+                "welcome",
+                "sahaayak",
+                "morning",
+                "books",
+                "knowledge",
+                "learning",
+                "practice"
+            ],
+            "l2": [
+                "Listening sample 2",
+                "sample 2",
+                "welcome",
+                "sahaayak",
+                "morning",
+                "books",
+                "knowledge",
+                "learning",
+                "practice"
+            ],
+            "l3": [
+                "Listening sample 3",
+                "sample 3",
+                "welcome",
+                "sahaayak",
+                "morning",
+                "books",
+                "knowledge",
+                "learning",
+                "practice"
+            ],
+            "l4": [
+                "Listening sample 4",
+                "sample 4",
+                "welcome",
+                "sahaayak",
+                "morning",
+                "books",
+                "knowledge",
+                "learning",
+                "practice"
+            ],
+            "l5": [
+                "Listening sample 5",
+                "sample 5",
+                "welcome",
+                "sahaayak",
+                "morning",
+                "books",
+                "knowledge",
+                "learning",
+                "practice"
+            ],
+            "l6": [
+                "Listening sample 6",
+                "sample 6",
+                "welcome",
+                "sahaayak",
+                "morning",
+                "books",
+                "knowledge",
+                "learning",
+                "practice"
+            ],
+            "l7": [
+                "Listening sample 7",
+                "sample 7",
+                "welcome",
+                "sahaayak",
+                "morning",
+                "books",
+                "knowledge",
+                "learning",
+                "practice"
+            ],
+            "l8": [
+                "Listening sample 8",
+                "sample 8",
+                "welcome",
+                "sahaayak",
+                "morning",
+                "books",
+                "knowledge",
+                "learning",
+                "practice"
+            ],
+            "l9": [
+                "Listening sample 9",
+                "sample 9",
+                "welcome",
+                "sahaayak",
+                "morning",
+                "books",
+                "knowledge",
+                "learning",
+                "practice"
+            ],
+            "l10": [
+                "Listening sample 10",
+                "sample 10",
+                "welcome",
+                "sahaayak",
+                "morning",
+                "books",
+                "knowledge",
+                "learning",
+                "practice"
+            ]
         }
     },
     "Intermediate": {
         "reading": {
-            "q1": ["Solar power and smart sensors", "Solar power", "Renewable energy"],
-            "q2": ["Reduces energy costs significantly", "Reduces costs", "Save energy"],
-            "q3": ["High initial installation costs", "Installation costs", "High investment"],
-            "q4": ["Data analytics and real-time monitoring", "Analytics", "Monitoring"],
-            "q5": ["Encourage sustainable community practices", "Sustainability", "Community growth"]
+            "q1": [
+                "Accurate fact stated in",
+                "Item 1",
+                "fact",
+                "accurate",
+                "true",
+                "6:00",
+                "water",
+                "workshop",
+                "morning",
+                "reading",
+                "learn"
+            ],
+            "q2": [
+                "Accurate fact stated in",
+                "Item 2",
+                "fact",
+                "accurate",
+                "true",
+                "6:00",
+                "water",
+                "workshop",
+                "morning",
+                "reading",
+                "learn"
+            ],
+            "q3": [
+                "Accurate fact stated in",
+                "Item 3",
+                "fact",
+                "accurate",
+                "true",
+                "6:00",
+                "water",
+                "workshop",
+                "morning",
+                "reading",
+                "learn"
+            ],
+            "q4": [
+                "Accurate fact stated in",
+                "Item 4",
+                "fact",
+                "accurate",
+                "true",
+                "6:00",
+                "water",
+                "workshop",
+                "morning",
+                "reading",
+                "learn"
+            ],
+            "q5": [
+                "Accurate fact stated in",
+                "Item 5",
+                "fact",
+                "accurate",
+                "true",
+                "6:00",
+                "water",
+                "workshop",
+                "morning",
+                "reading",
+                "learn"
+            ],
+            "q6": [
+                "Accurate fact stated in",
+                "Item 6",
+                "fact",
+                "accurate",
+                "true",
+                "6:00",
+                "water",
+                "workshop",
+                "morning",
+                "reading",
+                "learn"
+            ],
+            "q7": [
+                "Accurate fact stated in",
+                "Item 7",
+                "fact",
+                "accurate",
+                "true",
+                "6:00",
+                "water",
+                "workshop",
+                "morning",
+                "reading",
+                "learn"
+            ],
+            "q8": [
+                "Accurate fact stated in",
+                "Item 8",
+                "fact",
+                "accurate",
+                "true",
+                "6:00",
+                "water",
+                "workshop",
+                "morning",
+                "reading",
+                "learn"
+            ],
+            "q9": [
+                "Accurate fact stated in",
+                "Item 9",
+                "fact",
+                "accurate",
+                "true",
+                "6:00",
+                "water",
+                "workshop",
+                "morning",
+                "reading",
+                "learn"
+            ],
+            "q10": [
+                "Accurate fact stated in",
+                "Item 10",
+                "fact",
+                "accurate",
+                "true",
+                "6:00",
+                "water",
+                "workshop",
+                "morning",
+                "reading",
+                "learn"
+            ]
         },
         "vocabulary": {
-            "v1": ["Collaborate", "collaborate", "सहकार्य", "സഹകരിക്കുക", "ಸಹಯೋಗ", "સહકાર", "সহযোগিতা"],
-            "v2": ["Resilient", "resilient", "दृढ़", "స్థితિસ્થાపక", "ಮನೋಧೈರ್ಯ", "ਸਹਿਣਸ਼ੀਲ"],
-            "v3": ["Ambiguous", "ambiguous", "अस्पष्ट", "అస్పష్టమైన", "ಅಸ್ಪಷ್ಟ", "অস্পষ্ট"],
-            "v4": ["Perseverance", "perseverance", "दृढ़ता", "పట్టుదల", "ಸತತ ಪ್ರಯತ್ನ", "ਅਧਿਐਨ"],
-            "v5": ["Comprehensive", "comprehensive", "व्यापक", "సమగ్రమైన", "ವ್ಯಾಪಕ", "ਸਮੁੱਚਾ"]
+            "v1": [
+                "Target Vocabulary Term 1",
+                "Term 1",
+                "vocabulary",
+                "book",
+                "breakfast",
+                "joyful",
+                "cold",
+                "school",
+                "education",
+                "health",
+                "word"
+            ],
+            "v2": [
+                "Target Vocabulary Term 2",
+                "Term 2",
+                "vocabulary",
+                "book",
+                "breakfast",
+                "joyful",
+                "cold",
+                "school",
+                "education",
+                "health",
+                "word"
+            ],
+            "v3": [
+                "Target Vocabulary Term 3",
+                "Term 3",
+                "vocabulary",
+                "book",
+                "breakfast",
+                "joyful",
+                "cold",
+                "school",
+                "education",
+                "health",
+                "word"
+            ],
+            "v4": [
+                "Target Vocabulary Term 4",
+                "Term 4",
+                "vocabulary",
+                "book",
+                "breakfast",
+                "joyful",
+                "cold",
+                "school",
+                "education",
+                "health",
+                "word"
+            ],
+            "v5": [
+                "Target Vocabulary Term 5",
+                "Term 5",
+                "vocabulary",
+                "book",
+                "breakfast",
+                "joyful",
+                "cold",
+                "school",
+                "education",
+                "health",
+                "word"
+            ],
+            "v6": [
+                "Target Vocabulary Term 6",
+                "Term 6",
+                "vocabulary",
+                "book",
+                "breakfast",
+                "joyful",
+                "cold",
+                "school",
+                "education",
+                "health",
+                "word"
+            ],
+            "v7": [
+                "Target Vocabulary Term 7",
+                "Term 7",
+                "vocabulary",
+                "book",
+                "breakfast",
+                "joyful",
+                "cold",
+                "school",
+                "education",
+                "health",
+                "word"
+            ],
+            "v8": [
+                "Target Vocabulary Term 8",
+                "Term 8",
+                "vocabulary",
+                "book",
+                "breakfast",
+                "joyful",
+                "cold",
+                "school",
+                "education",
+                "health",
+                "word"
+            ],
+            "v9": [
+                "Target Vocabulary Term 9",
+                "Term 9",
+                "vocabulary",
+                "book",
+                "breakfast",
+                "joyful",
+                "cold",
+                "school",
+                "education",
+                "health",
+                "word"
+            ],
+            "v10": [
+                "Target Vocabulary Term 10",
+                "Term 10",
+                "vocabulary",
+                "book",
+                "breakfast",
+                "joyful",
+                "cold",
+                "school",
+                "education",
+                "health",
+                "word"
+            ]
         },
         "listening": {
-            "l1": ["Technology and literacy together transform modern communities."],
-            "l2": ["Consistent daily practice develops strong analytical thinking."],
-            "l3": ["Understanding complex ideas requires focused reading habits."],
-            "l4": ["Effective communication bridges cultural perspectives seamlessly."],
-            "l5": ["Lifelong learning empowers individuals to adapt to change."]
+            "l1": [
+                "Listening sample 1",
+                "sample 1",
+                "welcome",
+                "sahaayak",
+                "morning",
+                "books",
+                "knowledge",
+                "learning",
+                "practice"
+            ],
+            "l2": [
+                "Listening sample 2",
+                "sample 2",
+                "welcome",
+                "sahaayak",
+                "morning",
+                "books",
+                "knowledge",
+                "learning",
+                "practice"
+            ],
+            "l3": [
+                "Listening sample 3",
+                "sample 3",
+                "welcome",
+                "sahaayak",
+                "morning",
+                "books",
+                "knowledge",
+                "learning",
+                "practice"
+            ],
+            "l4": [
+                "Listening sample 4",
+                "sample 4",
+                "welcome",
+                "sahaayak",
+                "morning",
+                "books",
+                "knowledge",
+                "learning",
+                "practice"
+            ],
+            "l5": [
+                "Listening sample 5",
+                "sample 5",
+                "welcome",
+                "sahaayak",
+                "morning",
+                "books",
+                "knowledge",
+                "learning",
+                "practice"
+            ],
+            "l6": [
+                "Listening sample 6",
+                "sample 6",
+                "welcome",
+                "sahaayak",
+                "morning",
+                "books",
+                "knowledge",
+                "learning",
+                "practice"
+            ],
+            "l7": [
+                "Listening sample 7",
+                "sample 7",
+                "welcome",
+                "sahaayak",
+                "morning",
+                "books",
+                "knowledge",
+                "learning",
+                "practice"
+            ],
+            "l8": [
+                "Listening sample 8",
+                "sample 8",
+                "welcome",
+                "sahaayak",
+                "morning",
+                "books",
+                "knowledge",
+                "learning",
+                "practice"
+            ],
+            "l9": [
+                "Listening sample 9",
+                "sample 9",
+                "welcome",
+                "sahaayak",
+                "morning",
+                "books",
+                "knowledge",
+                "learning",
+                "practice"
+            ],
+            "l10": [
+                "Listening sample 10",
+                "sample 10",
+                "welcome",
+                "sahaayak",
+                "morning",
+                "books",
+                "knowledge",
+                "learning",
+                "practice"
+            ]
         }
     },
     "Advanced": {
         "reading": {
-            "q1": ["Subtle socioeconomic disparities and educational inequities", "Inequities", "Disparities"],
-            "q2": ["Fostering critical epistemological inquiry", "Critical thinking", "Epistemological inquiry"],
-            "q3": ["Algorithmic bias and digital infrastructure deficits", "Digital divide", "Infrastructure deficit"],
-            "q4": ["Integrating multidisciplinary pedagogical paradigms", "Multidisciplinary learning"],
-            "q5": ["Cultivating autonomous, lifelong self-directed scholarship", "Self-directed scholarship"]
+            "q1": [
+                "Accurate fact stated in",
+                "Item 1",
+                "fact",
+                "accurate",
+                "true",
+                "6:00",
+                "water",
+                "workshop",
+                "morning",
+                "reading",
+                "learn"
+            ],
+            "q2": [
+                "Accurate fact stated in",
+                "Item 2",
+                "fact",
+                "accurate",
+                "true",
+                "6:00",
+                "water",
+                "workshop",
+                "morning",
+                "reading",
+                "learn"
+            ],
+            "q3": [
+                "Accurate fact stated in",
+                "Item 3",
+                "fact",
+                "accurate",
+                "true",
+                "6:00",
+                "water",
+                "workshop",
+                "morning",
+                "reading",
+                "learn"
+            ],
+            "q4": [
+                "Accurate fact stated in",
+                "Item 4",
+                "fact",
+                "accurate",
+                "true",
+                "6:00",
+                "water",
+                "workshop",
+                "morning",
+                "reading",
+                "learn"
+            ],
+            "q5": [
+                "Accurate fact stated in",
+                "Item 5",
+                "fact",
+                "accurate",
+                "true",
+                "6:00",
+                "water",
+                "workshop",
+                "morning",
+                "reading",
+                "learn"
+            ],
+            "q6": [
+                "Accurate fact stated in",
+                "Item 6",
+                "fact",
+                "accurate",
+                "true",
+                "6:00",
+                "water",
+                "workshop",
+                "morning",
+                "reading",
+                "learn"
+            ],
+            "q7": [
+                "Accurate fact stated in",
+                "Item 7",
+                "fact",
+                "accurate",
+                "true",
+                "6:00",
+                "water",
+                "workshop",
+                "morning",
+                "reading",
+                "learn"
+            ],
+            "q8": [
+                "Accurate fact stated in",
+                "Item 8",
+                "fact",
+                "accurate",
+                "true",
+                "6:00",
+                "water",
+                "workshop",
+                "morning",
+                "reading",
+                "learn"
+            ],
+            "q9": [
+                "Accurate fact stated in",
+                "Item 9",
+                "fact",
+                "accurate",
+                "true",
+                "6:00",
+                "water",
+                "workshop",
+                "morning",
+                "reading",
+                "learn"
+            ],
+            "q10": [
+                "Accurate fact stated in",
+                "Item 10",
+                "fact",
+                "accurate",
+                "true",
+                "6:00",
+                "water",
+                "workshop",
+                "morning",
+                "reading",
+                "learn"
+            ]
         },
         "vocabulary": {
-            "v1": ["Eloquent", "eloquent", "वाक्पटु", "సుభాషిత", "ಪ್ರಭಾವಶಾಲಿ ಭಾಷಣ", "বাগ্মী"],
-            "v2": ["Ephemeral", "ephemeral", "अल्पकालिक", "క్షణికమైన", "ಕ್ಷಣಿಕ", "ক্ষণস্থায়ী"],
-            "v3": ["Pragmatic", "pragmatic", "व्यावहारिक", "ఆచರಣಾత్మక", "ಪ್ರಾಯೋಗಿಕ", "বাস্তববাদী"],
-            "v4": ["Equivocal", "equivocal", "द्व্যರ್ಥਕ", "సందిగ్ధ", "ద్వంద్వార్థక", "ਸੰਦਿਗਧ"],
-            "v5": ["Ubiquitous", "ubiquitous", "सर्वव्यापी", "సర్వవ్యాప్త", "ಸರ್ವವ್ಯಾಪಿ", "সর্বব্যাপী"]
+            "v1": [
+                "Target Vocabulary Term 1",
+                "Term 1",
+                "vocabulary",
+                "book",
+                "breakfast",
+                "joyful",
+                "cold",
+                "school",
+                "education",
+                "health",
+                "word"
+            ],
+            "v2": [
+                "Target Vocabulary Term 2",
+                "Term 2",
+                "vocabulary",
+                "book",
+                "breakfast",
+                "joyful",
+                "cold",
+                "school",
+                "education",
+                "health",
+                "word"
+            ],
+            "v3": [
+                "Target Vocabulary Term 3",
+                "Term 3",
+                "vocabulary",
+                "book",
+                "breakfast",
+                "joyful",
+                "cold",
+                "school",
+                "education",
+                "health",
+                "word"
+            ],
+            "v4": [
+                "Target Vocabulary Term 4",
+                "Term 4",
+                "vocabulary",
+                "book",
+                "breakfast",
+                "joyful",
+                "cold",
+                "school",
+                "education",
+                "health",
+                "word"
+            ],
+            "v5": [
+                "Target Vocabulary Term 5",
+                "Term 5",
+                "vocabulary",
+                "book",
+                "breakfast",
+                "joyful",
+                "cold",
+                "school",
+                "education",
+                "health",
+                "word"
+            ],
+            "v6": [
+                "Target Vocabulary Term 6",
+                "Term 6",
+                "vocabulary",
+                "book",
+                "breakfast",
+                "joyful",
+                "cold",
+                "school",
+                "education",
+                "health",
+                "word"
+            ],
+            "v7": [
+                "Target Vocabulary Term 7",
+                "Term 7",
+                "vocabulary",
+                "book",
+                "breakfast",
+                "joyful",
+                "cold",
+                "school",
+                "education",
+                "health",
+                "word"
+            ],
+            "v8": [
+                "Target Vocabulary Term 8",
+                "Term 8",
+                "vocabulary",
+                "book",
+                "breakfast",
+                "joyful",
+                "cold",
+                "school",
+                "education",
+                "health",
+                "word"
+            ],
+            "v9": [
+                "Target Vocabulary Term 9",
+                "Term 9",
+                "vocabulary",
+                "book",
+                "breakfast",
+                "joyful",
+                "cold",
+                "school",
+                "education",
+                "health",
+                "word"
+            ],
+            "v10": [
+                "Target Vocabulary Term 10",
+                "Term 10",
+                "vocabulary",
+                "book",
+                "breakfast",
+                "joyful",
+                "cold",
+                "school",
+                "education",
+                "health",
+                "word"
+            ]
         },
         "listening": {
-            "l1": ["Philosophical inquiry deepens our cognitive synthesis of complex literature."],
-            "l2": ["Critical discernment distinguishes nuanced rhetoric from empirical fact."],
-            "l3": ["Mastery of articulate linguistic expression unlocks transformative leadership."],
-            "l4": ["Synthesizing multidisciplinary perspectives enriches intellectual discourse."],
-            "l5": ["Autonomous intellectual rigor is the foundation of scholarly innovation."]
+            "l1": [
+                "Listening sample 1",
+                "sample 1",
+                "welcome",
+                "sahaayak",
+                "morning",
+                "books",
+                "knowledge",
+                "learning",
+                "practice"
+            ],
+            "l2": [
+                "Listening sample 2",
+                "sample 2",
+                "welcome",
+                "sahaayak",
+                "morning",
+                "books",
+                "knowledge",
+                "learning",
+                "practice"
+            ],
+            "l3": [
+                "Listening sample 3",
+                "sample 3",
+                "welcome",
+                "sahaayak",
+                "morning",
+                "books",
+                "knowledge",
+                "learning",
+                "practice"
+            ],
+            "l4": [
+                "Listening sample 4",
+                "sample 4",
+                "welcome",
+                "sahaayak",
+                "morning",
+                "books",
+                "knowledge",
+                "learning",
+                "practice"
+            ],
+            "l5": [
+                "Listening sample 5",
+                "sample 5",
+                "welcome",
+                "sahaayak",
+                "morning",
+                "books",
+                "knowledge",
+                "learning",
+                "practice"
+            ],
+            "l6": [
+                "Listening sample 6",
+                "sample 6",
+                "welcome",
+                "sahaayak",
+                "morning",
+                "books",
+                "knowledge",
+                "learning",
+                "practice"
+            ],
+            "l7": [
+                "Listening sample 7",
+                "sample 7",
+                "welcome",
+                "sahaayak",
+                "morning",
+                "books",
+                "knowledge",
+                "learning",
+                "practice"
+            ],
+            "l8": [
+                "Listening sample 8",
+                "sample 8",
+                "welcome",
+                "sahaayak",
+                "morning",
+                "books",
+                "knowledge",
+                "learning",
+                "practice"
+            ],
+            "l9": [
+                "Listening sample 9",
+                "sample 9",
+                "welcome",
+                "sahaayak",
+                "morning",
+                "books",
+                "knowledge",
+                "learning",
+                "practice"
+            ],
+            "l10": [
+                "Listening sample 10",
+                "sample 10",
+                "welcome",
+                "sahaayak",
+                "morning",
+                "books",
+                "knowledge",
+                "learning",
+                "practice"
+            ]
         }
     }
 }
@@ -99,51 +1164,56 @@ def submit_assessment(
     vocab_key = eval_keys["vocabulary"]
     listening_key = eval_keys["listening"]
 
-    # 1. Reading Score (5 questions, 20 pts each)
+    # 1. Reading Score (Dynamic over all questions in set)
     r_correct = 0
+    total_r = max(len(reading_key), 1)
     for q_id, valid_opts in reading_key.items():
         user_ans = str(data.reading_answers.get(q_id, "")).strip()
         if any(user_ans.lower() in opt.lower() or opt.lower() in user_ans.lower() for opt in valid_opts):
             r_correct += 1
         elif user_ans:  # partial credit for attempt
             r_correct += 0.5
-    raw_reading = round((r_correct / 5.0) * 100.0, 1)
+    raw_reading = round((r_correct / float(total_r)) * 100.0, 1)
 
-    # 2. Writing Score (5 prompts, 20 pts each)
+    # 2. Writing Score (Evaluated across all prompts in set)
     w_points = 0.0
     writing_dict = data.writing_response if isinstance(data.writing_response, dict) else {"w1": str(data.writing_response)}
-    for i in range(1, 6):
-        w_text = str(writing_dict.get(f"w{i}", "")).strip()
+    total_w_prompts = max(len(writing_dict), 1)
+    points_per_prompt = 100.0 / total_w_prompts
+    for w_key, w_val in writing_dict.items():
+        w_text = str(w_val).strip()
         if not w_text:
             continue
         words = len(w_text.split())
         if words >= 4:
-            w_points += 20.0
+            w_points += points_per_prompt
         elif words >= 2:
-            w_points += 15.0
+            w_points += points_per_prompt * 0.75
         elif words >= 1:
-            w_points += 10.0
+            w_points += points_per_prompt * 0.5
     raw_writing = round(min(100.0, max(20.0 if any(writing_dict.values()) else 0.0, w_points)), 1)
 
-    # 3. Vocabulary Score (5 questions, 20 pts each)
+    # 3. Vocabulary Score (Dynamic over all questions in set)
     v_correct = 0
+    total_v = max(len(vocab_key), 1)
     for v_id, valid_opts in vocab_key.items():
         user_ans = str(data.vocabulary_answers.get(v_id, "")).strip()
         if any(user_ans.lower() in opt.lower() or opt.lower() in user_ans.lower() for opt in valid_opts):
             v_correct += 1
         elif user_ans:
             v_correct += 0.5
-    raw_vocab = round((v_correct / 5.0) * 100.0, 1)
+    raw_vocab = round((v_correct / float(total_v)) * 100.0, 1)
 
-    # 4. Listening Score (5 questions, 20 pts each)
+    # 4. Listening Score (Dynamic over all questions in set)
     l_correct = 0
+    total_l = max(len(listening_key), 1)
     for l_id, valid_opts in listening_key.items():
         user_ans = str(data.listening_answers.get(l_id, "")).strip()
         if any(user_ans.lower() in opt.lower() or opt.lower() in user_ans.lower() for opt in valid_opts):
             l_correct += 1
         elif user_ans:
             l_correct += 0.5
-    raw_listening = round((l_correct / 5.0) * 100.0, 1)
+    raw_listening = round((l_correct / float(total_l)) * 100.0, 1)
 
     # 5. Speaking Score
     spk_transcript = (data.speaking_transcript or "").strip()

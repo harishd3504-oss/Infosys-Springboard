@@ -73,13 +73,7 @@ def get_lessons(
     user_lang = language or current_user.learning_language or "English"
     query = db.query(Lesson).filter(Lesson.target_language == user_lang)
     if category and category.lower() != "all":
-        cat_lower = category.lower()
-        if cat_lower == "words":
-            query = query.filter((Lesson.category.ilike("%words%")) | (Lesson.category.ilike("%vocabulary%")))
-        elif cat_lower == "vocabulary":
-            query = query.filter((Lesson.category.ilike("%vocabulary%")) | (Lesson.category.ilike("%words%")))
-        else:
-            query = query.filter(Lesson.category.ilike(f"%{category}%"))
+        query = query.filter(Lesson.category.ilike(category.strip()))
     if level and level.lower() != "all":
         query = query.filter(Lesson.level.ilike(f"%{level}%"))
     
@@ -89,13 +83,7 @@ def get_lessons(
     if not lessons and user_lang != "English":
         fallback = db.query(Lesson).filter(Lesson.target_language == "English")
         if category and category.lower() != "all":
-            cat_lower = category.lower()
-            if cat_lower == "words":
-                fallback = fallback.filter((Lesson.category.ilike("%words%")) | (Lesson.category.ilike("%vocabulary%")))
-            elif cat_lower == "vocabulary":
-                fallback = fallback.filter((Lesson.category.ilike("%vocabulary%")) | (Lesson.category.ilike("%words%")))
-            else:
-                fallback = fallback.filter(Lesson.category.ilike(f"%{category}%"))
+            fallback = fallback.filter(Lesson.category.ilike(category.strip()))
         if level and level.lower() != "all":
             fallback = fallback.filter(Lesson.level.ilike(f"%{level}%"))
         lessons = fallback.order_by(Lesson.order_index).all()
