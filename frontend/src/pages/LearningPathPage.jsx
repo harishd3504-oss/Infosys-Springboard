@@ -60,7 +60,7 @@ export default function LearningPathPage() {
     );
   }
 
-  const assignedLevel = pathData?.assigned_level || user?.current_level || 'Beginner';
+  const assignedLevel = user?.current_level || pathData?.assigned_level || 'Beginner';
   const assignedLevelLabel = assignedLevel === 'Intermediate'
     ? (t('levelIntermediate') || 'Intermediate')
     : assignedLevel === 'Advanced'

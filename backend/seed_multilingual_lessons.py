@@ -883,9 +883,20 @@ def seed_all_multilingual_lessons(db: Session, force_clean: bool = True):
     total_lessons = 0
     total_quizzes = 0
 
+    try:
+        from enrich_multilingual_lessons import VOCABULARY_LESSONS
+    except ImportError:
+        VOCABULARY_LESSONS = {}
+
     for lang, lessons in MULTILINGUAL_LESSON_DATA.items():
-        print(f"Seeding {len(lessons)} lessons for language: {lang}...")
-        for les_data in lessons:
+        all_lessons = list(lessons)
+        # Check if vocabulary lesson is already included, if not add it
+        has_vocab = any(l.get("category") == "Vocabulary" for l in all_lessons)
+        if not has_vocab and lang in VOCABULARY_LESSONS:
+            all_lessons.append(VOCABULARY_LESSONS[lang])
+
+        print(f"Seeding {len(all_lessons)} lessons for language: {lang}...")
+        for les_data in all_lessons:
             quizzes_data = les_data.get("quizzes", [])
             new_lesson = Lesson(
                 title=les_data["title"],

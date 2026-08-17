@@ -98,9 +98,9 @@ export default function ProfilePage() {
     }
   };
 
-  const currentLevelLabel = (progressData?.current_level || user?.current_level) === 'Intermediate'
+  const currentLevelLabel = (user?.current_level || progressData?.current_level) === 'Intermediate'
     ? (t('levelIntermediate') || 'Intermediate')
-    : (progressData?.current_level || user?.current_level) === 'Advanced'
+    : (user?.current_level || progressData?.current_level) === 'Advanced'
     ? (t('levelAdvanced') || 'Advanced')
     : (t('levelBeginner') || 'Beginner');
 

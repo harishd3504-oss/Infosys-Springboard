@@ -166,12 +166,53 @@ export default function VoicePracticePage() {
           onComplete={handleVoiceCompleted}
         />
 
-        {/* Sarvam AI Feedback Display */}
+        {/* Voice Evaluation Feedback Display */}
         {result && (
           <div className="p-6 rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200 dark:border-slate-800 shadow-sm space-y-6 text-center animate-in fade-in">
-            <div className="space-y-1">
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white">{t('sarvamAiAnalysis')}</h3>
-              <p className="text-xs text-slate-500">{t('sarvamAiSubtitle')}</p>
+            
+            {/* Status Banner */}
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-extrabold shadow-sm">
+                {result.status === 'correct' || result.is_correct || result.overall_score >= 85 ? (
+                  <span className="px-4 py-1.5 rounded-full bg-green-100 dark:bg-green-950/60 text-green-700 dark:text-green-300 border border-green-300 dark:border-green-800">
+                    ✓ {t('correctlyRead') || 'Correctly Read ✓'}
+                  </span>
+                ) : result.status === 'wrong_reading' || result.overall_score < 35 ? (
+                  <span className="px-4 py-1.5 rounded-full bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-300 border border-red-300 dark:border-red-800">
+                    ✗ {t('wrongReading') || 'Wrong Reading ✗'}
+                  </span>
+                ) : result.status === 'no_speech' ? (
+                  <span className="px-4 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700">
+                    ⚠️ {t('noSpeechDetected') || 'No Speech Detected'}
+                  </span>
+                ) : (
+                  <span className="px-4 py-1.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
+                    🟡 {t('partiallyCorrect') || 'Partially Correct'}
+                  </span>
+                )}
+              </div>
+              <h3 className="text-xl font-bold text-slate-900 dark:text-white">{t('sarvamAiAnalysis') || 'Speech Evaluation Analysis'}</h3>
+              <p className="text-xs text-slate-500">{t('sarvamAiSubtitle') || 'Acoustic and phonemic alignment analysis against practice sentence'}</p>
+            </div>
+
+            {/* Spoken vs Target Box */}
+            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-left space-y-2 text-xs">
+              <div>
+                <span className="text-slate-500 font-semibold block">Target Sentence:</span>
+                <span className="text-slate-900 dark:text-white font-bold text-sm">"{selectedTarget}"</span>
+              </div>
+              <div>
+                <span className="text-slate-500 font-semibold block">Recognized Speech:</span>
+                <span className={`font-bold text-sm ${
+                  result.status === 'correct' || result.overall_score >= 85
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : result.status === 'wrong_reading'
+                    ? 'text-red-600 dark:text-red-400'
+                    : 'text-amber-600 dark:text-amber-400'
+                }`}>
+                  "{result.transcribed_text}"
+                </span>
+              </div>
             </div>
 
             {/* Score Grid */}
@@ -191,7 +232,13 @@ export default function VoicePracticePage() {
             </div>
 
             {/* Feedback note */}
-            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-sm text-slate-800 dark:text-slate-200 font-medium">
+            <div className={`p-4 rounded-xl border text-sm font-medium ${
+              result.status === 'correct' || result.overall_score >= 85
+                ? 'bg-green-50 dark:bg-green-950/40 border-green-200 text-green-800 dark:text-green-300'
+                : result.status === 'wrong_reading'
+                ? 'bg-red-50 dark:bg-red-950/40 border-red-200 text-red-800 dark:text-red-300'
+                : 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 text-amber-800 dark:text-amber-300'
+            }`}>
               💡 {result.feedback}
             </div>
           </div>

@@ -73,7 +73,13 @@ def get_lessons(
     user_lang = language or current_user.learning_language or "English"
     query = db.query(Lesson).filter(Lesson.target_language == user_lang)
     if category and category.lower() != "all":
-        query = query.filter(Lesson.category.ilike(f"%{category}%"))
+        cat_lower = category.lower()
+        if cat_lower == "words":
+            query = query.filter((Lesson.category.ilike("%words%")) | (Lesson.category.ilike("%vocabulary%")))
+        elif cat_lower == "vocabulary":
+            query = query.filter((Lesson.category.ilike("%vocabulary%")) | (Lesson.category.ilike("%words%")))
+        else:
+            query = query.filter(Lesson.category.ilike(f"%{category}%"))
     if level and level.lower() != "all":
         query = query.filter(Lesson.level.ilike(f"%{level}%"))
     
@@ -83,7 +89,13 @@ def get_lessons(
     if not lessons and user_lang != "English":
         fallback = db.query(Lesson).filter(Lesson.target_language == "English")
         if category and category.lower() != "all":
-            fallback = fallback.filter(Lesson.category.ilike(f"%{category}%"))
+            cat_lower = category.lower()
+            if cat_lower == "words":
+                fallback = fallback.filter((Lesson.category.ilike("%words%")) | (Lesson.category.ilike("%vocabulary%")))
+            elif cat_lower == "vocabulary":
+                fallback = fallback.filter((Lesson.category.ilike("%vocabulary%")) | (Lesson.category.ilike("%words%")))
+            else:
+                fallback = fallback.filter(Lesson.category.ilike(f"%{category}%"))
         if level and level.lower() != "all":
             fallback = fallback.filter(Lesson.level.ilike(f"%{level}%"))
         lessons = fallback.order_by(Lesson.order_index).all()
@@ -271,10 +283,16 @@ def submit_lesson_attempt(
 
     # 2. Save individual answers
     for item in payload.answers:
-        is_corr = (item.user_answer.strip().lower() == item.correct_answer.strip().lower())
+        valid_quiz_id = None
+        if item.quiz_id:
+            q_exists = db.query(Quiz).filter(Quiz.id == item.quiz_id).first()
+            if q_exists:
+                valid_quiz_id = item.quiz_id
+
+        is_corr = bool(item.correct_answer and (item.user_answer.strip().lower() == item.correct_answer.strip().lower()))
         ans_record = LessonAnswer(
             attempt_id=attempt.id,
-            quiz_id=item.quiz_id,
+            quiz_id=valid_quiz_id,
             question_text=item.question_text,
             user_answer=item.user_answer,
             correct_answer=item.correct_answer,

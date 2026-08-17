@@ -99,9 +99,9 @@ export default function ReportsPage() {
     { skill: 'Speaking & Pronunciation', score: 85 }
   ];
 
-  const assignedLevelLabel = (data?.current_level || user?.current_level) === 'Intermediate'
+  const assignedLevelLabel = (user?.current_level || data?.current_level) === 'Intermediate'
     ? (t('levelIntermediate') || 'Intermediate')
-    : (data?.current_level || user?.current_level) === 'Advanced'
+    : (user?.current_level || data?.current_level) === 'Advanced'
     ? (t('levelAdvanced') || 'Advanced')
     : (t('levelBeginner') || 'Beginner');
 

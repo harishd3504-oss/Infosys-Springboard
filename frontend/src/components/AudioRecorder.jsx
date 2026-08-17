@@ -94,7 +94,7 @@ export default function AudioRecorder({ targetText, onComplete, onAudioRecorded,
           const base64data = reader.result.split(',')[1];
           setAudioBase64(base64data);
           if (onAudioRecorded) {
-            onAudioRecorded(targetText, base64data, liveTranscript.trim() || targetText);
+            onAudioRecorded(targetText, base64data, liveTranscript.trim());
           }
         };
       };
@@ -135,7 +135,7 @@ export default function AudioRecorder({ targetText, onComplete, onAudioRecorded,
     if (!callback) return;
     setEvaluating(true);
     try {
-      const transcriptToSend = liveTranscript.trim() || targetText;
+      const transcriptToSend = liveTranscript.trim();
       await callback(targetText, audioBase64, transcriptToSend);
     } catch (err) {
       console.error("Evaluation error:", err);

@@ -55,9 +55,9 @@ export default function DashboardPage() {
   const recommendedLesson = data?.recommended_lesson;
   const isAllCompleted = data?.all_completed || (!continueLesson && data?.completed_lessons_count > 0);
 
-  const currentLevelLabel = (data?.current_level || user?.current_level) === 'Intermediate'
+  const currentLevelLabel = (user?.current_level || data?.current_level) === 'Intermediate'
     ? t('levelIntermediate')
-    : (data?.current_level || user?.current_level) === 'Advanced'
+    : (user?.current_level || data?.current_level) === 'Advanced'
     ? t('levelAdvanced')
     : t('levelBeginner');
 
