@@ -29,13 +29,16 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
 # In-memory revocation cache for fast lookups
 _revoked_jti_cache: Set[str] = set()
 
-# ── Password Hashing (bcrypt via passlib) ────────────────────────────────────
+# ── Password Hashing (Direct bcrypt + fallback) ─────────────────────────────
+import bcrypt
+
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 
 def hash_password(password: str) -> str:
     """Hashes a password using bcrypt with an automatically generated salt."""
-    return pwd_context.hash(password)
+    password_bytes = password.encode('utf-8')[:72]
+    return bcrypt.hashpw(password_bytes, bcrypt.gensalt()).decode('utf-8')
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
@@ -61,8 +64,16 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
             100000
         ).hex()
         return legacy_hash == hashed_password
-        
-    return pwd_context.verify(plain_password, hashed_password)
+
+    # Standard bcrypt check
+    try:
+        password_bytes = plain_password.encode('utf-8')[:72]
+        return bcrypt.checkpw(password_bytes, hashed_password.encode('utf-8'))
+    except Exception:
+        try:
+            return pwd_context.verify(plain_password, hashed_password)
+        except Exception:
+            return False
 
 
 def hash_token(token: str) -> str:

@@ -21,7 +21,7 @@ export default function RegisterPage() {
 
   // Password strength logic
   const passwordStrength = useMemo(() => {
-    const p = formData.password;
+    const p = formData.password || '';
     const checks = {
       length: p.length >= 8,
       uppercase: /[A-Z]/.test(p),
@@ -32,10 +32,10 @@ export default function RegisterPage() {
     let level = 'None';
     let color = 'bg-gray-200 dark:bg-zinc-700';
     let width = 'w-0';
-    if (passed === 1) { level = t('passwordWeak'); color = 'bg-red-500'; width = 'w-1/4'; }
-    else if (passed === 2) { level = t('passwordFair'); color = 'bg-amber-500'; width = 'w-2/4'; }
-    else if (passed === 3) { level = t('passwordGood'); color = 'bg-blue-500'; width = 'w-3/4'; }
-    else if (passed === 4) { level = t('passwordStrong'); color = 'bg-emerald-500'; width = 'w-full'; }
+    if (passed === 1) { level = t('passwordWeak') || 'Weak'; color = 'bg-red-500'; width = 'w-1/4'; }
+    else if (passed === 2) { level = t('passwordFair') || 'Fair'; color = 'bg-amber-500'; width = 'w-2/4'; }
+    else if (passed === 3) { level = t('passwordGood') || 'Good'; color = 'bg-blue-500'; width = 'w-3/4'; }
+    else if (passed >= 4) { level = t('passwordStrong') || 'Strong'; color = 'bg-emerald-500'; width = 'w-full'; }
     return { checks, level, color, width, passed };
   }, [formData.password, t]);
 
