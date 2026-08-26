@@ -364,3 +364,114 @@ def test_api_voice_evaluation_wrong_sentence(auth_header):
     # Must report low accuracy and not 100%
     assert data["overall_score"] < 40.0
     assert data["accuracy_score"] < 40.0
+
+
+# ── 7. Golden Prompt Multilingual & STT Spelling Tolerance Tests ─────────────
+from app.services.voice.golden_pronunciation_prompt import build_golden_pronunciation_prompt, SUPPORTED_LANGUAGES_META
+
+def test_golden_prompt_builder_all_ten_languages():
+    """Verify Golden Prompt generates valid structured prompts for all 10 languages."""
+    languages = [
+        "English", "Tamil", "Hindi", "Telugu", "Kannada",
+        "Malayalam", "Marathi", "Gujarati", "Bengali", "Punjabi"
+    ]
+    dummy_feats = {
+        "duration_seconds": 2.5,
+        "rms_amplitude": 0.08,
+        "snr_db": 18.5,
+        "audio_quality": 0.88,
+        "is_silent": False
+    }
+
+    for lang in languages:
+        prompt = build_golden_pronunciation_prompt(
+            target_text="Namaste Welcome",
+            transcript="Namaste Welcome",
+            audio_features=dummy_feats,
+            language=lang,
+            user_level="Beginner",
+            ai_service="groq"
+        )
+        assert "GOLDEN PROMPT — HUMAN PRONUNCIATION ANALYSIS" in prompt
+        assert lang in prompt
+        assert SUPPORTED_LANGUAGES_META[lang]["native_name"] in prompt
+        assert "REQUIRED_JSON_SCHEMA" in prompt
+
+
+def test_pronunciation_golden_rule_stt_spelling_mismatch_audio_correct():
+    """
+    CRITICAL GOLDEN RULE:
+    When audio pronunciation is correct but STT spelling differs (e.g. 'compyuter' vs 'computer'),
+    pronunciation MUST be marked as 'correct' and NOT penalized.
+    """
+    target = "computer"
+    spoken_transcript = "compyuter"
+    audio_feats = {"is_silent": False, "duration_seconds": 1.5, "audio_quality": 0.90}
+    vad_data = {"speech_detected": True, "vad_status": "SPEECH"}
+
+    result = pronunciation_service.evaluate_pronunciation_and_content(
+        target_text=target,
+        transcription=spoken_transcript,
+        vad_results=vad_data,
+        audio_features=audio_feats,
+        language="English"
+    )
+
+    assert result["pronunciation"] == "correct"
+    assert result["score"] >= 88
+    assert result["stt_warning"] is not None
+    assert "Transcript differs from the target" in result["stt_warning"]
+    assert len(result["errors"]) == 0
+
+
+def test_pronunciation_golden_rule_phoneme_substitution_detected():
+    """
+    When the audio contains an actual sound substitution (e.g. /θ/ -> /t/ in 'three'),
+    the system must detect phoneme substitution error.
+    """
+    target = "three"
+    spoken_transcript = "tree"
+    audio_feats = {"is_silent": False, "duration_seconds": 1.2, "audio_quality": 0.88}
+    vad_data = {"speech_detected": True, "vad_status": "SPEECH"}
+
+    result = pronunciation_service.evaluate_pronunciation_and_content(
+        target_text=target,
+        transcription=spoken_transcript,
+        vad_results=vad_data,
+        audio_features=audio_feats,
+        language="English"
+    )
+
+    assert result["pronunciation"] == "incorrect"
+    assert len(result["errors"]) > 0
+    assert result["errors"][0]["type"] == "phoneme_substitution"
+    assert result["errors"][0]["expected"] == "θ"
+    assert result["errors"][0]["detected"] == "t"
+
+
+def test_pronunciation_indic_languages():
+    """Verify pronunciation engine evaluation on native Indic scripts."""
+    indic_cases = [
+        ("Tamil", "வணக்கம்", "வணக்கம்"),
+        ("Hindi", "नमस्ते", "नमस्ते"),
+        ("Telugu", "నమస్తే", "నమస్తే"),
+        ("Kannada", "ನಮಸ್ಕಾರ", "ನಮಸ್ಕಾರ"),
+        ("Malayalam", "നമസ്കാരം", "നമസ്കാരം"),
+        ("Punjabi", "ਸਤਿ ਸ਼੍ਰੀ ਅਕਾਲ", "ਸਤਿ ਸ਼੍ਰੀ ਅਕਾਲ"),
+        ("Bengali", "নমস্কার", "নমস্কার")
+    ]
+
+    audio_feats = {"is_silent": False, "duration_seconds": 2.0, "audio_quality": 0.90}
+    vad_data = {"speech_detected": True, "vad_status": "SPEECH"}
+
+    for lang, target, transcript in indic_cases:
+        result = pronunciation_service.evaluate_pronunciation_and_content(
+            target_text=target,
+            transcription=transcript,
+            vad_results=vad_data,
+            audio_features=audio_feats,
+            language=lang
+        )
+        assert result["pronunciation"] == "correct"
+        assert result["score"] >= 85
+

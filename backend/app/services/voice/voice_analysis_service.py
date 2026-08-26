@@ -203,12 +203,14 @@ class VoiceAnalysisService:
                 }
             }
 
-        # 6. Speech-to-Text & Pronunciation Comparison
+        # 6. Speech-to-Text & Pronunciation Comparison (Golden Prompt Engine)
         spoken_text = transcription or ""
         pron_results = pronunciation_service.evaluate_pronunciation_and_content(
             target_text=target_text,
             transcription=spoken_text,
-            vad_results=vad_results
+            vad_results=vad_results,
+            audio_features=audio_features,
+            language=language
         )
 
         # Determine overall pipeline status
@@ -228,6 +230,17 @@ class VoiceAnalysisService:
             "reason": pipeline_reason,
             "message": pipeline_message,
             "attempt_id": current_attempt_id,
+            "target": target_text,
+            "transcript": spoken_text,
+            "voice_type": authenticity_results.get("classification", "human"),
+            "audio_quality": "good" if duration >= 1.0 else "moderate",
+            "pronunciation": pron_results.get("pronunciation", "correct" if final_score >= 85 else "partial"),
+            "score": int(final_score),
+            "confidence": pron_results.get("confidence", 0.92),
+            "phoneme_analysis": pron_results.get("phoneme_analysis", []),
+            "errors": pron_results.get("errors", []),
+            "feedback": pipeline_message,
+            "stt_warning": pron_results.get("stt_warning"),
             "analysis": {
                 "voice_authenticity": authenticity_results,
                 "speech_detection": vad_results,
@@ -248,6 +261,9 @@ class VoiceAnalysisService:
                     "pronunciation_accuracy": pron_results.get("pronunciation_accuracy", 0.0),
                     "fluency": pron_results.get("fluency", 0.0)
                 },
+                "phoneme_analysis": pron_results.get("phoneme_analysis", []),
+                "errors": pron_results.get("errors", []),
+                "stt_warning": pron_results.get("stt_warning"),
                 "final_score": final_score
             }
         }
