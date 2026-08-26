@@ -19,6 +19,8 @@ class User(Base):
     streak_days = Column(Integer, default=0)
     profile_picture = Column(Text, nullable=True)
     profile_photo = Column(Text, nullable=True)
+    two_factor_secret = Column(String, nullable=True)
+    is_two_factor_enabled = Column(Boolean, default=False)
     last_active = Column(DateTime, default=datetime.utcnow)
     created_at = Column(DateTime, default=datetime.utcnow)
 

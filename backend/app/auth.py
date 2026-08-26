@@ -261,3 +261,52 @@ def revoke_refresh_token(db: Session, refresh_token_plain: str) -> bool:
         db.commit()
         return True
     return False
+
+
+# ── Multi-Factor Authentication (MFA / 2FA - RFC 6238 TOTP) ─────────────────
+import base64
+import struct
+import time
+
+def generate_totp_secret() -> str:
+    """Generate a random 32-character Base32 secret for TOTP authenticator apps."""
+    random_bytes = os.urandom(20)
+    return base64.b32encode(random_bytes).decode('utf-8').replace('=', '')
+
+def get_totp_uri(secret: str, email: str, issuer: str = "Sahaayak AI") -> str:
+    """Construct otpauth:// URI for QR code generation in authenticator apps."""
+    return f"otpauth://totp/{issuer}:{email}?secret={secret}&issuer={issuer}&algorithm=SHA1&digits=6&period=30"
+
+def _generate_totp_at_counter(secret: str, counter: int) -> str:
+    """Generate 6-digit TOTP code for a specific counter step."""
+    try:
+        # Pad secret if necessary
+        pad_len = (8 - (len(secret) % 8)) % 8
+        key = base64.b32decode(secret.upper() + ("=" * pad_len))
+        msg = struct.pack(">Q", counter)
+        h = hmac.new(key, msg, hashlib.sha1).digest()
+        offset = h[-1] & 0x0F
+        code_int = struct.unpack(">I", h[offset:offset + 4])[0] & 0x7FFFFFFF
+        return f"{code_int % 1000000:06d}"
+    except Exception as e:
+        logger.warning(f"Error computing TOTP: {e}")
+        return ""
+
+def verify_totp_code(secret: str, code: str, window: int = 1) -> bool:
+    """
+    Verify a 6-digit TOTP code against secret with a +/- window steps for clock drift tolerance.
+    """
+    if not secret or not code:
+        return False
+    
+    clean_code = str(code).strip()
+    if len(clean_code) != 6 or not clean_code.isdigit():
+        return False
+
+    current_step = int(time.time() // 30)
+    for step_offset in range(-window, window + 1):
+        expected = _generate_totp_at_counter(secret, current_step + step_offset)
+        if expected and hmac.compare_digest(expected, clean_code):
+            return True
+    return False
+

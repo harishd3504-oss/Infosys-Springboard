@@ -367,3 +367,91 @@ async def upload_profile_photo(
             "streak_days": current_user.streak_days
         }
     }
+
+
+# ── Two-Factor Authentication (2FA / MFA) Endpoints ─────────────────────────
+from app.auth import generate_totp_secret, get_totp_uri, verify_totp_code
+
+class TwoFactorVerifyRequest(BaseModel):
+    code: str
+
+@router.post("/2fa/setup")
+def setup_two_factor(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    """
+    Generate TOTP secret and setup URI for authenticator apps (Google Authenticator, Authy, etc.).
+    """
+    secret = generate_totp_secret()
+    current_user.two_factor_secret = secret
+    db.commit()
+
+    otpauth_url = get_totp_uri(secret, current_user.email, "Sahaayak AI")
+    return {
+        "secret": secret,
+        "otpauth_url": otpauth_url,
+        "message": "Scan the QR code or enter this secret in your authenticator app."
+    }
+
+@router.post("/2fa/enable")
+def enable_two_factor(
+    payload: TwoFactorVerifyRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    """
+    Verify the 6-digit TOTP code and enable Two-Factor Authentication.
+    """
+    if not current_user.two_factor_secret:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="2FA has not been initiated. Please run setup first."
+        )
+
+    is_valid = verify_totp_code(current_user.two_factor_secret, payload.code)
+    if not is_valid:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid 6-digit authentication code. Please check your authenticator app."
+        )
+
+    current_user.is_two_factor_enabled = True
+    db.commit()
+
+    return {
+        "status": "success",
+        "message": "Two-Factor Authentication has been successfully enabled."
+    }
+
+@router.post("/2fa/disable")
+def disable_two_factor(
+    payload: TwoFactorVerifyRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    """
+    Disable Two-Factor Authentication with code verification.
+    """
+    if not current_user.is_two_factor_enabled:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="2FA is not enabled on this account."
+        )
+
+    is_valid = verify_totp_code(current_user.two_factor_secret, payload.code)
+    if not is_valid:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid authentication code."
+        )
+
+    current_user.is_two_factor_enabled = False
+    current_user.two_factor_secret = None
+    db.commit()
+
+    return {
+        "status": "success",
+        "message": "Two-Factor Authentication has been disabled."
+    }
+

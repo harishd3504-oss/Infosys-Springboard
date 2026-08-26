@@ -27,6 +27,17 @@ def init_db():
     try:
         from app.models import models
         Base.metadata.create_all(bind=engine)
+        
+        # Ensure new schema columns exist
+        from sqlalchemy import text
+        with engine.connect() as conn:
+            try:
+                conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS two_factor_secret TEXT;"))
+                conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS is_two_factor_enabled BOOLEAN DEFAULT FALSE;"))
+                conn.commit()
+            except Exception:
+                pass
+
         from seed_data import seed_initial_data
         db = SessionLocal()
         seed_initial_data(db)
