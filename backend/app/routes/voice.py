@@ -4,7 +4,7 @@ from app.database import get_db
 from app.models.models import User, VoiceRecording, ProgressReport
 from app.schemas.schemas import VoiceSubmit, VoiceRecordingOut
 from app.middleware.auth_middleware import get_current_user
-from app.services.speech_service import speech_service
+from app.services.voice.voice_analysis_service import voice_analysis_service
 
 router = APIRouter(prefix="/voice", tags=["Voice Processing"])
 
@@ -27,41 +27,63 @@ def evaluate_voice_recording(
             detail="Audio payload exceeds maximum allowed size (8MB)."
         )
 
-    # Process voice via SpeechService (Sarvam AI / Accurate Matching)
-    eval_res = speech_service.process_voice_recording(
+    # Process voice via VoiceAnalysisService (VAD + Anti-Spoof Authenticity + Alignment)
+    eval_res = voice_analysis_service.analyze_voice_recording(
         target_text=data.target_text,
         audio_base64=data.audio_base64,
         transcription=data.transcription,
-        language=current_user.learning_language or "English"
+        attempt_id=data.attempt_id,
+        duration_seconds=data.duration_seconds,
+        language=data.language or current_user.learning_language or "English"
     )
+
+    analysis_data = eval_res.get("analysis", {})
+    speech_score = analysis_data.get("speech_score", {})
+    content_acc = analysis_data.get("content_accuracy", {})
+    transcription_data = analysis_data.get("transcription", {})
+
+    pronunciation_score = speech_score.get("pronunciation_accuracy", 0.0)
+    accuracy_score = content_acc.get("score", 0.0)
+    fluency_score = speech_score.get("fluency", 0.0)
+    overall_score = analysis_data.get("final_score", 0.0)
 
     # Create VoiceRecording entity
     recording = VoiceRecording(
         user_id=current_user.id,
         lesson_id=data.lesson_id,
         target_text=data.target_text,
-        transcribed_text=eval_res.get("transcribed_text"),
-        pronunciation_score=eval_res.get("pronunciation_score", 85.0),
-        accuracy_score=eval_res.get("accuracy_score", 85.0),
-        fluency_score=eval_res.get("fluency_score", 85.0),
-        overall_score=eval_res.get("overall_score", 85.0),
-        feedback=eval_res.get("feedback")
+        transcribed_text=transcription_data.get("text", ""),
+        pronunciation_score=pronunciation_score,
+        accuracy_score=accuracy_score,
+        fluency_score=fluency_score,
+        overall_score=overall_score,
+        feedback=eval_res.get("message")
     )
     db.add(recording)
 
-    # Reward XP for voice practice
-    current_user.xp += 15
+    # Reward XP for genuine valid voice practice
+    if eval_res.get("status") == "success":
+        current_user.xp += 15
 
-    # Update ProgressReport speaking proficiency
-    progress = db.query(ProgressReport).filter(ProgressReport.user_id == current_user.id).first()
-    if progress:
-        recordings = db.query(VoiceRecording).filter(VoiceRecording.user_id == current_user.id).all()
-        all_scores = [r.overall_score for r in recordings] + [recording.overall_score]
-        avg_speaking = sum(all_scores) / len(all_scores)
-        progress.avg_speaking_score = round(avg_speaking, 1)
-        progress.speaking_proficiency = round(avg_speaking, 1)
+    # Update ProgressReport speaking proficiency if valid speech
+    if eval_res.get("status") == "success":
+        progress = db.query(ProgressReport).filter(ProgressReport.user_id == current_user.id).first()
+        if progress:
+            recordings = db.query(VoiceRecording).filter(VoiceRecording.user_id == current_user.id).all()
+            all_scores = [r.overall_score for r in recordings if r.overall_score > 0] + [overall_score]
+            if all_scores:
+                avg_speaking = sum(all_scores) / len(all_scores)
+                progress.avg_speaking_score = round(avg_speaking, 1)
+                progress.speaking_proficiency = round(avg_speaking, 1)
 
     db.commit()
     db.refresh(recording)
 
+    # Attach detailed response fields to response object
+    recording.status = eval_res.get("status", "success")
+    recording.reason = eval_res.get("reason", "HUMAN_SPEECH_VALIDATED")
+    recording.attempt_id = eval_res.get("attempt_id")
+    recording.analysis = analysis_data
+
     return recording
+

@@ -57,9 +57,17 @@ class Settings(BaseSettings):
     SCORE_THRESHOLD_BEGINNER_MAX: float = 39.0
     SCORE_THRESHOLD_INTERMEDIATE_MAX: float = 69.0
 
-    # Speech - Sarvam AI
-    SARVAM_API_KEY: str = ""
-    SARVAM_API_URL: str = "https://api.sarvam.ai"
+    # Speech - Sarvam AI & Voice Practice Studio
+    SARVAM_API_KEY: str = os.getenv("SARVAM_API_KEY", "")
+    SARVAM_API_URL: str = os.getenv("SARVAM_API_URL", "https://api.sarvam.ai")
+
+    # Voice Analysis & Authenticity Thresholds
+    VOICE_HUMAN_THRESHOLD: float = float(os.getenv("VOICE_HUMAN_THRESHOLD", "0.75"))
+    VOICE_SYNTHETIC_THRESHOLD: float = float(os.getenv("VOICE_SYNTHETIC_THRESHOLD", "0.75"))
+    MIN_SPEECH_DURATION: float = float(os.getenv("MIN_SPEECH_DURATION", "0.8"))
+    MAX_RECORDING_DURATION: float = float(os.getenv("MAX_RECORDING_DURATION", "30.0"))
+    MIN_AUDIO_QUALITY: float = float(os.getenv("MIN_AUDIO_QUALITY", "0.40"))
+    MIN_AUDIO_BYTES: int = int(os.getenv("MIN_AUDIO_BYTES", "1000"))
 
     # LLM Settings (Grok or Ollama) - Legacy fallback
     LLM_PROVIDER: str = "grok"

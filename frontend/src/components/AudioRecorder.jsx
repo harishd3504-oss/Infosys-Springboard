@@ -25,11 +25,14 @@ export default function AudioRecorder({ targetText, onComplete, onAudioRecorded,
   const [audioBase64, setAudioBase64] = useState(null);
   const [liveTranscript, setLiveTranscript] = useState('');
   const [evaluating, setEvaluating] = useState(false);
+  const [attemptId, setAttemptId] = useState(null);
 
   const mediaRecorderRef = useRef(null);
   const audioChunksRef = useRef([]);
   const timerRef = useRef(null);
   const recognitionRef = useRef(null);
+  const startTimeRef = useRef(0);
+  const durationRef = useRef(0);
 
   useEffect(() => {
     return () => {
@@ -37,18 +40,33 @@ export default function AudioRecorder({ targetText, onComplete, onAudioRecorded,
       if (recognitionRef.current) {
         try { recognitionRef.current.stop(); } catch(e){}
       }
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
+        try { mediaRecorderRef.current.stop(); } catch(e){}
+      }
     };
   }, []);
 
   const startRecording = async () => {
     try {
+      // 1. Generate unique attempt ID and clear previous state
+      const newAttemptId = crypto.randomUUID ? crypto.randomUUID() : `att_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      setAttemptId(newAttemptId);
       audioChunksRef.current = [];
       setAudioUrl(null);
       setAudioBase64(null);
       setLiveTranscript('');
       setRecordingTime(0);
+      durationRef.current = 0;
+      startTimeRef.current = Date.now();
 
-      // Start Browser Web Speech API for real Speech Recognition
+      // 2. Explicitly request microphone permission and verify audio track exists
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const tracks = stream.getAudioTracks();
+      if (!tracks || tracks.length === 0) {
+        throw new Error("No active microphone audio track detected. Please check microphone hardware.");
+      }
+
+      // 3. Start Browser Web Speech Recognition (for real-time feedback & ASR matching)
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (SpeechRecognition) {
         const recognition = new SpeechRecognition();
@@ -69,21 +87,28 @@ export default function AudioRecorder({ targetText, onComplete, onAudioRecorded,
           console.warn("WebSpeech recognition notice:", e.error);
         };
 
-        recognition.start();
-        recognitionRef.current = recognition;
+        try {
+          recognition.start();
+          recognitionRef.current = recognition;
+        } catch (recErr) {
+          console.warn("SpeechRecognition start notice:", recErr);
+        }
       }
 
-      // MediaRecorder for raw audio capture
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      mediaRecorderRef.current = new MediaRecorder(stream);
+      // 4. Capture raw audio using MediaRecorder
+      const mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+      mediaRecorderRef.current = mediaRecorder;
 
-      mediaRecorderRef.current.ondataavailable = (event) => {
-        if (event.data.size > 0) {
+      mediaRecorder.ondataavailable = (event) => {
+        if (event.data && event.data.size > 0) {
           audioChunksRef.current.push(event.data);
         }
       };
 
-      mediaRecorderRef.current.onstop = () => {
+      mediaRecorder.onstop = () => {
+        const elapsedSeconds = Math.max(0.1, (Date.now() - startTimeRef.current) / 1000.0);
+        durationRef.current = elapsedSeconds;
+
         const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
         const url = URL.createObjectURL(audioBlob);
         setAudioUrl(url);
@@ -91,15 +116,15 @@ export default function AudioRecorder({ targetText, onComplete, onAudioRecorded,
         const reader = new FileReader();
         reader.readAsDataURL(audioBlob);
         reader.onloadend = () => {
-          const base64data = reader.result.split(',')[1];
-          setAudioBase64(base64data);
-          if (onAudioRecorded) {
-            onAudioRecorded(targetText, base64data, liveTranscript.trim());
-          }
+          const rawBase64 = reader.result ? reader.result.split(',')[1] : null;
+          setAudioBase64(rawBase64);
         };
+
+        // Stop all media tracks to release hardware
+        stream.getTracks().forEach(track => track.stop());
       };
 
-      mediaRecorderRef.current.start();
+      mediaRecorder.start(250); // Collect data slices every 250ms
       setIsRecording(true);
 
       timerRef.current = setInterval(() => {
@@ -113,15 +138,18 @@ export default function AudioRecorder({ targetText, onComplete, onAudioRecorded,
       }, 1000);
 
     } catch (err) {
-      console.error("Microphone error:", err);
-      alert("Microphone permission required for real speech evaluation.");
+      console.error("Microphone capture error:", err);
+      alert("Microphone permission or audio track required for Voice Practice Studio.");
     }
   };
 
   const stopRecording = () => {
     if (mediaRecorderRef.current && isRecording) {
-      mediaRecorderRef.current.stop();
-      mediaRecorderRef.current.stream.getTracks().forEach(track => track.stop());
+      try {
+        mediaRecorderRef.current.stop();
+      } catch (e) {
+        console.warn("Error stopping media recorder:", e);
+      }
       setIsRecording(false);
       if (timerRef.current) clearInterval(timerRef.current);
       if (recognitionRef.current) {
@@ -130,15 +158,25 @@ export default function AudioRecorder({ targetText, onComplete, onAudioRecorded,
     }
   };
 
+  const handleReset = () => {
+    setAudioUrl(null);
+    setAudioBase64(null);
+    setLiveTranscript('');
+    setRecordingTime(0);
+    setAttemptId(null);
+    durationRef.current = 0;
+  };
+
   const handleSubmit = async () => {
     const callback = onComplete || onAudioRecorded;
     if (!callback) return;
     setEvaluating(true);
     try {
       const transcriptToSend = liveTranscript.trim();
-      await callback(targetText, audioBase64, transcriptToSend);
+      const durationToSend = durationRef.current || recordingTime || 1.0;
+      await callback(targetText, audioBase64, transcriptToSend, attemptId, durationToSend);
     } catch (err) {
-      console.error("Evaluation error:", err);
+      console.error("Voice evaluation error:", err);
     } finally {
       setEvaluating(false);
     }
@@ -157,15 +195,15 @@ export default function AudioRecorder({ targetText, onComplete, onAudioRecorded,
         </p>
       </div>
 
-      {/* Real-time Transcription Feedback Box */}
+      {/* Real-time Live Speech Box */}
       {liveTranscript && (
         <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-xs text-center">
-          <span className="text-slate-500 font-semibold block">{t('liveSpeech')}:</span>
+          <span className="text-slate-500 font-semibold block">{t('liveSpeech') || 'Live Speech'}:</span>
           <span className="text-emerald-600 dark:text-emerald-400 font-bold text-sm">"{liveTranscript}"</span>
         </div>
       )}
 
-      {/* Voice Controls & Visualizer */}
+      {/* Voice Controls & Waveform */}
       <div className="flex flex-col items-center gap-4">
         
         {/* Timer Display */}
@@ -173,7 +211,7 @@ export default function AudioRecorder({ targetText, onComplete, onAudioRecorded,
           00:{recordingTime < 10 ? `0${recordingTime}` : recordingTime} / 00:30
         </div>
 
-        {/* Dynamic Waveform during Recording */}
+        {/* Dynamic Waveform Animation during Recording */}
         {isRecording && (
           <div className="flex items-center gap-1 h-8">
             {[40, 70, 30, 90, 50, 80, 40, 100, 60, 30].map((h, i) => (
@@ -202,9 +240,9 @@ export default function AudioRecorder({ targetText, onComplete, onAudioRecorded,
           <div className="flex items-center gap-4">
             <audio src={audioUrl} controls className="h-10 rounded-lg max-w-xs" />
             <button
-              onClick={() => { setAudioUrl(null); setAudioBase64(null); setLiveTranscript(''); setRecordingTime(0); }}
+              onClick={handleReset}
               className="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 transition-colors"
-              title={t('retakeRecording')}
+              title={t('retakeRecording') || 'Retake Recording'}
             >
               <RefreshCw className="w-5 h-5" />
             </button>
@@ -216,17 +254,17 @@ export default function AudioRecorder({ targetText, onComplete, onAudioRecorded,
           <button
             onClick={handleSubmit}
             disabled={evaluating}
-            className="w-full sm:w-auto px-8 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center gap-2 active:scale-95"
+            className="w-full sm:w-auto px-8 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center gap-2 active:scale-95 disabled:opacity-50"
           >
             {evaluating ? (
               <>
                 <RefreshCw className="w-4 h-4 animate-spin" />
-                {t('analyzingSpeech')}
+                {t('analyzingSpeech') || 'Analyzing Voice & Authenticity...'}
               </>
             ) : (
               <>
                 <CheckCircle2 className="w-5 h-5" />
-                {t('evaluateAccuracy')}
+                {t('evaluateAccuracy') || 'Analyze Speech & Authenticity'}
               </>
             )}
           </button>

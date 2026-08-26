@@ -191,16 +191,69 @@ class VoiceSubmit(BaseModel):
     target_text: str
     audio_base64: Optional[str] = None
     transcription: Optional[str] = None
+    attempt_id: Optional[str] = None
+    duration_seconds: Optional[float] = None
+    language: Optional[str] = None
+
+class VoiceAuthenticitySchema(BaseModel):
+    classification: str = "unknown"  # human, likely_human, likely_synthetic, synthetic, unknown
+    human_probability: float = 0.0
+    synthetic_probability: float = 0.0
+    confidence: float = 0.0
+    spectral_flatness: Optional[float] = None
+    pitch_variability: Optional[float] = None
+
+class SpeechDetectionSchema(BaseModel):
+    speech_detected: bool = False
+    speech_duration_seconds: float = 0.0
+    audio_quality: float = 0.0
+    vad_status: str = "SILENCE"  # SPEECH, SILENCE, BACKGROUND_NOISE, MIXED
+
+class TranscriptionSchema(BaseModel):
+    text: str = ""
+    confidence: float = 0.0
+
+class ContentAccuracySchema(BaseModel):
+    score: float = 0.0
+    word_accuracy: float = 0.0
+    missing_words: List[str] = []
+    extra_words: List[str] = []
+    incorrect_words: List[str] = []
+
+class SpeechScoreSchema(BaseModel):
+    overall: float = 0.0
+    word_accuracy: float = 0.0
+    pronunciation_accuracy: float = 0.0
+    fluency: float = 0.0
+
+class VoiceAnalysisDetails(BaseModel):
+    voice_authenticity: VoiceAuthenticitySchema
+    speech_detection: SpeechDetectionSchema
+    transcription: TranscriptionSchema
+    content_accuracy: ContentAccuracySchema
+    speech_score: SpeechScoreSchema
+    final_score: float = 0.0
+
+class VoiceAnalysisResponse(BaseModel):
+    status: str  # success, invalid, rejected, needs_retry
+    reason: str  # HUMAN_SPEECH_VALIDATED, NO_SPEECH_DETECTED, AUDIO_TOO_SHORT, AUDIO_QUALITY_TOO_LOW, SYNTHETIC_VOICE_DETECTED, VOICE_AUTHENTICITY_UNCERTAIN
+    message: Optional[str] = None
+    attempt_id: Optional[str] = None
+    analysis: Optional[VoiceAnalysisDetails] = None
 
 class VoiceRecordingOut(BaseModel):
     id: int
     target_text: str
-    transcribed_text: Optional[str]
-    pronunciation_score: float
-    accuracy_score: float
-    fluency_score: float
-    overall_score: float
-    feedback: Optional[str]
+    transcribed_text: Optional[str] = None
+    pronunciation_score: float = 0.0
+    accuracy_score: float = 0.0
+    fluency_score: float = 0.0
+    overall_score: float = 0.0
+    feedback: Optional[str] = None
+    status: Optional[str] = "success"
+    reason: Optional[str] = "HUMAN_SPEECH_VALIDATED"
+    attempt_id: Optional[str] = None
+    analysis: Optional[Dict[str, Any]] = None
     created_at: datetime
 
     class Config:

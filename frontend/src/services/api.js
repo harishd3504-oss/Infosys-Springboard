@@ -188,12 +188,15 @@ export const quizService = {
 
 // Voice service
 export const voiceService = {
-  evaluateVoice: (lessonId, targetText, audioBase64, transcription) =>
+  evaluateVoice: (lessonId, targetText, audioBase64, transcription, attemptId = null, durationSeconds = null, language = null) =>
     api.post('/voice', {
       lesson_id: lessonId,
       target_text: targetText,
       audio_base64: audioBase64,
       transcription,
+      attempt_id: attemptId,
+      duration_seconds: durationSeconds,
+      language
     }),
 };
 

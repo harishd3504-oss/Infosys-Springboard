@@ -1,11 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { voiceService } from '../services/api';
 import { speakText } from '../utils/tts';
 import AppLayout from '../layouts/AppLayout';
 import AudioRecorder from '../components/AudioRecorder';
-import { Mic, Volume2 } from 'lucide-react';
+import { 
+  Mic, Volume2, ShieldCheck, ShieldAlert, AlertTriangle, 
+  CheckCircle2, XCircle, Activity, Sparkles, RefreshCw, AudioWaveform 
+} from 'lucide-react';
 
 const LANGUAGE_VOICE_MAP = {
   'English': 'en-US',
@@ -64,7 +67,7 @@ const MULTI_LANG_PRACTICE_TARGETS = {
     "सूर्य पूर्वेला उगवतो आणि पश्चिमेला मावळतो."
   ],
   Gujarati: [
-    "નમસ્તે! સહાયક AI સાક્ષરતા મંચ પર તમારું સ્વાગત છે.",
+    "નમસ્તે! સહાયક AI સાક્ષರતા મંચ પર તમારું સ્વાગત છે.",
     "વાંચન અને લેખન દરેક માટે નવી તકો ખોલે છે.",
     "આત્મવિશ્વાસ વધારવા માટે દરરોજ સ્પષ્ટ બોલવાની પ્રેક્ટિસ કરો.",
     "સૂર્ય પૂર્વમાં ઊગે છે અને પશ્ચિમમાં આથમે છે."
@@ -91,23 +94,57 @@ export default function VoicePracticePage() {
   const sampleTargets = MULTI_LANG_PRACTICE_TARGETS[targetLang] || MULTI_LANG_PRACTICE_TARGETS['English'];
   const [selectedTarget, setSelectedTarget] = useState(sampleTargets[0]);
   const [result, setResult] = useState(null);
+  const [evaluating, setEvaluating] = useState(false);
+
+  // Active attempt ID ref to strictly prevent race conditions and stale response overwrites
+  const activeAttemptIdRef = useRef(null);
 
   useEffect(() => {
     setSelectedTarget(sampleTargets[0]);
+    setResult(null);
   }, [targetLang]);
 
   const speakSample = (text) => {
     speakText(text, targetLang);
   };
 
-  const handleVoiceCompleted = async (targetText, base64Audio, liveTranscript) => {
+  const handleVoiceCompleted = async (targetText, base64Audio, liveTranscript, attemptId, durationSeconds) => {
+    activeAttemptIdRef.current = attemptId;
+    setEvaluating(true);
+    setResult(null);
+
     try {
-      const res = await voiceService.evaluateVoice(null, targetText, base64Audio, liveTranscript);
+      const res = await voiceService.evaluateVoice(
+        null, 
+        targetText, 
+        base64Audio, 
+        liveTranscript, 
+        attemptId, 
+        durationSeconds,
+        targetLang
+      );
+
+      // Race condition protection: Discard response if a newer recording was initiated
+      if (attemptId && activeAttemptIdRef.current && attemptId !== activeAttemptIdRef.current) {
+        console.log(`Discarding stale voice response for attempt ${attemptId}, current active is ${activeAttemptIdRef.current}`);
+        return;
+      }
+
       setResult(res.data);
     } catch (err) {
       console.error("Voice evaluation error:", err);
+    } finally {
+      setEvaluating(false);
     }
   };
+
+  // Helper extraction of sub-analysis blocks
+  const analysis = result?.analysis || {};
+  const authenticity = analysis.voice_authenticity || {};
+  const speechDet = analysis.speech_detection || {};
+  const contentAcc = analysis.content_accuracy || {};
+  const speechScore = analysis.speech_score || {};
+  const transcription = analysis.transcription || {};
 
   return (
     <AppLayout>
@@ -120,17 +157,17 @@ export default function VoicePracticePage() {
             <span>{t('targetLanguage')}: {targetLang} ({LANGUAGE_VOICE_MAP[targetLang] || 'en-US'})</span>
           </div>
           <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white">
-            {t('voicePracticeTitle')}
+            {t('voicePracticeTitle') || 'Voice Practice Studio'}
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400 max-w-xl mx-auto">
-            {t('voicePracticeSubtitle')}
+            {t('voicePracticeSubtitle') || 'Practice speaking sentences clearly and get real-time AI pronunciation & voice authenticity analysis.'}
           </p>
         </div>
 
-        {/* Target Selector Pills */}
+        {/* Target Sentence Selector Pills */}
         <div className="space-y-2">
           <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider">
-            {t('selectPracticeSentence')}:
+            {t('selectPracticeSentence') || 'Select Practice Sentence'}:
           </label>
           <div className="space-y-2">
             {sampleTargets.map((target, idx) => (
@@ -143,7 +180,7 @@ export default function VoicePracticePage() {
                 }`}
               >
                 <button
-                  onClick={() => { setSelectedTarget(target); setResult(null); }}
+                  onClick={() => { setSelectedTarget(target); setResult(null); activeAttemptIdRef.current = null; }}
                   className="flex-1 text-left text-sm"
                 >
                   "{target}"
@@ -151,9 +188,9 @@ export default function VoicePracticePage() {
                 <button
                   onClick={() => speakSample(target)}
                   className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs flex items-center gap-1 shadow-sm shrink-0"
-                  title={t('listenTarget')}
+                  title={t('listenTarget') || 'Listen to sentence'}
                 >
-                  <Volume2 className="w-3.5 h-3.5" /> {t('listenTarget')}
+                  <Volume2 className="w-3.5 h-3.5" /> {t('listenTarget') || 'Listen'}
                 </button>
               </div>
             ))}
@@ -164,83 +201,203 @@ export default function VoicePracticePage() {
         <AudioRecorder
           targetText={selectedTarget}
           onComplete={handleVoiceCompleted}
+          language={targetLang}
         />
 
-        {/* Voice Evaluation Feedback Display */}
+        {/* Voice & Speech Analysis Feedback Display */}
         {result && (
           <div className="p-6 rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200 dark:border-slate-800 shadow-sm space-y-6 text-center animate-in fade-in">
             
             {/* Status Banner */}
             <div className="space-y-2">
               <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-extrabold shadow-sm">
-                {result.status === 'correct' || result.is_correct || result.overall_score >= 85 ? (
-                  <span className="px-4 py-1.5 rounded-full bg-green-100 dark:bg-green-950/60 text-green-700 dark:text-green-300 border border-green-300 dark:border-green-800">
-                    ✓ {t('correctlyRead') || 'Correctly Read ✓'}
+                {result.status === 'success' ? (
+                  result.overall_score >= 85 ? (
+                    <span className="px-4 py-1.5 rounded-full bg-green-100 dark:bg-green-950/60 text-green-700 dark:text-green-300 border border-green-300 dark:border-green-800 flex items-center gap-1.5">
+                      <CheckCircle2 className="w-4 h-4" /> {t('correctlyRead') || 'Correctly Read ✓'}
+                    </span>
+                  ) : (
+                    <span className="px-4 py-1.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-800 flex items-center gap-1.5">
+                      <Activity className="w-4 h-4" /> {t('partiallyCorrect') || 'Partially Correct'}
+                    </span>
+                  )
+                ) : result.reason === 'SYNTHETIC_VOICE_DETECTED' ? (
+                  <span className="px-4 py-1.5 rounded-full bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-300 border border-red-300 dark:border-red-800 flex items-center gap-1.5">
+                    <ShieldAlert className="w-4 h-4" /> Voice Verification Failed (Synthetic Audio)
                   </span>
-                ) : result.status === 'wrong_reading' || result.overall_score < 35 ? (
-                  <span className="px-4 py-1.5 rounded-full bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-300 border border-red-300 dark:border-red-800">
-                    ✗ {t('wrongReading') || 'Wrong Reading ✗'}
-                  </span>
-                ) : result.status === 'no_speech' ? (
-                  <span className="px-4 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700">
-                    ⚠️ {t('noSpeechDetected') || 'No Speech Detected'}
+                ) : result.reason === 'NO_SPEECH_DETECTED' ? (
+                  <span className="px-4 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 flex items-center gap-1.5">
+                    <AlertTriangle className="w-4 h-4" /> {t('noSpeechDetected') || 'No Speech Detected'}
                   </span>
                 ) : (
-                  <span className="px-4 py-1.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
-                    🟡 {t('partiallyCorrect') || 'Partially Correct'}
+                  <span className="px-4 py-1.5 rounded-full bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-300 border border-red-300 dark:border-red-800 flex items-center gap-1.5">
+                    <XCircle className="w-4 h-4" /> {result.reason || 'Verification Needs Retry'}
                   </span>
                 )}
               </div>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white">{t('sarvamAiAnalysis') || 'Speech Evaluation Analysis'}</h3>
-              <p className="text-xs text-slate-500">{t('sarvamAiSubtitle') || 'Acoustic and phonemic alignment analysis against practice sentence'}</p>
+              <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+                Speech & Authenticity Evaluation
+              </h3>
+              <p className="text-xs text-slate-500">
+                Acoustic VAD, Anti-Spoofing Authenticity, and Phonemic Sentence Alignment
+              </p>
             </div>
 
-            {/* Spoken vs Target Box */}
-            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-left space-y-2 text-xs">
+            {/* Special Rejection / Retry Alerts */}
+            {result.reason === 'SYNTHETIC_VOICE_DETECTED' && (
+              <div className="p-4 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 text-red-800 dark:text-red-300 text-left text-sm space-y-1">
+                <div className="font-bold flex items-center gap-1.5">
+                  <ShieldAlert className="w-4 h-4 text-red-600" /> Synthetic / Machine Audio Detected
+                </div>
+                <p className="text-xs">
+                  This recording appears to contain synthetic, machine-generated, or Text-to-Speech audio (Synthetic Probability: {Math.round((authenticity.synthetic_probability || 0.8) * 100)}%). Please use your natural human voice and speak directly into the microphone.
+                </p>
+              </div>
+            )}
+
+            {result.reason === 'NO_SPEECH_DETECTED' && (
+              <div className="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 text-amber-800 dark:text-amber-300 text-left text-sm space-y-1">
+                <div className="font-bold flex items-center gap-1.5">
+                  <AlertTriangle className="w-4 h-4 text-amber-600" /> No Clear Speech Detected
+                </div>
+                <p className="text-xs">
+                  The microphone recorded silence or baseline ambient noise. Please ensure your microphone is active and read the sentence aloud clearly.
+                </p>
+              </div>
+            )}
+
+            {/* 2-Column Core Verification Badges: Voice Check & Speech Detection */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
+              
+              {/* Voice Authenticity Check */}
+              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Voice Check
+                  </span>
+                  <span className="text-xs font-semibold text-slate-400">
+                    Confidence: {Math.round((authenticity.confidence || 0.85) * 100)}%
+                  </span>
+                </div>
+                <div>
+                  {authenticity.classification === 'human' || authenticity.classification === 'likely_human' ? (
+                    <span className="inline-flex items-center gap-1 text-sm font-bold text-emerald-600 dark:text-emerald-400">
+                      ✓ Human Voice Detected
+                    </span>
+                  ) : authenticity.classification === 'synthetic' || authenticity.classification === 'likely_synthetic' ? (
+                    <span className="inline-flex items-center gap-1 text-sm font-bold text-red-600 dark:text-red-400">
+                      ⚠ Machine / Synthetic Voice
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 text-sm font-bold text-slate-500">
+                      ❓ Voice Verification Uncertain
+                    </span>
+                  )}
+                  <p className="text-[11px] text-slate-500 mt-1">
+                    Human Probability: {Math.round((authenticity.human_probability || 0.5) * 100)}% | Spectral Flatness: {authenticity.spectral_flatness || 0.3}
+                  </p>
+                </div>
+              </div>
+
+              {/* Speech Detection */}
+              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
+                    <AudioWaveform className="w-3.5 h-3.5 text-indigo-600" /> Speech Detection
+                  </span>
+                  <span className="text-xs font-semibold text-slate-400">
+                    Quality: {Math.round((speechDet.audio_quality || 0.8) * 100)}%
+                  </span>
+                </div>
+                <div>
+                  {speechDet.speech_detected ? (
+                    <span className="inline-flex items-center gap-1 text-sm font-bold text-emerald-600 dark:text-emerald-400">
+                      ✓ Speech Detected ({speechDet.speech_duration_seconds || 0}s)
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 text-sm font-bold text-slate-500">
+                      ⚠️ No Speech Detected
+                    </span>
+                  )}
+                  <p className="text-[11px] text-slate-500 mt-1">
+                    VAD Status: {speechDet.vad_status || 'SPEECH'} | Duration: {speechDet.speech_duration_seconds || 0}s
+                  </p>
+                </div>
+              </div>
+
+            </div>
+
+            {/* Target vs Recognized Transcript */}
+            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-left space-y-3 text-xs">
               <div>
-                <span className="text-slate-500 font-semibold block">Target Sentence:</span>
+                <span className="text-slate-500 font-semibold block">Target Practice Sentence:</span>
                 <span className="text-slate-900 dark:text-white font-bold text-sm">"{selectedTarget}"</span>
               </div>
               <div>
-                <span className="text-slate-500 font-semibold block">Recognized Speech:</span>
+                <span className="text-slate-500 font-semibold block">What You Said (Transcript):</span>
                 <span className={`font-bold text-sm ${
-                  result.status === 'correct' || result.overall_score >= 85
+                  result.status === 'success' && result.overall_score >= 85
                     ? 'text-emerald-600 dark:text-emerald-400'
-                    : result.status === 'wrong_reading'
+                    : result.overall_score < 40
                     ? 'text-red-600 dark:text-red-400'
                     : 'text-amber-600 dark:text-amber-400'
                 }`}>
-                  "{result.transcribed_text}"
+                  "{result.transcribed_text || transcription.text || '(No speech recognized)'}"
                 </span>
               </div>
+
+              {/* Missing / Extra Words Indicators */}
+              {contentAcc.missing_words && contentAcc.missing_words.length > 0 && (
+                <div className="pt-1 flex items-center gap-1 flex-wrap">
+                  <span className="text-red-500 font-semibold">Missing Words:</span>
+                  {contentAcc.missing_words.map((mw, i) => (
+                    <span key={i} className="px-2 py-0.5 rounded bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-300 font-medium text-[11px]">
+                      "{mw}"
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
 
-            {/* Score Grid */}
-            <div className="grid grid-cols-3 gap-3 max-w-md mx-auto">
+            {/* Score Grid: Content Accuracy, Pronunciation, Fluency, Final Score */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-xl mx-auto">
               <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 text-center">
-                <p className="text-[11px] text-slate-500">{t('pronunciation')}</p>
-                <p className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">{result.pronunciation_score}%</p>
+                <p className="text-[11px] text-slate-500 font-semibold">Content Match</p>
+                <p className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
+                  {contentAcc.score !== undefined ? contentAcc.score : result.accuracy_score}%
+                </p>
               </div>
               <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 text-center">
-                <p className="text-[11px] text-slate-500">{t('accuracy')}</p>
-                <p className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">{result.accuracy_score}%</p>
+                <p className="text-[11px] text-slate-500 font-semibold">{t('pronunciation') || 'Pronunciation'}</p>
+                <p className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
+                  {speechScore.pronunciation_accuracy !== undefined ? speechScore.pronunciation_accuracy : result.pronunciation_score}%
+                </p>
               </div>
               <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 text-center">
-                <p className="text-[11px] text-slate-500">{t('fluency')}</p>
-                <p className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">{result.fluency_score}%</p>
+                <p className="text-[11px] text-slate-500 font-semibold">{t('fluency') || 'Fluency'}</p>
+                <p className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
+                  {speechScore.fluency !== undefined ? speechScore.fluency : result.fluency_score}%
+                </p>
+              </div>
+              <div className="p-3.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200/60 text-center">
+                <p className="text-[11px] text-indigo-600 dark:text-indigo-400 font-bold">Final Score</p>
+                <p className="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">
+                  {result.overall_score}%
+                </p>
               </div>
             </div>
 
-            {/* Feedback note */}
+            {/* Feedback Note */}
             <div className={`p-4 rounded-xl border text-sm font-medium ${
-              result.status === 'correct' || result.overall_score >= 85
+              result.status === 'success' && result.overall_score >= 85
                 ? 'bg-green-50 dark:bg-green-950/40 border-green-200 text-green-800 dark:text-green-300'
-                : result.status === 'wrong_reading'
+                : result.overall_score < 40 || result.status === 'rejected'
                 ? 'bg-red-50 dark:bg-red-950/40 border-red-200 text-red-800 dark:text-red-300'
                 : 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 text-amber-800 dark:text-amber-300'
             }`}>
-              💡 {result.feedback}
+              💡 {result.feedback || result.message}
             </div>
+
           </div>
         )}
 
