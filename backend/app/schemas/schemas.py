@@ -247,12 +247,41 @@ class TutorQuery(BaseModel):
 class TutorResponse(BaseModel):
     answer: str
     suggestions: List[str] = []
-    source: str = "AI Tutor"
+    source: Optional[str] = "AI Tutor"
+
+class CourseRecommendationItem(BaseModel):
+    course_id: Union[str, int]
+    course_name: str
+    priority: int
+    reason: str
+    difficulty_level: str
+
+class RecommendationResponse(BaseModel):
+    user_id: Union[str, int]
+    overall_score: float
+    user_level: str
+    recommendations: List[CourseRecommendationItem] = []
+    # Backward compatibility fields for legacy frontend
+    recommended_lessons: Optional[List[Dict[str, Any]]] = None
+    focus_areas: Optional[List[str]] = None
+    adaptive_notes: Optional[str] = None
+    proficiency: Optional[str] = None
+    difficulty_target: Optional[str] = None
+
+class RecommendationRequest(BaseModel):
+    user_id: Optional[Union[str, int]] = None
+    ai_service: Optional[str] = None
+    language: Optional[str] = None
+    thresholds: Optional[Dict[str, Any]] = None
 
 class RecommendationOut(BaseModel):
-    recommended_lessons: List[Dict[str, Any]]
-    focus_areas: List[str]
-    adaptive_notes: str
+    user_id: Optional[Union[str, int]] = None
+    overall_score: Optional[float] = None
+    user_level: Optional[str] = None
+    recommendations: Optional[List[CourseRecommendationItem]] = []
+    recommended_lessons: Optional[List[Dict[str, Any]]] = []
+    focus_areas: Optional[List[str]] = []
+    adaptive_notes: Optional[str] = ""
 
 # --- Lesson Attempt Schemas ---
 class LessonAttemptAnswer(BaseModel):

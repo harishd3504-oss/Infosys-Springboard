@@ -78,6 +78,10 @@ def ask_ai_tutor(
         native_language=native_lang,
         lesson_context=lesson_context
     )
+    if isinstance(res, dict) and "source" not in res:
+        res["source"] = f"Sahaayak AI ({target_lang} Literacy Assistant)"
+    elif isinstance(res, dict) and target_lang not in res.get("source", ""):
+        res["source"] = f"{res.get('source', 'Sahaayak AI')} ({target_lang})"
     return res
 
 @router.post("/chat", response_model=AIChatResponse)

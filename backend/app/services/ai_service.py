@@ -198,7 +198,7 @@ You have access to lesson content from the Sahaayak platform and can reference i
                 return {
                     "answer": answer,
                     "suggestions": self._generate_suggestions(message),
-                    "source": f"Sahaayak AI ({settings.AI_MODEL})"
+                    "source": f"Sahaayak AI ({language} Literacy Assistant - {settings.AI_MODEL})"
                 }
             except Exception as e:
                 logger.warning(f"LLM API error: {e}")

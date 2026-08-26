@@ -33,11 +33,29 @@ class Settings(BaseSettings):
     DATABASE_URL: str = "postgresql://postgres:postgres@localhost:5432/sahaayak"
     SQLITE_FALLBACK_URL: str = "sqlite:///./sahaayak.db"
 
-    # AI Configuration - Primary (OpenAI)
+    # AI Configuration - Recommendation & LLM Providers
+    AI_SERVICE: str = os.getenv("AI_SERVICE", "openai")  # openai, groq, gemini
     AI_PROVIDER: str = "openai"
-    AI_API_KEY: str = ""
-    AI_MODEL: str = "gpt-4o-mini"
+    AI_API_KEY: str = os.getenv("OPENAI_API_KEY", os.getenv("AI_API_KEY", ""))
+    AI_MODEL: str = os.getenv("AI_MODEL", "gpt-4o-mini")
+    OPENAI_API_KEY: str = os.getenv("OPENAI_API_KEY", os.getenv("AI_API_KEY", ""))
+    
+    # Groq Settings
+    GROQ_API_KEY: str = os.getenv("GROQ_API_KEY", "")
+    GROQ_MODEL: str = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+    GROQ_API_URL: str = "https://api.groq.com/openai/v1"
+
+    # Gemini Settings
+    GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
+    GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "gemini-1.5-flash")
+    GEMINI_API_URL: str = "https://generativelanguage.googleapis.com/v1beta"
+
     EMBEDDING_MODEL: str = "text-embedding-3-small"
+
+    # Recommendation System Score Classification Thresholds
+    # 0-39: Beginner, 40-69: Intermediate, 70-100: Advanced
+    SCORE_THRESHOLD_BEGINNER_MAX: float = 39.0
+    SCORE_THRESHOLD_INTERMEDIATE_MAX: float = 69.0
 
     # Speech - Sarvam AI
     SARVAM_API_KEY: str = ""
@@ -45,8 +63,8 @@ class Settings(BaseSettings):
 
     # LLM Settings (Grok or Ollama) - Legacy fallback
     LLM_PROVIDER: str = "grok"
-    GROK_API_KEY: str = ""
-    GROK_API_URL: str = "https://api.x.ai/v1"
+    GROK_API_KEY_LEGACY: str = ""
+    GROK_API_URL_LEGACY: str = "https://api.x.ai/v1"
     OLLAMA_BASE_URL: str = "http://localhost:11434"
     OLLAMA_MODEL: str = "llama3"
 
