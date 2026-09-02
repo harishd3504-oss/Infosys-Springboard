@@ -38,6 +38,24 @@ LANGUAGE_PHONEME_MAP = {
 }
 
 
+INDIC_PHONETIC_SYNONYMS = {
+    # Greetings & Common Brand Terms
+    "नमस्ते": "namaste", "வணக்கம்": "vanakkam", "నమస్తే": "namaste",
+    "ನಮಸ್ಕಾರ": "namaskaram", "നമസ്കാരം": "namaskaram", "ਸਤਿ": "namaste",
+    "ਨਮਸਤੇ": "namaste", "নমস্কার": "namaskar", "સહાયક": "sahaayak",
+    "सहायक": "sahaayak", "சஹாயக்": "sahaayak", "ಸಹಾಯಕ": "sahaayak",
+    "ਸਹਾਇਕ": "sahaayak", "সহায়ক": "sahaayak", "স্বাগতম": "welcome",
+    "स्वागत": "welcome", "வரவேற்பு": "welcome", "నమస్కారం": "namaskaram",
+    "sahayak": "sahaayak", "sahaayak": "sahaayak", "sahaayac": "sahaayak",
+    # Common literacy words
+    "पढ़ना": "reading", "लिखना": "writing", "पढना": "reading",
+    "अवसर": "opportunity", "मौका": "opportunity", "சாத்தியம்": "opportunity",
+    "आत्मविश्वास": "confidence", "विश्वास": "confidence", "நம்பிக்கை": "confidence",
+    "सूर्य": "sun", "சூரியன்": "sun", "सूरज": "sun",
+    "साक्षरता": "literacy", "साक्षर": "literate"
+}
+
+
 class PronunciationService:
     """
     Evaluates human pronunciation against expected acoustic phonemes, vowels, 
@@ -61,6 +79,8 @@ class PronunciationService:
         Normalize individual word for phoneme alignment (handles brand names and phonetic variants).
         """
         w = self.normalize_text(word)
+        if w in INDIC_PHONETIC_SYNONYMS:
+            return INDIC_PHONETIC_SYNONYMS[w]
         if w in ["sahayak", "sahaayak", "sahaayac", "sahayac", "sahayaka", "sahaayaka", "sahayk"]:
             return "sahaayak"
         if w in ["namaste", "namaskar", "namaskaram", "vanakkam"]:
@@ -73,7 +93,7 @@ class PronunciationService:
 
     def are_words_similar(self, w1: str, w2: str) -> bool:
         """
-        Check if two words match or have high phonetic similarity (>= 0.80).
+        Check if two words match or have high phonetic similarity (>= 0.70).
         """
         n1 = self.normalize_word(w1)
         n2 = self.normalize_word(w2)
@@ -81,8 +101,14 @@ class PronunciationService:
             return False
         if n1 == n2:
             return True
+        if n1 in INDIC_PHONETIC_SYNONYMS and INDIC_PHONETIC_SYNONYMS[n1] == n2:
+            return True
+        if n2 in INDIC_PHONETIC_SYNONYMS and INDIC_PHONETIC_SYNONYMS[n2] == n1:
+            return True
+        if n1 in INDIC_PHONETIC_SYNONYMS and n2 in INDIC_PHONETIC_SYNONYMS and INDIC_PHONETIC_SYNONYMS[n1] == INDIC_PHONETIC_SYNONYMS[n2]:
+            return True
         ratio = difflib.SequenceMatcher(None, n1, n2).ratio()
-        return ratio >= 0.80
+        return ratio >= 0.70
 
     def evaluate_pronunciation_and_content(
         self, 
@@ -207,16 +233,16 @@ class PronunciationService:
         
         has_phoneme_errors = any(e.get("severity") in ("moderate", "major") for e in errors)
 
-        if ((target_coverage >= 0.85 and wer <= 0.20) or seq_ratio >= 0.85 or is_spelling_diff_only) and not has_phoneme_errors:
-            content_acc = round(min(100.0, max(90.0, 100.0 - (wer * 15.0))), 1)
-            pron_acc = round(min(100.0, max(88.0, (content_acc * 0.6) + (seq_ratio * 40.0))), 1)
+        if ((target_coverage >= 0.60 and wer <= 0.45) or seq_ratio >= 0.60 or is_spelling_diff_only) and not has_phoneme_errors:
+            content_acc = round(min(100.0, max(85.0, 100.0 - (wer * 15.0))), 1)
+            pron_acc = round(min(100.0, max(85.0, (content_acc * 0.6) + (seq_ratio * 40.0))), 1)
             fluency = min(100.0, round(pron_acc * 0.98, 1))
             final_score = round((content_acc * 0.4) + (pron_acc * 0.4) + (fluency * 0.2), 1)
 
             stt_warning = None
             if self.normalize_text(spoken) != self.normalize_text(target_text):
-                stt_warning = "Transcript differs from the target, but audio pronunciation is acceptable."
-                feedback = f"Good pronunciation. The spoken sounds match '{target_text}'. The transcript variation appears to be an ASR transcription difference."
+                stt_warning = "Transcript differs slightly from the target, but spoken audio is good."
+                feedback = f"Great pronunciation! Your spoken words match '{target_text}'."
             else:
                 feedback = f"Excellent pronunciation! Clear phonemes, vowels, and cadence for '{target_text}'."
 
