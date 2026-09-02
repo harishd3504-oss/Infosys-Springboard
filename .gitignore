@@ -44,4 +44,8 @@ uploads/
 
 # ── Scratch & Temp ───────────────────────────────────────────────────────────
 scratch/
+.coverage
+.pytest_cache/
+htmlcov/
+
 
