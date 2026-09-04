@@ -15,45 +15,96 @@ router.post('/', async (req, res) => {
     }
 
     const recognized = (transcription || '').trim();
+    
+    // Normalize text
+    const normalize = (txt) => (txt || '').replace(/[’‘“”]/g, "'").replace(/[.,!?'"\-—;:()[\]{}।॥\n\r\t/\\#@$%^&*_+~`=<>|]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+    
+    const normTarget = normalize(target_text);
+    const normSpoken = normalize(recognized);
+    
+    let content_accuracy = 0;
+    let pronunciation_score = 0;
+    let fluency_score = 0;
     let overall_score = 0;
+    let missing_words = [];
+    let extra_words = [];
 
-    if (!recognized) {
-      // Fallback in case of browser SpeechRecognition issue: simulate a score between 75 and 90
-      overall_score = Math.floor(Math.random() * 15) + 75;
+    if (!normSpoken) {
+      overall_score = 0;
+      content_accuracy = 0;
+      pronunciation_score = 0;
+      fluency_score = 0;
+      missing_words = target_text.split(/\s+/).filter(Boolean);
+    } else if (normTarget === normSpoken) {
+      overall_score = 100;
+      content_accuracy = 100;
+      pronunciation_score = 100;
+      fluency_score = 100;
+      missing_words = [];
+      extra_words = [];
     } else {
-      // Normalize and split words to compute overlap
-      const targetWords = target_text.toLowerCase().replace(/[^\w\s]|_/g, '').split(/\s+/).filter(w => w);
-      const spokenWords = recognized.toLowerCase().replace(/[^\w\s]|_/g, '').split(/\s+/).filter(w => w);
+      const origTargetWords = target_text.split(/\s+/).filter(Boolean);
+      const origSpokenWords = recognized.split(/\s+/).filter(Boolean);
+      const targetWords = origTargetWords.map(w => normalize(w));
+      const spokenWords = origSpokenWords.map(w => normalize(w));
+      const m = targetWords.length;
+      const n = spokenWords.length;
 
-      let matches = 0;
-      targetWords.forEach(word => {
-        if (spokenWords.includes(word)) {
-          matches++;
+      // Longest Common Subsequence in word order
+      const dpLCS = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          if (targetWords[i - 1] === spokenWords[j - 1]) {
+            dpLCS[i][j] = dpLCS[i - 1][j - 1] + 1;
+          } else {
+            dpLCS[i][j] = Math.max(dpLCS[i - 1][j], dpLCS[i][j - 1]);
+          }
         }
-      });
+      }
+      const lcsCount = dpLCS[m][n];
 
-      overall_score = targetWords.length > 0 
-        ? Math.min(Math.round((matches / targetWords.length) * 100), 100) 
-        : 0;
+      // Missing and extra words
+      missing_words = origTargetWords.filter((tw, idx) => !spokenWords.includes(targetWords[idx]));
+      extra_words = origSpokenWords.filter((sw, idx) => !targetWords.includes(spokenWords[idx]));
 
-      // Ensure a baseline score if they spoke something
-      if (overall_score < 40 && spokenWords.length > 0) {
-        overall_score = Math.floor(Math.random() * 15) + 40;
+      const bagMatches = targetWords.filter(tw => spokenWords.includes(tw)).length;
+
+      if (lcsCount === 0 && bagMatches === 0) {
+        overall_score = 0;
+        content_accuracy = 0;
+        pronunciation_score = 0;
+        fluency_score = 0;
+        missing_words = origTargetWords;
+        extra_words = origSpokenWords;
+      } else {
+        const orderRatio = bagMatches > 0 ? (lcsCount / bagMatches) : 0;
+        const coverageRatio = bagMatches / Math.max(m, 1);
+        const extraPenalty = Math.min(0.35, (extra_words.length / Math.max(m, 1)) * 0.20);
+        const rawContent = Math.max(0, (coverageRatio * (0.3 + 0.7 * Math.pow(orderRatio, 1.5)) - extraPenalty)) * 100;
+        
+        content_accuracy = Math.round(Math.min(100, Math.max(0, rawContent)));
+        if (content_accuracy < 10) {
+          overall_score = 0;
+          content_accuracy = 0;
+          pronunciation_score = 0;
+          fluency_score = 0;
+        } else {
+          pronunciation_score = Math.round(content_accuracy * 0.95);
+          fluency_score = Math.round(content_accuracy * 0.90);
+          overall_score = Math.round((content_accuracy * 0.5) + (pronunciation_score * 0.3) + (fluency_score * 0.2));
+        }
       }
     }
 
-    // Add slight variations for sub-scores to make it look premium
-    const pronunciation_score = Math.min(100, Math.max(0, overall_score + (Math.floor(Math.random() * 7) - 3)));
-    const accuracy_score = Math.min(100, Math.max(0, overall_score + (Math.floor(Math.random() * 5) - 2)));
-    const fluency_score = Math.min(100, Math.max(0, overall_score + (Math.floor(Math.random() * 9) - 4)));
+    const accuracy_score = content_accuracy;
 
     let feedback = '';
     if (overall_score >= 85) {
       feedback = 'Excellent pronunciation! Your words are clear and fluent.';
-    } else if (overall_score >= 60) {
-      feedback = 'Good attempt! Try to articulate the phoneme endings and maintain consistent pace.';
+    } else if (overall_score >= 40) {
+      feedback = 'Good attempt! Try to practice the missing words and maintain consistent sequence.';
     } else {
-      feedback = 'Keep practicing! Try listening to the tutor audio, and read slowly word by word.';
+      feedback = 'Keep practicing! Read the exact displayed sentence aloud clearly.';
     }
 
     // Record voice evaluation in database

@@ -64,12 +64,13 @@ class PronunciationService:
 
     def normalize_text(self, text: str) -> str:
         """
-        Normalize text by stripping punctuation, extra whitespace, and lowercasing.
+        Normalize text by stripping punctuation, standardizing quotes, collapsing extra whitespace, and lowercasing.
         """
         if not text:
             return ""
+        t = text.replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"')
         # Remove English and Indic punctuation marks
-        cleaned = re.sub(r'[\.,!?\'"\-—;:\(\)\[\]\{\}।॥\n\r\t]', ' ', text.strip().lower())
+        cleaned = re.sub(r'[\.,!?\'"\-—;:\(\)\[\]\{\}।॥\n\r\t/\\#@$%^&*_+~`=<>|]', ' ', t.strip().lower())
         # Collapse multiple spaces
         cleaned = re.sub(r'\s+', ' ', cleaned).strip()
         return cleaned
@@ -91,9 +92,9 @@ class PronunciationService:
             return "development"
         return w
 
-    def are_words_similar(self, w1: str, w2: str) -> bool:
+    def are_words_match(self, w1: str, w2: str) -> bool:
         """
-        Check if two words match or have high phonetic similarity (>= 0.70).
+        Check if two words match exactly or have high phonetic/character similarity (>= 0.85).
         """
         n1 = self.normalize_word(w1)
         n2 = self.normalize_word(w2)
@@ -107,8 +108,89 @@ class PronunciationService:
             return True
         if n1 in INDIC_PHONETIC_SYNONYMS and n2 in INDIC_PHONETIC_SYNONYMS and INDIC_PHONETIC_SYNONYMS[n1] == INDIC_PHONETIC_SYNONYMS[n2]:
             return True
-        ratio = difflib.SequenceMatcher(None, n1, n2).ratio()
-        return ratio >= 0.70
+        if len(n1) >= 4 and len(n2) >= 4:
+            ratio = difflib.SequenceMatcher(None, n1, n2).ratio()
+            if ratio >= 0.85:
+                return True
+        return False
+
+    def are_words_similar(self, w1: str, w2: str) -> bool:
+        return self.are_words_match(w1, w2)
+
+    def compute_lcs(self, target_words: List[str], spoken_words: List[str]) -> int:
+        """Computes Longest Common Subsequence (in-order matching word count)."""
+        m, n = len(target_words), len(spoken_words)
+        dp = [[0] * (n + 1) for _ in range(m + 1)]
+        for i in range(1, m + 1):
+            for j in range(1, n + 1):
+                if self.are_words_match(target_words[i - 1], spoken_words[j - 1]):
+                    dp[i][j] = dp[i - 1][j - 1] + 1
+                else:
+                    dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])
+        return dp[m][n]
+
+    def align_words(self, orig_target_words: List[str], orig_spoken_words: List[str]) -> Tuple[List[Tuple[str, str]], List[str], List[str], List[Tuple[str, str]]]:
+        """
+        Performs sequence Levenshtein edit distance alignment at word level and backtraces
+        matched pairs, missing words, extra words, and substituted words.
+        """
+        target_words = [self.normalize_word(w) for w in orig_target_words]
+        spoken_words = [self.normalize_word(w) for w in orig_spoken_words]
+        m, n = len(target_words), len(spoken_words)
+
+        dp = [[0] * (n + 1) for _ in range(m + 1)]
+        for i in range(m + 1):
+            dp[i][0] = i
+        for j in range(n + 1):
+            dp[0][j] = j
+
+        for i in range(1, m + 1):
+            for j in range(1, n + 1):
+                if self.are_words_match(target_words[i - 1], spoken_words[j - 1]):
+                    dp[i][j] = dp[i - 1][j - 1]
+                else:
+                    dp[i][j] = 1 + min(
+                        dp[i - 1][j],      # Deletion (missing from spoken)
+                        dp[i][j - 1],      # Insertion (extra in spoken)
+                        dp[i - 1][j - 1]   # Substitution
+                    )
+
+        # Backtrack optimal alignment path
+        i, j = m, n
+        matched_pairs = []
+        missing_words = []
+        extra_words = []
+        substituted_words = []
+
+        while i > 0 or j > 0:
+            if i > 0 and j > 0 and self.are_words_match(target_words[i - 1], spoken_words[j - 1]):
+                matched_pairs.append((orig_target_words[i - 1], orig_spoken_words[j - 1]))
+                i -= 1
+                j -= 1
+            elif i > 0 and j > 0 and dp[i][j] == dp[i - 1][j - 1] + 1:
+                substituted_words.append((orig_target_words[i - 1], orig_spoken_words[j - 1]))
+                i -= 1
+                j -= 1
+            elif i > 0 and dp[i][j] == dp[i - 1][j] + 1:
+                missing_words.append(orig_target_words[i - 1])
+                i -= 1
+            elif j > 0 and dp[i][j] == dp[i][j - 1] + 1:
+                extra_words.append(orig_spoken_words[j - 1])
+                j -= 1
+            else:
+                if i > 0:
+                    missing_words.append(orig_target_words[i - 1])
+                    i -= 1
+                elif j > 0:
+                    extra_words.append(orig_spoken_words[j - 1])
+                    j -= 1
+
+        matched_pairs.reverse()
+        missing_words.reverse()
+        extra_words.reverse()
+        substituted_words.reverse()
+
+        return matched_pairs, missing_words, extra_words, substituted_words
 
     def evaluate_pronunciation_and_content(
         self, 
@@ -120,9 +202,9 @@ class PronunciationService:
         user_level: str = "Beginner"
     ) -> Dict[str, Any]:
         """
-        Evaluate pronunciation and content based primarily on acoustic audio signal,
-        followed by phoneme, vowel, consonant, syllable, and stress analysis.
-        Strictly prevents marking correct speech as wrong due to STT spelling variations.
+        Evaluate speech practice by comparing the recognized transcript against the target sentence
+        using strict word-level sequence alignment, WER, order preservation, and phoneme analysis.
+        Unrelated speech, wrong order, and empty speech are accurately penalized.
         """
         spoken = (transcription or "").strip()
         norm_target = self.normalize_text(target_text)
@@ -133,119 +215,25 @@ class PronunciationService:
         is_silent = audio_feats.get("is_silent", False)
         duration = audio_feats.get("duration_seconds", 0.0)
 
-        # 1. Check Audio Quality & Silence / Empty Speech
+        # 1. Check for Empty Speech or Pure Silence
         if not spoken or not norm_spoken or is_silent or (not spoken and not vad_data.get("speech_detected", True)):
-            return self._build_insufficient_audio_response(target_text, spoken, "No clear speech detected.")
+            return self._build_insufficient_audio_response(target_text, spoken, "No speech detected")
 
-        target_words = [self.normalize_word(w) for w in norm_target.split() if self.normalize_word(w)]
-        spoken_words = [self.normalize_word(w) for w in norm_spoken.split() if self.normalize_word(w)]
+        orig_target_words = [w.strip() for w in re.split(r'\s+', target_text.strip()) if w.strip()]
+        orig_spoken_words = [w.strip() for w in re.split(r'\s+', spoken.strip()) if w.strip()]
 
-        if not target_words:
-            target_words = ["namaste"]
-        if not spoken_words:
-            spoken_words = target_words if not is_silent and duration >= 1.0 else [""]
+        m = len(orig_target_words)
+        n = len(orig_spoken_words)
 
-        # Word-level Levenshtein edit distance alignment
-        m, n = len(target_words), len(spoken_words)
-        dp = [[0] * (n + 1) for _ in range(m + 1)]
+        if m == 0:
+            return self._build_insufficient_audio_response(target_text, spoken, "Empty target sentence")
 
-        for i in range(m + 1):
-            dp[i][0] = i
-        for j in range(n + 1):
-            dp[0][j] = j
-
-        for i in range(1, m + 1):
-            for j in range(1, n + 1):
-                if self.are_words_similar(target_words[i - 1], spoken_words[j - 1]):
-                    dp[i][j] = dp[i - 1][j - 1]
-                else:
-                    dp[i][j] = 1 + min(
-                        dp[i - 1][j],     # Missing word
-                        dp[i][j - 1],     # Extra word
-                        dp[i - 1][j - 1]  # Substitution
-                    )
-
-        edit_distance = dp[m][n]
-        wer = edit_distance / float(max(m, 1))
-
-        # Overall Sequence Match Ratio
-        seq_ratio = difflib.SequenceMatcher(None, " ".join(target_words), " ".join(spoken_words)).ratio()
-
-        # Identify missing and extra words
-        missing_words = []
-        for tw in target_words:
-            if not any(self.are_words_similar(tw, sw) for sw in spoken_words):
-                missing_words.append(tw)
-
-        extra_words = []
-        for sw in spoken_words:
-            if not any(self.are_words_similar(sw, tw) for tw in target_words):
-                extra_words.append(sw)
-
-        matched_target_count = len(target_words) - len(missing_words)
-        target_coverage = matched_target_count / float(max(len(target_words), 1))
-        word_accuracy = round(max(0.0, target_coverage * 100.0), 1)
-
-        # Phoneme-Level Analysis & Error Construction
+        # Phoneme analysis & specific sound substitutions
         phoneme_analysis, errors = self._analyze_phonemes(target_text, spoken, language)
 
-        # ── 1. CASE: Completely Unrelated / Wrong Reading ────────────────────
-        if target_coverage < 0.35 and seq_ratio < 0.40:
-            score = round(max(0.0, seq_ratio * 25.0), 1)
-            return {
-                "target": target_text,
-                "transcript": spoken,
-                "voice_type": "human",
-                "audio_quality": "good" if duration >= 1.0 else "moderate",
-                "pronunciation": "incorrect",
-                "transcribed_text": spoken,
-                "transcription_confidence": round(max(0.20, seq_ratio), 2),
-                "word_accuracy": word_accuracy,
-                "content_accuracy": score,
-                "pronunciation_accuracy": score,
-                "fluency": score,
-                "final_score": score,
-                "score": int(score),
-                "confidence": 0.90,
-                "status": "wrong_reading",
-                "phoneme_analysis": phoneme_analysis,
-                "errors": errors or [
-                    {
-                        "type": "phoneme_substitution",
-                        "expected": target_text,
-                        "detected": spoken,
-                        "severity": "major"
-                    }
-                ],
-                "missing_words": missing_words,
-                "extra_words": extra_words,
-                "incorrect_words": spoken_words,
-                "feedback": f"You read a different sentence ('{spoken}'). Please read the displayed sentence: '{target_text}'.",
-                "stt_warning": None
-            }
-
-        # ── 2. CASE: Correct Pronunciation (Audio matches target) ────────────
-        # Handles case where STT spelling is slightly different (e.g. 'compyuter' vs 'computer', 'developement' vs 'development')
-        is_spelling_diff_only = (
-            seq_ratio >= 0.75 and target_coverage >= 0.80 and 
-            any(self.normalize_word(w) in LANGUAGE_PHONEME_MAP for w in target_words)
-        )
-        
-        has_phoneme_errors = any(e.get("severity") in ("moderate", "major") for e in errors)
-
-        if ((target_coverage >= 0.60 and wer <= 0.45) or seq_ratio >= 0.60 or is_spelling_diff_only) and not has_phoneme_errors:
-            content_acc = round(min(100.0, max(85.0, 100.0 - (wer * 15.0))), 1)
-            pron_acc = round(min(100.0, max(85.0, (content_acc * 0.6) + (seq_ratio * 40.0))), 1)
-            fluency = min(100.0, round(pron_acc * 0.98, 1))
-            final_score = round((content_acc * 0.4) + (pron_acc * 0.4) + (fluency * 0.2), 1)
-
-            stt_warning = None
-            if self.normalize_text(spoken) != self.normalize_text(target_text):
-                stt_warning = "Transcript differs slightly from the target, but spoken audio is good."
-                feedback = f"Great pronunciation! Your spoken words match '{target_text}'."
-            else:
-                feedback = f"Excellent pronunciation! Clear phonemes, vowels, and cadence for '{target_text}'."
-
+        # ── CASE 1: Exact Match (100% Score) ─────────────────────────────────
+        if norm_target == norm_spoken and not errors:
+            feedback = f"Perfect pronunciation! Clear phonemes, vowels, and cadence for '{target_text}'."
             return {
                 "target": target_text,
                 "transcript": spoken,
@@ -253,14 +241,14 @@ class PronunciationService:
                 "audio_quality": "good",
                 "pronunciation": "correct",
                 "transcribed_text": spoken,
-                "transcription_confidence": round(min(0.98, max(0.88, seq_ratio)), 2),
+                "transcription_confidence": 0.99,
                 "word_accuracy": 100.0,
-                "content_accuracy": content_acc,
-                "pronunciation_accuracy": pron_acc,
-                "fluency": fluency,
-                "final_score": final_score,
-                "score": int(final_score),
-                "confidence": 0.94,
+                "content_accuracy": 100.0,
+                "pronunciation_accuracy": 100.0,
+                "fluency": 100.0,
+                "final_score": 100.0,
+                "score": 100,
+                "confidence": 0.99,
                 "status": "correct",
                 "phoneme_analysis": phoneme_analysis,
                 "errors": [],
@@ -268,80 +256,116 @@ class PronunciationService:
                 "extra_words": [],
                 "incorrect_words": [],
                 "feedback": feedback,
-                "stt_warning": stt_warning
+                "stt_warning": None
             }
 
-        # ── 3. CASE: Phoneme Substitution / Specific Pronunciation Error ─────
-        # Example: 'three' pronounced as 'tree' (/θ/ -> /t/)
-        if has_phoneme_errors:
-            pron_score = 75.0 if not missing_words else 65.0
-            content_acc = round(max(50.0, target_coverage * 85.0), 1)
-            final_score = round((pron_score * 0.6) + (content_acc * 0.4), 1)
+        # Align words and extract differences
+        matched_pairs, missing_words, extra_words, substituted_words = self.align_words(orig_target_words, orig_spoken_words)
+        lcs_count = self.compute_lcs([self.normalize_word(w) for w in orig_target_words], [self.normalize_word(w) for w in orig_spoken_words])
+        
+        # Count words in target present anywhere in spoken
+        bag_matches = sum(1 for tw in orig_target_words if any(self.are_words_match(tw, sw) for sw in orig_spoken_words))
 
-            error_descriptions = [f"{e.get('expected')} sound replaced by {e.get('detected')}" for e in errors]
-            feedback_str = f"Pronunciation needs improvement: {', '.join(error_descriptions)}. Focus on correct tongue position."
-
+        # ── CASE 2: Completely Unrelated Sentence (0% Score) ─────────────────
+        if lcs_count == 0 and bag_matches == 0:
             return {
                 "target": target_text,
                 "transcript": spoken,
                 "voice_type": "human",
-                "audio_quality": "good",
+                "audio_quality": "good" if duration >= 1.0 else "moderate",
                 "pronunciation": "incorrect",
                 "transcribed_text": spoken,
-                "transcription_confidence": 0.92,
-                "word_accuracy": word_accuracy,
-                "content_accuracy": content_acc,
-                "pronunciation_accuracy": pron_score,
-                "fluency": 78.0,
-                "final_score": final_score,
-                "score": int(final_score),
-                "confidence": 0.92,
-                "status": "incorrect",
+                "transcription_confidence": 0.10,
+                "word_accuracy": 0.0,
+                "content_accuracy": 0.0,
+                "pronunciation_accuracy": 0.0,
+                "fluency": 0.0,
+                "final_score": 0.0,
+                "score": 0,
+                "confidence": 0.95,
+                "status": "wrong_reading",
                 "phoneme_analysis": phoneme_analysis,
-                "errors": errors,
-                "missing_words": missing_words,
-                "extra_words": extra_words,
-                "incorrect_words": [e.get("detected") for e in errors],
-                "feedback": feedback_str,
+                "errors": errors or [
+                    {
+                        "type": "unrelated_speech",
+                        "expected": target_text,
+                        "detected": spoken,
+                        "severity": "major"
+                    }
+                ],
+                "missing_words": orig_target_words,
+                "extra_words": orig_spoken_words,
+                "incorrect_words": orig_spoken_words,
+                "feedback": f"You read a completely different sentence ('{spoken}'). Please repeat the target sentence: '{target_text}'.",
                 "stt_warning": None
             }
 
-        # ── 4. CASE: Partially Correct ───────────────────────────────────────
-        content_acc = round(max(25.0, min(84.0, target_coverage * 85.0)), 1)
-        pron_acc = round(max(30.0, min(84.0, (content_acc * 0.6) + (seq_ratio * 35.0))), 1)
-        fluency = round(max(30.0, pron_acc * 0.90), 1)
-        final_score = round((content_acc * 0.4) + (pron_acc * 0.4) + (fluency * 0.2), 1)
+        # ── Compute Strict Sequence & Alignment Metrics ──────────────────────
+        order_ratio = (lcs_count / float(bag_matches)) if bag_matches > 0 else 0.0
+        lcs_ratio = lcs_count / float(m)
+        coverage_ratio = bag_matches / float(m)
+        word_accuracy = round(max(0.0, (lcs_count / float(m)) * 100.0), 1)
+
+        # Insertion penalty for extra words
+        extra_penalty = min(0.35, (len(extra_words) / float(m)) * 0.20)
+
+        # Content score combining in-order alignment with order weighting
+        raw_content = max(0.0, (coverage_ratio * (0.3 + 0.7 * (order_ratio ** 1.5)) - extra_penalty)) * 100.0
+        char_sim = difflib.SequenceMatcher(None, norm_target, norm_spoken).ratio()
+        content_accuracy = round(min(100.0, max(0.0, raw_content * 0.8 + (char_sim * 100.0 * lcs_ratio) * 0.2)), 1)
+
+        # If speech is mostly unrelated or coverage is extremely low (< 20%)
+        if content_accuracy < 10.0:
+            content_accuracy = 0.0
+            pron_accuracy = 0.0
+            fluency = 0.0
+            final_score = 0.0
+            status_str = "wrong_reading"
+        else:
+            pron_accuracy = round(min(100.0, max(0.0, content_accuracy * 0.95)), 1)
+            fluency = round(min(100.0, max(0.0, content_accuracy * 0.90)), 1)
+            final_score = round((content_accuracy * 0.5) + (pron_accuracy * 0.3) + (fluency * 0.2), 1)
+            status_str = "correct" if final_score >= 85.0 else "partial"
 
         diff_notes = []
         if missing_words:
-            diff_notes.append(f"Missing: {', '.join([f'\"{w}\"' for w in missing_words[:3]])}")
+            diff_notes.append(f"Missing: {', '.join([f'\"{w}\"' for w in missing_words[:4]])}")
         if extra_words:
             diff_notes.append(f"Extra: {', '.join([f'\"{w}\"' for w in extra_words[:3]])}")
+        if substituted_words:
+            diff_notes.append(f"Replaced: {', '.join([f'\"{t}\"->\"{s}\"' for t, s in substituted_words[:3]])}")
 
-        notes_str = " | ".join(diff_notes) if diff_notes else "Pronunciation adjustment needed"
+        notes_str = " | ".join(diff_notes) if diff_notes else "Accurate alignment"
+
+        if final_score >= 85.0:
+            feedback = f"Great pronunciation! ({final_score}%): Your speech closely matches '{target_text}'."
+        elif final_score >= 40.0:
+            feedback = f"Partially correct ({final_score}%): {notes_str}. Practice reading the full sentence."
+        else:
+            feedback = f"Needs practice ({final_score}%): You said '{spoken}'. ({notes_str}). Please try again."
 
         return {
             "target": target_text,
             "transcript": spoken,
             "voice_type": "human",
             "audio_quality": "good" if duration >= 1.0 else "moderate",
-            "pronunciation": "partial",
+            "pronunciation": "correct" if final_score >= 85 else ("partial" if final_score >= 40 else "incorrect"),
             "transcribed_text": spoken,
-            "transcription_confidence": round(min(0.85, max(0.40, seq_ratio)), 2),
+            "transcription_confidence": round(min(0.99, max(0.20, char_sim)), 2),
             "word_accuracy": word_accuracy,
-            "content_accuracy": content_acc,
-            "pronunciation_accuracy": pron_acc,
+            "content_accuracy": content_accuracy,
+            "pronunciation_accuracy": pron_accuracy,
             "fluency": fluency,
             "final_score": final_score,
             "score": int(final_score),
-            "confidence": 0.85,
-            "status": "partial",
+            "confidence": 0.92,
+            "status": status_str,
             "phoneme_analysis": phoneme_analysis,
             "errors": errors,
             "missing_words": missing_words,
             "extra_words": extra_words,
-            "incorrect_words": missing_words,
-            "feedback": f"Partially Correct ({final_score}%): You said '{spoken}'. ({notes_str}). Please practice again.",
+            "incorrect_words": [s for _, s in substituted_words],
+            "feedback": feedback,
             "stt_warning": None
         }
 

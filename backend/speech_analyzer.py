@@ -16,36 +16,54 @@ async def analyze_speech(request: schemas.SpeechAnalysisRequest) -> schemas.Spee
     if request.audio_base64:
         recognized = await sarvam_service.call_sarvam_stt_api(request.audio_base64)
     
-    if not recognized:
-        # High quality acoustic speech simulator simulating natural human slight variation
-        if random.random() > 0.15:
-            recognized = target
-        else:
-            words = target.split()
-            if len(words) > 1:
-                words[-1] = words[-1] + "..."
-            recognized = " ".join(words)
-
     norm_rec = normalize_text(recognized)
 
-    # 2. Pronunciation Score calculation (Word overlap & Levenshtein similarity)
     target_words = norm_target.split()
     rec_words = norm_rec.split()
+    m = len(target_words)
+    n = len(rec_words)
 
-    matched_words = [w for w in rec_words if w in target_words]
-    word_accuracy = (len(matched_words) / len(target_words) * 100.0) if target_words else 90.0
+    if not norm_rec or m == 0:
+        word_accuracy = 0.0
+        pronunciation_score = 0.0
+        accent_score = 0.0
+        fluency_score = 0.0
+        overall_score = 0.0
+    elif norm_target == norm_rec:
+        word_accuracy = 100.0
+        pronunciation_score = 100.0
+        accent_score = 100.0
+        fluency_score = 100.0
+        overall_score = 100.0
+    else:
+        # Longest Common Subsequence
+        dp = [[0] * (n + 1) for _ in range(m + 1)]
+        for i in range(1, m + 1):
+            for j in range(1, n + 1):
+                if target_words[i - 1] == rec_words[j - 1]:
+                    dp[i][j] = dp[i - 1][j - 1] + 1
+                else:
+                    dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])
+        lcs_count = dp[m][n]
+        bag_matches = sum(1 for tw in target_words if tw in rec_words)
 
-    # Slight random acoustic fluctuation for realism (82% to 98%)
-    pronunciation_score = round(min(100.0, max(65.0, word_accuracy + random.uniform(-4, 5))), 1)
-
-    # 3. Accent Score & Phoneme Alignment
-    accent_score = round(min(100.0, max(70.0, pronunciation_score * 0.95 + random.uniform(-2, 4))), 1)
-
-    # 4. Fluency Score (Cadence, Rhythm, Hesitation)
-    fluency_score = round(min(100.0, max(68.0, (pronunciation_score + accent_score) / 2 + random.uniform(-3, 3))), 1)
-
-    # 5. Overall Weighted Score
-    overall_score = round(pronunciation_score * 0.45 + accent_score * 0.35 + fluency_score * 0.20, 1)
+        if lcs_count == 0 and bag_matches == 0:
+            word_accuracy = 0.0
+            pronunciation_score = 0.0
+            accent_score = 0.0
+            fluency_score = 0.0
+            overall_score = 0.0
+        else:
+            order_ratio = (lcs_count / float(bag_matches)) if bag_matches > 0 else 0.0
+            coverage_ratio = bag_matches / float(m)
+            extra_count = len([w for w in rec_words if w not in target_words])
+            extra_penalty = min(0.35, (extra_count / float(m)) * 0.20)
+            raw_score = max(0.0, (coverage_ratio * (0.3 + 0.7 * (order_ratio ** 1.5)) - extra_penalty)) * 100.0
+            overall_score = round(min(100.0, max(0.0, raw_score)), 1)
+            word_accuracy = round((lcs_count / float(m)) * 100.0, 1)
+            pronunciation_score = round(min(100.0, max(0.0, overall_score * 0.95)), 1)
+            accent_score = round(min(100.0, max(0.0, overall_score * 0.90)), 1)
+            fluency_score = round(min(100.0, max(0.0, overall_score * 0.90)), 1)
 
     # 6. Detailed Phoneme Breakdown
     phonemes = []

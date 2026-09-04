@@ -78,20 +78,50 @@ const VoiceLearning = () => {
     }
   };
 
-  // Very basic word overlap score calculation
+  // Order-aware sequence alignment score calculation
   const calculateScore = async (userSpeech) => {
     if (!lesson) return;
-    const originalWords = lesson.content.toLowerCase().replace(/[^\w\s]|_/g, "").split(/\s+/).filter(w => w);
-    const spokenWords = userSpeech.toLowerCase().replace(/[^\w\s]|_/g, "").split(/\s+/).filter(w => w);
-    
-    let matches = 0;
-    spokenWords.forEach(word => {
-      if (originalWords.includes(word)) matches++;
-    });
+    const normalize = (txt) => (txt || '').replace(/[’‘“”]/g, "'").replace(/[.,!?'"\-—;:()[\]{}।॥\n\r\t/\\#@$%^&*_+~`=<>|]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+    const normTarget = normalize(lesson.content);
+    const normSpoken = normalize(userSpeech);
 
-    const calculatedScore = originalWords.length > 0 
-      ? Math.min(Math.round((matches / originalWords.length) * 100), 100)
-      : 0;
+    let calculatedScore = 0;
+
+    if (!normSpoken) {
+      calculatedScore = 0;
+    } else if (normTarget === normSpoken) {
+      calculatedScore = 100;
+    } else {
+      const originalWords = normTarget.split(/\s+/).filter(Boolean);
+      const spokenWords = normSpoken.split(/\s+/).filter(Boolean);
+      const m = originalWords.length;
+      const n = spokenWords.length;
+
+      // Longest Common Subsequence in word order
+      const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          if (originalWords[i - 1] === spokenWords[j - 1]) {
+            dp[i][j] = dp[i - 1][j - 1] + 1;
+          } else {
+            dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+          }
+        }
+      }
+      const lcsCount = dp[m][n];
+      const bagMatches = originalWords.filter(tw => spokenWords.includes(tw)).length;
+
+      if (lcsCount === 0 && bagMatches === 0) {
+        calculatedScore = 0;
+      } else {
+        const orderRatio = bagMatches > 0 ? (lcsCount / bagMatches) : 0;
+        const coverageRatio = bagMatches / Math.max(m, 1);
+        const extraWordsCount = spokenWords.filter(sw => !originalWords.includes(sw)).length;
+        const extraPenalty = Math.min(0.35, (extraWordsCount / Math.max(m, 1)) * 0.20);
+        const rawScore = Math.max(0, (coverageRatio * (0.3 + 0.7 * Math.pow(orderRatio, 1.5)) - extraPenalty)) * 100;
+        calculatedScore = rawScore < 10 ? 0 : Math.round(Math.min(100, rawScore));
+      }
+    }
       
     setScore(calculatedScore);
 
