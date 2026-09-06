@@ -2,6 +2,8 @@ import express from 'express';
 import { query } from '../db/index.js';
 import { authenticateToken } from '../middleware/auth.js';
 
+const router = express.Router();
+
 const LANGUAGE_TTS_CODE = {
   English: 'en',
   Hindi: 'hi',

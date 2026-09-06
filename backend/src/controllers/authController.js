@@ -31,32 +31,49 @@ export function verifyPassword(plainPassword, storedHash) {
 
 export const register = async (req, res) => {
   try {
-    const { fullName, email, password, age, preferredLanguage } = req.body;
+    // Accept both snake_case (from new frontend) and camelCase (legacy) field names
+    const fullName = req.body.full_name || req.body.fullName;
+    const { email, password } = req.body;
+    const nativeLang = req.body.native_language || req.body.nativeLanguage || req.body.preferredLanguage || 'Hindi';
 
-    if (!fullName || !email || !password || !age || !preferredLanguage) {
-      return res.status(400).json({ error: 'All fields are required.' });
+    if (!fullName || !email || !password) {
+      return res.status(400).json({ error: 'Full name, email and password are required.' });
     }
-    if (password.length < 8) {
-      return res.status(400).json({ error: 'Password must be at least 8 characters long.' });
-    }
-    if (age <= 0) {
-      return res.status(400).json({ error: 'Age must be a valid positive number.' });
+    if (password.length < 6) {
+      return res.status(400).json({ error: 'Password must be at least 6 characters long.' });
     }
 
-    const userExists = await query('SELECT id FROM users WHERE email = $1', [email]);
+    const userExists = await query('SELECT id FROM users WHERE LOWER(email) = LOWER($1)', [email.trim()]);
     if (userExists.rows.length > 0) {
       return res.status(400).json({ error: 'Email already registered.' });
     }
 
     const passwordHash = hashPassword(password);
 
-    await query(
-      `INSERT INTO users (full_name, email, hashed_password, age, preferred_language, native_language, learning_language, role) 
-       VALUES ($1, $2, $3, $4, $5, $5, 'English', 'Learner')`,
-      [fullName, email, passwordHash, age, preferredLanguage]
+    const insertResult = await query(
+      `INSERT INTO users (full_name, email, hashed_password, preferred_language, native_language, learning_language, role, is_onboarded)
+       VALUES ($1, $2, $3, $4, $4, 'English', 'Learner', FALSE)
+       RETURNING id, full_name, email, role, is_onboarded`,
+      [fullName.trim(), email.trim().toLowerCase(), passwordHash, nativeLang]
     );
 
-    res.status(201).json({ message: 'User registered successfully.' });
+    const newUser = insertResult.rows[0];
+    const token = jwt.sign({ id: newUser.id }, process.env.JWT_SECRET || 'sahaayak-secret-key-123', { expiresIn: '7d' });
+
+    res.status(201).json({
+      message: 'User registered successfully.',
+      token,
+      user: {
+        id: newUser.id,
+        fullName: newUser.full_name,
+        email: newUser.email,
+        role: newUser.role,
+        isOnboarded: newUser.is_onboarded,
+        currentLevel: 'Beginner',
+        xp: 0,
+        streakDays: 1,
+      }
+    });
   } catch (error) {
     console.error('Registration error:', error);
     res.status(500).json({ error: 'Something went wrong. Please try again.' });
@@ -179,6 +196,20 @@ export const markOnboarded = async (req, res) => {
   } catch (error) {
     console.error('Mark onboarded error:', error);
     res.status(500).json({ error: 'Server error marking onboarding complete.' });
+  }
+};
+
+export const updateLevel = async (req, res) => {
+  try {
+    const { level } = req.body;
+    if (!level) {
+      return res.status(400).json({ error: 'level is required' });
+    }
+    await query('UPDATE users SET current_level = $1 WHERE id = $2', [level, req.user.id]);
+    res.json({ message: 'Level updated successfully', current_level: level });
+  } catch (error) {
+    console.error('Update level error:', error);
+    res.status(500).json({ error: 'Failed to update level' });
   }
 };
 

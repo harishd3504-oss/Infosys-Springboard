@@ -232,7 +232,7 @@ export default function AudioRecorder({ targetText, onComplete, onAudioRecorded,
 
     try {
       const targetLang = language || user?.learning_language || 'English';
-      const apiBase = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
+      const apiBase = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
       
       const response = await fetch(`${apiBase}/voice/tts?text=${encodeURIComponent(targetText)}&language=${encodeURIComponent(targetLang)}`);
       
