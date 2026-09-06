@@ -87,3 +87,59 @@ def evaluate_voice_recording(
 
     return recording
 
+
+LANGUAGE_TTS_CODE = {
+    "English": "en",
+    "Hindi": "hi",
+    "Tamil": "ta",
+    "Telugu": "te",
+    "Kannada": "kn",
+    "Malayalam": "ml",
+    "Marathi": "mr",
+    "Gujarati": "gu",
+    "Bengali": "bn",
+    "Punjabi": "pa"
+}
+
+@router.get("/tts")
+async def generate_target_tts(
+    text: str,
+    language: str = "English"
+):
+    """Generates authentic MP3 audio for target practice sentence for offline playback and download."""
+    import urllib.parse
+    import httpx
+    from fastapi.responses import Response
+
+    if not text:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Text is required for TTS generation."
+        )
+
+    lang_code = LANGUAGE_TTS_CODE.get(language, "en")
+    encoded_text = urllib.parse.quote(text[:300].strip())
+    tts_url = f"https://translate.google.com/translate_tts?ie=UTF-8&q={encoded_text}&tl={lang_code}&client=tw-ob"
+
+    try:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            resp = await client.get(tts_url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
+            if resp.status_code == 200 and resp.content:
+                safe_lang = language.lower()
+                return Response(
+                    content=resp.content,
+                    media_type="audio/mpeg",
+                    headers={
+                        "Content-Disposition": f'attachment; filename="sahaayak-voice-practice-{safe_lang}.mp3"',
+                        "Cache-Control": "public, max-age=86400"
+                    }
+                )
+    except Exception as err:
+        pass
+
+    raise HTTPException(
+        status_code=status.HTTP_502_BAD_GATEWAY,
+        detail="TTS audio generation is temporarily unavailable."
+    )
+
+

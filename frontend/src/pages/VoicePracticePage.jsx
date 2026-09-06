@@ -346,13 +346,35 @@ export default function VoicePracticePage() {
                 </span>
               </div>
 
-              {/* Missing / Extra Words Indicators */}
+              {/* Missing / Extra / Substituted Words Indicators */}
               {contentAcc.missing_words && contentAcc.missing_words.length > 0 && (
                 <div className="pt-1 flex items-center gap-1 flex-wrap">
                   <span className="text-red-500 font-semibold">Missing Words:</span>
                   {contentAcc.missing_words.map((mw, i) => (
                     <span key={i} className="px-2 py-0.5 rounded bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-300 font-medium text-[11px]">
                       "{mw}"
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              {contentAcc.extra_words && contentAcc.extra_words.length > 0 && (
+                <div className="pt-1 flex items-center gap-1 flex-wrap">
+                  <span className="text-amber-500 font-semibold">Extra Spoken Words:</span>
+                  {contentAcc.extra_words.map((ew, i) => (
+                    <span key={i} className="px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-medium text-[11px]">
+                      "{ew}"
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              {contentAcc.incorrect_words && contentAcc.incorrect_words.length > 0 && (
+                <div className="pt-1 flex items-center gap-1 flex-wrap">
+                  <span className="text-indigo-500 font-semibold">Substituted Words:</span>
+                  {contentAcc.incorrect_words.map((iw, i) => (
+                    <span key={i} className="px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-medium text-[11px]">
+                      "{iw}"
                     </span>
                   ))}
                 </div>

@@ -2,7 +2,51 @@ import express from 'express';
 import { query } from '../db/index.js';
 import { authenticateToken } from '../middleware/auth.js';
 
-const router = express.Router();
+const LANGUAGE_TTS_CODE = {
+  English: 'en',
+  Hindi: 'hi',
+  Tamil: 'ta',
+  Telugu: 'te',
+  Kannada: 'kn',
+  Malayalam: 'ml',
+  Marathi: 'mr',
+  Gujarati: 'gu',
+  Bengali: 'bn',
+  Punjabi: 'pa'
+};
+
+router.get('/tts', async (req, res) => {
+  try {
+    const text = req.query.text;
+    const language = req.query.language || 'English';
+    if (!text) {
+      return res.status(400).json({ error: 'Text is required for TTS generation' });
+    }
+    const langCode = LANGUAGE_TTS_CODE[language] || 'en';
+    const encoded = encodeURIComponent(text.slice(0, 300));
+    const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encoded}&tl=${langCode}&client=tw-ob`;
+
+    const fetchRes = await fetch(url, {
+      headers: { 'User-Agent': 'Mozilla/5.0' }
+    });
+
+    if (!fetchRes.ok) {
+      return res.status(502).json({ error: 'TTS upstream error' });
+    }
+
+    const arrayBuffer = await fetchRes.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
+
+    res.setHeader('Content-Type', 'audio/mpeg');
+    res.setHeader('Content-Disposition', `attachment; filename="sahaayak-voice-practice-${language.toLowerCase()}.mp3"`);
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    return res.send(buffer);
+  } catch (err) {
+    console.error('Error generating TTS:', err);
+    res.status(500).json({ error: 'Failed to generate voice audio' });
+  }
+});
+
 router.use(authenticateToken);
 
 router.post('/', async (req, res) => {

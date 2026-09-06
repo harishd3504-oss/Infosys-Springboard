@@ -47,7 +47,7 @@ class VoiceAnalysisService:
         duration = audio_features.get("duration_seconds", 0.0)
 
         # 3. Check for empty / too short audio
-        if not audio_bytes or (duration < settings.MIN_SPEECH_DURATION and not transcription):
+        if (not audio_bytes and not transcription) or (audio_bytes and duration < settings.MIN_SPEECH_DURATION and not transcription):
             return {
                 "status": "invalid",
                 "reason": "AUDIO_TOO_SHORT",
@@ -91,7 +91,7 @@ class VoiceAnalysisService:
         vad_results = vad_service.detect_voice_activity(audio_features)
 
         # If pure silence or no voice detected
-        if vad_results.get("vad_status") == "SILENCE" or (not vad_results.get("speech_detected") and not transcription):
+        if (vad_results.get("vad_status") == "SILENCE" and not transcription) or (not vad_results.get("speech_detected") and not transcription):
             return {
                 "status": "invalid",
                 "reason": "NO_SPEECH_DETECTED",
