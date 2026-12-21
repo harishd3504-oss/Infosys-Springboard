@@ -197,9 +197,9 @@ class SpeechService:
 
         diff_notes = []
         if missing_words:
-            diff_notes.append(f"Missing: {', '.join([f'\"{w}\"' for w in missing_words[:4]])}")
+            diff_notes.append("Missing: " + ", ".join('"' + w + '"' for w in missing_words[:4]))
         if extra_words:
-            diff_notes.append(f"Extra: {', '.join([f'\"{w}\"' for w in extra_words[:4]])}")
+            diff_notes.append("Extra: " + ", ".join('"' + w + '"' for w in extra_words[:4]))
 
         notes_str = " | ".join(diff_notes) if diff_notes else "Pronunciation mismatch"
 
